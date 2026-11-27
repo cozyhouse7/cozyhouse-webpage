@@ -1,0 +1,14 @@
+.directory:global(.split) {
+  align-items: start;
+}
+
+.hero:global(.page-hero) {
+  --aerial-tint: color-mix(in srgb, var(--white) 85%, transparent);
+
+  /* Set --service-areas-aerial to the local photo URL. The background falls back to the original beige while the URL is unset. */
+  --aerial-background: linear-gradient(var(--aerial-tint), var(--aerial-tint)), var(--service-areas-aerial);
+  background-image: var(--aerial-background, none);
+  background-position: var(--service-areas-aerial-position, center);
+  background-repeat: no-repeat;
+  background-size: cover;
+}

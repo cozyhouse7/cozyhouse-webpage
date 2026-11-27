@@ -1,0 +1,50 @@
+.page .approach {
+  gap: clamp(1.65rem, 4.8vw, 4.75rem);
+}
+
+.process :global(.process-list) li {
+  padding-top: 1.25rem;
+}
+
+.page .benefits,
+.page .reviewGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.teamLinks {
+  padding: clamp(1.25rem, 2.5vw, 1.8rem);
+}
+
+.teamLinks ul {
+  display: grid;
+  margin-top: .55rem;
+}
+
+.teamLinks li + li {
+  border-top: 1px solid var(--line);
+}
+
+.teamLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+@media (min-width: 900px) {
+  .page .benefits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .page .benefits {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .page .benefits,
+  .page .reviewGrid {
+    grid-template-columns: 1fr;
+  }
+}

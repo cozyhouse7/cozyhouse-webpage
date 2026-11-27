@@ -1,0 +1,852 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { chromium } from "playwright-core";
+
+const require = createRequire(import.meta.url);
+const target = new URL(process.env.TEST_BASE_URL ?? "http://127.0.0.1:3199").origin;
+assert(["127.0.0.1", "localhost", "[::1]"].includes(new URL(target).hostname), "Browser checks are loopback-only.");
+const useFixture = !process.env.TEST_BASE_URL;
+const widths = [360, 375, 390, 768, 1024, 1440];
+const serviceWidths = [320, 390, 768, 1280, 1440];
+const serviceRegion = "San Jose & the Bay Area";
+const homeHeading = "Heating, Cooling & Electrical Services in San Jose";
+const airQualityPath = "/services/indoor-air-quality/";
+const mitsubishiPath = "/about/mitsubishi-diamond-contractor/";
+const serviceHeadings = {
+  "/heating-heat-pump-installation/": "Heat Pump Installation",
+  "/services/mini-splits/": "Ductless Mini Split Installation",
+  "/furnace-replacement/": "Furnace Installation & Replacement",
+  "/services/furnace-repair/": "Furnace Repair & Diagnostics",
+  "/air-conditioner-installations/": "AC Installation & Replacement",
+  "/services/ac-repair/": "AC Repair & Diagnostics",
+  "/duotwork-repair/": "Air Duct Repair & Replacement",
+  "/water-heater/": "Heat Pump Water Heater Installation",
+  "/services/electrical-panels/": "Electrical Panel Upgrades & Replacement",
+  [airQualityPath]: "Indoor Air Quality & Ventilation",
+};
+const servicePaths = Object.keys(serviceHeadings);
+const repairServices = new Set(["/services/furnace-repair/", "/services/ac-repair/"]);
+const warrantyServices = new Set(["/heating-heat-pump-installation/", "/services/mini-splits/", "/furnace-replacement/", "/air-conditioner-installations/"]);
+const servicePromotions = {
+  "/water-heater/": { label: "Check Available Programs by ZIP Code", href: "/financing-rebates/#zip-lookup" },
+  "/services/electrical-panels/": { label: "Explore Rebates & Financing", href: "/financing-rebates/" },
+};
+const samples = ["/", "/services/", ...servicePaths, "/service-areas/", "/service-areas/portola-valley/",
+  "/financing-rebates/", "/projects/", "/projects/multi-room-ductless-retrofit/", "/contact/", "/about-us/", mitsubishiPath,
+  "/privacy-policy/", "/terms-and-conditions/", "/fully-insured-and-licensed/", "/repair-hvac-system/"];
+
+const report = process.env.TEST_SCREENSHOTS;
+const webhookEvents = [];
+const token = "test-token-used-only-by-local-fixture";
+const fakeTagHosts = ["www.googletagmanager.com", "connect.facebook.net"];
+let fixture;
+let tempDir;
+let child;
+let browser;
+
+async function waitForSite() {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    if ((await fetch(target).catch(() => null))?.ok) return;
+    if (child?.exitCode != null) break;
+    await new Promise(resolve => setTimeout(resolve, 250));
+  }
+  throw new Error("Local Next.js preview unavailable. Run npm run build first.");
+}
+
+async function startFixture() {
+  tempDir = await mkdtemp(join(tmpdir(), "cozy-house-browser-"));
+  const database = join(tempDir, "consent.sqlite");
+  fixture = createServer(async (request, response) => {
+    let raw = "";
+    for await (const chunk of request) raw += chunk;
+    const body = JSON.parse(raw);
+    const accepted = request.headers.authorization === `Bearer ${token}` && request.method === "POST" && body.inquiry.email !== "failure@example.test";
+    webhookEvents.push({ body, accepted, key: request.headers["idempotency-key"] });
+    response.writeHead(accepted ? 202 : 503).end();
+  });
+  fixture.listen(0, "127.0.0.1");
+  await once(fixture, "listening");
+  const port = fixture.address().port;
+  child = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "start", "--hostname", "127.0.0.1", "--port", "3199"], {
+    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1",
+      COZY_SITE_ORIGIN: target,
+      COZY_CLIENT_IP_HEADER: "x-cozy-test-ip",
+      COZY_INQUIRY_DB: database, COZY_INQUIRY_HMAC_KEY: "11".repeat(32), COZY_INQUIRY_RETENTION_DAYS: "90",
+      COZY_INQUIRY_WEBHOOK_URL: `http://127.0.0.1:${port}/inquiry`, COZY_INQUIRY_WEBHOOK_TOKEN: token,
+      COZY_GA_ID: "G-TEST12345", COZY_ADS_CONVERSION: "AW-123456789/TestConversion", COZY_META_PIXEL: "123456789012345",
+    }, stdio: "inherit", windowsHide: true,
+  });
+  return database;
+}
+
+async function stubTracking(context, seen = []) {
+  await context.route(url => fakeTagHosts.includes(url.hostname), route => {
+    seen.push(route.request().url());
+    return route.fulfill({ status: 200, contentType: "application/javascript", body: "/* test-only vendor script */" });
+  });
+}
+
+function watchErrors(page) {
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => {
+    if (message.type() === "error" && /hydrat|Minified React error/i.test(message.text())) errors.push(message.text());
+  });
+  return errors;
+}
+
+async function responsive(page, paths) {
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: width < 700 ? 812 : 925 });
+    for (const path of paths) {
+      const response = await page.goto(target + path, { waitUntil: "load" });
+      assert(response.ok(), `Failed to load ${path}`);
+      assert.equal(await page.locator("main h1").count(), 1, path);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Horizontal overflow at ${width}px on ${path}`);
+      if (servicePaths.includes(path)) {
+        const nearYou = page.locator("main section").filter({ has: page.getByRole("heading", { name: "Service near you", exact: true }) });
+        const overview = nearYou.getByRole("link", { name: "View All Service Areas", exact: true });
+        assert.deepEqual(await nearYou.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("href"))), [
+          "/service-areas/", "/service-areas/palo-alto/", "/service-areas/san-jose/", "/service-areas/santa-clara/",
+          "/service-areas/sunnyvale/", "/service-areas/redwood-city/", "/service-areas/san-mateo/",
+        ], path);
+        assert(await overview.evaluate(link => {
+          const linkBounds = link.getBoundingClientRect();
+          const headingBounds = link.previousElementSibling.getBoundingClientRect();
+          return linkBounds.top - headingBounds.bottom >= 12 && Math.abs(linkBounds.left - headingBounds.left) < 1;
+        }), `Service areas link spacing or alignment at ${width}px on ${path}`);
+      }
+      const missing = await page.locator("main img").evaluateAll(images => images.filter(image => image.complete && image.naturalWidth === 0).map(image => image.currentSrc || image.src));
+      assert.deepEqual(missing, [], `Broken images on ${path}`);
+      if (report && ["/", "/services/", "/contact/", "/service-areas/portola-valley/", "/services/electrical-panels/"].includes(path)) {
+        const name = path === "/" ? "home" : path.replace(/^\/|\/$/g, "").replaceAll("/", "-");
+        await page.screenshot({ path: `${report}/${width}-${name}.png`, caret: "initial" });
+      }
+    }
+  }
+  console.log(`Responsive layout, headings and images passed on ${paths.length} pages at ${widths.join(", ")}px.`);
+}
+
+async function serviceActions(page, bookingHref) {
+  const viewport = page.viewportSize();
+  for (const path of servicePaths) {
+    await page.goto(target + path);
+    const heading = page.getByRole("heading", { level: 1, name: `${serviceHeadings[path]} in ${serviceRegion}`, exact: true });
+    await heading.waitFor();
+    const faqs = page.locator(".faq-list details");
+    assert.equal(await faqs.count(), 6, `${path} FAQ count`);
+    for (const faq of await faqs.all()) {
+      const question = faq.locator("summary");
+      await question.press("Enter");
+      assert(await faq.locator("p").isVisible(), `${path} keyboard opens the FAQ`);
+      await question.press("Space");
+      assert(!(await faq.locator("p").isVisible()), `${path} keyboard closes the FAQ`);
+    }
+    const warranty = page.getByRole("link", { name: "Ask About Warranty Options", exact: true });
+    assert.equal(await warranty.count(), Number(warrantyServices.has(path)), `${path} warranty eligibility`);
+    if (warrantyServices.has(path)) assert.equal(await warranty.getAttribute("href"), "/contact/");
+    const promotion = servicePromotions[path];
+    if (promotion) assert.equal(await page.getByRole("link", { name: promotion.label, exact: true }).getAttribute("href"), promotion.href);
+    assert.equal(await page.locator(".service-callout").count(), Number(Boolean(promotion || warrantyServices.has(path))));
+    const repairService = repairServices.has(path);
+    const label = repairService ? "Contact Us" : "Book for a Free Estimate";
+    const href = repairService ? "/contact/" : bookingHref;
+    for (const section of [".page-hero", ".contact-band"]) {
+      const actions = page.locator(`${section} .action-row`);
+      const primary = actions.getByRole("link", { name: label, exact: true });
+      assert.equal(await primary.getAttribute("href"), href, `${path} ${section} primary destination`);
+      assert.equal(await actions.locator("a + a").getAttribute("href"), "tel:+14088884959", `${path} ${section} phone`);
+
+      for (const width of serviceWidths) {
+        await page.setViewportSize({ width, height: 925 });
+        const fits = await primary.evaluate(async link => {
+          await document.fonts.ready;
+          const text = Array.from(link.childNodes).find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+          const range = document.createRange();
+          range.selectNode(text);
+          const lines = range.getClientRects();
+          const button = link.getBoundingClientRect();
+          return lines.length === 1 && lines[0].left >= button.left && lines[0].right <= button.right && button.right <= innerWidth;
+        });
+        assert(fits, `${path} ${section} primary label must fit on one line at ${width}px`);
+      }
+    }
+  }
+  await page.setViewportSize(viewport);
+  console.log(`Service headings, FAQs, warranty scope, rebates, booking and phone links passed. Button labels fit at ${serviceWidths.join(", ")}px.`);
+}
+
+async function navigation(page) {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(target);
+  await page.keyboard.press("Tab");
+  assert.equal(await page.locator(":focus").innerText(), "Skip to content");
+  const mobileToggle = page.locator(".mobile-menu > summary");
+  await mobileToggle.press("Enter");
+  const nav = page.getByRole("navigation", { name: "Mobile navigation" });
+  assert(await nav.isVisible());
+  await nav.getByRole("link", { name: "Get a free estimate" }).focus();
+  await page.keyboard.press("Tab");
+  assert(!await nav.isVisible(), "Close the mobile disclosure when keyboard focus leaves it");
+  await mobileToggle.press("Enter");
+  await nav.getByRole("button", { name: "Services", exact: true }).press("Enter");
+  await nav.getByRole("link", { name: "All Services", exact: true }).click();
+  await page.waitForURL("**/services/");
+  await mobileToggle.press("Enter");
+  await page.keyboard.press("Escape");
+  assert(!await nav.isVisible());
+
+  for (const path of ["/", "/services/"]) {
+    await page.goto(target + path);
+    const cards = page.locator("#services .service-card");
+    assert.deepEqual(await cards.evaluateAll(links => links.map(link => new URL(link.href).pathname)), servicePaths);
+    const hero = page.locator(".home-hero, .page-hero").first();
+    assert.equal(await hero.getByRole("link", { name: "Get a Free Estimate" }).getAttribute("href"), "/contact/");
+  }
+
+  await page.locator("#services .service-card").first().click();
+  await page.waitForURL("**/heating-heat-pump-installation/");
+  await page.locator(".faq-list summary").first().press("Enter");
+  assert(await page.locator(".faq-list details[open]").count());
+  await page.getByRole("link", { name: "View All Service Areas", exact: true }).click();
+  await page.waitForURL(target + "/service-areas/");
+
+  await page.goto(target + "/projects/multi-room-ductless-retrofit/");
+  await page.locator(".contact-band").getByRole("link", { name: "Get a Free Estimate" }).click();
+  await page.waitForURL("**/contact/?service=mini-split");
+  await page.waitForFunction(() => document.querySelector('select[name="service"]').value === "mini-split");
+
+  await page.goto(target + "/services/furnace-repair/");
+  await page.locator(".page-hero").getByRole("link", { name: "Contact Us", exact: true }).click();
+  await page.waitForURL(target + "/contact/");
+  const bookingHref = await page.getByRole("link", { name: "Book online" }).getAttribute("href");
+  assert.equal(new URL(bookingHref).hostname, "book.housecallpro.com");
+  assert.equal(await page.locator("footer").getByRole("link", { name: "Your Privacy Choices" }).getAttribute("href"), "/privacy-policy/#privacy-choices");
+  assert.equal(await page.locator("footer").getByRole("link", { name: "(408) 888-4959" }).getAttribute("href"), "tel:+14088884959");
+  assert.equal(await page.locator("footer").getByRole("link", { name: "operator@cozyhouseforever.com" }).getAttribute("href"), "mailto:operator@cozyhouseforever.com");
+
+  await page.goto(target + "/financing-rebates/");
+  const zip = page.getByLabel("Service ZIP code");
+  const find = page.getByRole("button", { name: "Find programs" });
+  await zip.fill("951");
+  await find.click();
+  await page.getByText("Enter a five-digit ZIP code.").waitFor();
+  await zip.fill("94303");
+  await find.click();
+  await page.locator(".zip-results").getByRole("link", { name: "City of Palo Alto Utilities" }).waitFor();
+  await page.locator(".zip-results").getByRole("link", { name: "WestLight Energy" }).waitFor();
+  await checkLinkTargets(page);
+  const utility = page.locator(".zip-results").getByRole("link", { name: "City of Palo Alto Utilities" });
+  const destination = await utility.getAttribute("href");
+  const original = page.url();
+  await page.context().route(destination, route => route.fulfill({ contentType: "text/html", body: "<title>Local provider fixture</title>" }));
+  try {
+    const [tab] = await Promise.all([page.waitForEvent("popup"), utility.click()]);
+    await tab.waitForURL(destination);
+    assert.equal(await tab.title(), "Local provider fixture");
+    assert.equal(await tab.evaluate(() => window.opener === null), true);
+    await tab.close();
+    assert.equal(page.url(), original);
+    assert.equal(await zip.inputValue(), "94303");
+  } finally {
+    await page.context().unroute(destination);
+  }
+  console.log("Service links, primary CTAs, contact prefill, FAQ, footer contacts, keyboard navigation and rebate lookup passed.");
+  await serviceActions(page, bookingHref);
+  await airQualityChecks(page, bookingHref);
+  await rebatesMenuChecks(page);
+  await aboutMenuChecks(page);
+  await mitsubishiChecks(page, bookingHref);
+}
+
+async function airQualityChecks(page, bookingHref) {
+  const viewport = page.viewportSize();
+  const labels = ["Heat Pump Installation", "Ductless Mini Split Installation", "Furnace Installation & Replacement", "Furnace Repair & Diagnostics",
+    "Air Conditioning Installation & Replacement", "Air Conditioning Repair & Diagnostics", "Ductwork Repair & Replacement", "Heat Pump Water Heater Installation",
+    "Electrical Panel Upgrades", "Indoor Air Quality"];
+  const offerings = [
+    ["Whole House Fan Installation", "whole-house-fan"], ["Bathroom Exhaust Fan Installation", "bathroom-exhaust-fan"],
+    ["ERV Installation", "erv"], ["Ultra 99 HVAC Air Filtration", "hvac-filtration"],
+  ];
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(target + "/services/");
+    const mobile = width === 375;
+    const openMobile = () => page.locator(".mobile-menu > summary").click();
+    if (mobile) await openMobile();
+    const nav = page.getByRole("navigation", { name: mobile ? "Mobile navigation" : "Main navigation", exact: true });
+    const toggle = nav.getByRole("button", { name: "Services", exact: true });
+    const panel = nav.locator(".services-nav-panel:not(.services-nav-panel-compact)");
+    const link = nav.getByRole("link", { name: "Indoor Air Quality", exact: true });
+    const nested = nav.getByRole("button", { name: "Indoor Air Quality services" });
+    const firstOffering = nav.getByRole("link", { name: offerings[0][0], exact: true });
+    if (!mobile) {
+      await toggle.hover();
+      await link.hover();
+      await firstOffering.hover();
+      assert(await firstOffering.isVisible());
+      await page.mouse.move(4, 260);
+      await panel.waitFor({ state: "hidden" });
+    }
+    await toggle.click();
+    assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+    assert.equal(await panel.getByRole("link", { name: "All Services" }).getAttribute("href"), "/services/");
+    for (const [index, label] of labels.entries()) {
+      assert.equal(await panel.getByRole("link", { name: label, exact: true }).getAttribute("href"), servicePaths[index]);
+    }
+    await nested.press("Enter");
+    await firstOffering.press("Escape");
+    assert(!(await firstOffering.isVisible()));
+    assert(await nested.evaluate(element => element === document.activeElement));
+    await nested.press("Escape");
+    assert(!(await panel.isVisible()));
+    assert(await toggle.evaluate(element => element === document.activeElement));
+    await toggle.press("Enter");
+    await page.mouse.click(4, 260);
+    assert(!(await panel.isVisible()));
+    if (mobile) {
+      assert(!(await nav.isVisible()), "Clicking outside dismisses the mobile navigation");
+      await openMobile();
+    }
+    await toggle.press("Enter");
+    await link.click();
+    await page.waitForURL(target + airQualityPath);
+    assert(!(await link.isVisible()));
+
+    for (const [label, id] of offerings) {
+      if (mobile) await openMobile();
+      await toggle.click();
+      await nested.click();
+      const offering = nav.getByRole("link", { name: label, exact: true });
+      assert.equal(await offering.getAttribute("href"), `${airQualityPath}#${id}`);
+      await offering.click();
+      await page.waitForURL(url => url.pathname === airQualityPath && url.hash === `#${id}`);
+      await page.waitForFunction(fragment => {
+        const card = document.getElementById(fragment)?.getBoundingClientRect();
+        const header = document.querySelector(".site-header")?.getBoundingClientRect();
+        return card && header && card.top >= header.bottom - 1 && card.top < innerHeight;
+      }, id);
+      await panel.waitFor({ state: "hidden" });
+    }
+  }
+
+  assert.equal(await page.title(), "Indoor Air Quality & Ventilation Installation | Cozy House");
+  assert.equal(await page.locator('meta[name="description"]').getAttribute("content"), "Cozy House installs whole house fans, bathroom exhaust fans, ERV ventilation systems, and high-efficiency HVAC air filtration in Santa Clara and San Mateo counties.");
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://cozyhouseforever.com" + airQualityPath);
+  const region = page.getByRole("region", { name: "Indoor air quality services" });
+  assert.deepEqual(await region.getByRole("heading", { level: 3 }).allTextContents(), [
+    "Whole House Fan Installation", "Bathroom Exhaust Fan Installation", "ERV Installation", "Ultra 99 HVAC Air Filtration",
+  ]);
+  const cards = region.locator(".detail-card");
+  assert.equal(await region.locator("img").count(), 0, "Equipment photos are pending");
+  assert.deepEqual(await region.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("href"))), Array(4).fill(bookingHref));
+  for (const width of serviceWidths) {
+    await page.setViewportSize({ width, height: 900 });
+    const positions = await cards.evaluateAll(elements => elements.map(card => {
+      const { x, y, right, bottom, height } = card.getBoundingClientRect();
+      return { x, y, right, height, bottomGap: bottom - card.querySelector("a").getBoundingClientRect().bottom };
+    }));
+    assert(positions.every(card => card.x >= 0 && card.right <= width));
+    assert(positions.every(card => Math.abs(card.bottomGap - positions[0].bottomGap) < 1), `Air quality CTA alignment at ${width}px`);
+    assert.equal(positions[0].y === positions[1].y, width >= 651, `Air quality card columns at ${width}px`);
+    if (width >= 651) {
+      assert.equal(positions[0].height, positions[1].height, `Air quality first row height at ${width}px`);
+      assert.equal(positions[2].height, positions[3].height, `Air quality second row height at ${width}px`);
+    }
+  }
+  await page.setViewportSize(viewport);
+  console.log("Services menu hover, click, outside click, Escape, all destinations and Indoor Air Quality card anchors passed. Card layout and metadata passed.");
+}
+
+async function rebatesMenuChecks(page) {
+  const viewport = page.viewportSize();
+  for (const width of [375, 1440]) {
+    const mobile = width === 375;
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(target);
+    const mobileToggle = page.locator(".mobile-menu > summary");
+    if (mobile) await mobileToggle.click();
+    const nav = page.getByRole("navigation", { name: mobile ? "Mobile navigation" : "Main navigation", exact: true });
+    const toggle = nav.getByRole("button", { name: "Rebates & Financing", exact: true });
+    const panel = nav.locator(`[id="${await toggle.getAttribute("aria-controls")}"]`);
+    if (!mobile) {
+      await toggle.hover();
+      await panel.waitFor();
+      await page.mouse.move(4, 230);
+      await panel.waitFor({ state: "hidden" });
+    }
+    const sections = [
+      ["Rebates & Incentives", "rebates", "Utility and regional programs", 8],
+      ["Financing Options", "financing", "Financing & Financial Assistance", 3],
+    ];
+    for (const [index, [label, id, heading, count]] of sections.entries()) {
+      if (mobile && index > 0) await mobileToggle.click();
+      await toggle.click();
+      assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+      const link = panel.getByRole("link", { name: label, exact: true });
+      assert.equal(await link.getAttribute("href"), `/financing-rebates/#${id}`);
+      await link.click();
+      await page.waitForURL(target + `/financing-rebates/#${id}`);
+      await page.waitForFunction(fragment => {
+        const section = document.getElementById(fragment)?.getBoundingClientRect();
+        const header = document.querySelector(".site-header")?.getBoundingClientRect();
+        return section && header && section.top >= header.bottom - 1 && section.top < innerHeight;
+      }, id);
+      const section = page.locator(`#${id}`);
+      assert.equal(await section.getByRole("heading", { level: 2, name: heading, exact: true }).count(), 1);
+      assert.equal(await section.locator("article").count(), count);
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://cozyhouseforever.com/financing-rebates/");
+      await panel.waitFor({ state: "hidden" });
+    }
+  }
+  await page.setViewportSize(viewport);
+  console.log("Rebates & Financing hover, click, mobile expansion, both sticky-header-safe anchors and canonical passed.");
+}
+
+async function aboutMenuChecks(page) {
+  const viewport = page.viewportSize();
+  const links = [
+    { label: "About Cozy House", href: /^\/about-us\/$/, destination: "/about-us/" },
+    { label: "Mitsubishi Diamond Contractor", href: /^\/about\/mitsubishi-diamond-contractor\/$/, destination: mitsubishiPath },
+    { label: "Our Work", href: /^\/projects\/$/, destination: "/projects/" },
+    { label: "Contact Us", href: /^\/contact\/$/, destination: "/contact/" },
+  ];
+
+  for (const width of [375, 1440]) {
+    const mobile = width === 375;
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(target);
+    const toggleMobile = page.locator(".mobile-menu > summary");
+    if (mobile) await toggleMobile.click();
+    const nav = page.getByRole("navigation", { name: mobile ? "Mobile navigation" : "Main navigation", exact: true });
+    const toggle = nav.getByRole("button", { name: "About Us", exact: true });
+    const panel = nav.locator(`[id="${await toggle.getAttribute("aria-controls")}"]`);
+    const topLevel = nav.locator(":scope > .services-nav-item > button, :scope > a:not(.button)");
+    assert.deepEqual((await topLevel.allTextContents()).map(label => label.trim()), ["Services", "Rebates & Financing", "Service Areas", "About Us"]);
+    if (!mobile) {
+      await toggle.hover();
+      await panel.waitFor();
+      await panel.getByRole("link", { name: "Contact Us" }).hover();
+      await page.mouse.click(4, 250);
+      await panel.waitFor({ state: "hidden" });
+    }
+
+    await toggle.press("Enter");
+    assert.deepEqual(await panel.getByRole("link").allTextContents(), links.map(link => link.label));
+    await page.keyboard.press("Tab");
+    assert.equal(await page.locator(":focus").innerText(), "About Cozy House");
+    await page.keyboard.press("Escape");
+    assert(!(await panel.isVisible()));
+    assert(await toggle.evaluate(element => element === document.activeElement));
+
+    for (const [index, item] of links.entries()) {
+      if (mobile && index > 0) await toggleMobile.click();
+      await toggle.click();
+      const link = panel.getByRole("link", { name: item.label, exact: true });
+      assert.match(await link.getAttribute("href"), item.href);
+      await link.click();
+      await page.waitForURL(target + item.destination);
+      await panel.waitFor({ state: "hidden" });
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), `https://cozyhouseforever.com${item.destination}`);
+    }
+  }
+  await page.setViewportSize(viewport);
+  console.log("About Us menu, top-level links, hover, outside click, keyboard, mobile and all four destinations passed.");
+}
+
+async function mitsubishiChecks(page, bookingHref) {
+  await page.goto(target + mitsubishiPath);
+  const content = page.locator("main");
+  assert.equal(await page.title(), "Mitsubishi Diamond Contractor in San Jose | Cozy House");
+  assert.equal(await page.locator('meta[name="description"]').getAttribute("content"), "Cozy House is a Mitsubishi Electric Diamond Contractor serving San Jose, Santa Clara County, and San Mateo County. Explore Mitsubishi heat pump installation options.");
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), `https://cozyhouseforever.com${mitsubishiPath}`);
+  assert.deepEqual(await content.getByRole("heading", { level: 1 }).allTextContents(), ["Mitsubishi Electric Diamond Contractor"]);
+  assert.deepEqual(await content.locator(".detail-card h3").allTextContents(), ["Specialized Training", "Equipment Selection", "Professional Installation", "Manufacturer Warranty Options"]);
+  assert.deepEqual(await content.locator(".service-card").evaluateAll(links => links.map(link => link.getAttribute("href"))), [
+    "/services/mini-splits/", "/heating-heat-pump-installation/", "/services/mini-splits/",
+  ]);
+  const logos = content.locator('img[src^="/images/partners/"]');
+  assert.equal(await logos.count(), 2);
+  for (const logo of await logos.all()) {
+    await logo.scrollIntoViewIfNeeded();
+    assert(await logo.evaluate(async image => {
+      await image.decode();
+      return image.naturalWidth > 0 && new URL(image.currentSrc).pathname.startsWith("/images/partners/");
+    }));
+  }
+  const photos = content.locator(".service-card img");
+  assert.equal(await photos.count(), 3);
+  assert.deepEqual(await photos.evaluateAll(images => images.map(image => image.alt)), [
+    "Mitsubishi Electric MSZ-FX wall-mounted indoor mini-split unit",
+    "Mitsubishi Electric SVZ ducted indoor air handler",
+    "Mitsubishi Electric MXZ multi-zone outdoor heat pump unit",
+  ]);
+  for (const photo of await photos.all()) {
+    await photo.scrollIntoViewIfNeeded();
+    assert(await photo.evaluate(async image => {
+      await image.decode();
+      return image.naturalWidth > 0 && new URL(image.currentSrc).pathname.startsWith("/images/mitsubishi/");
+    }));
+  }
+  assert.equal(await content.getByRole("link", { name: "Book for a Free Estimate", exact: true }).getAttribute("href"), bookingHref);
+  assert.equal(await content.getByRole("link", { name: "(408) 888-4959", exact: true }).getAttribute("href"), "tel:+14088884959");
+  console.log("Mitsubishi Diamond Contractor page, logo and equipment photo loads, metadata, service, booking and phone links passed.");
+}
+
+async function fixedRegionChecks() {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    geolocation: { latitude: 37.4443, longitude: -122.143 },
+    permissions: ["geolocation"],
+    extraHTTPHeaders: {
+      "x-cozy-test-city": "Palo%20Alto", "x-cozy-test-region": "CA",
+      "x-vercel-ip-city": "Sunnyvale", "cf-ipcity": "Santa Clara", "x-forwarded-for": "198.51.100.25",
+    },
+  });
+  try {
+    await context.addInitScript(() => {
+      localStorage.setItem("cozy-house:privacy-v1", "00");
+      localStorage.setItem("cozy-house:city", "cupertino");
+      window.geolocationCalls = 0;
+      const count = () => ++window.geolocationCalls;
+      navigator.geolocation.getCurrentPosition = count;
+      navigator.geolocation.watchPosition = count;
+    });
+    const page = await context.newPage();
+    const errors = watchErrors(page);
+    const lookupRequests = [];
+    const geolocationCalls = [];
+    page.on("request", request => {
+      if (/^\/api\/location\/?$/.test(new URL(request.url()).pathname)) lookupRequests.push(request.url());
+    });
+    const snapshot = (html = null) => page.evaluate(markup => {
+      const doc = markup === null ? document : new DOMParser().parseFromString(markup, "text/html");
+      return {
+        title: doc.title,
+        heading: doc.querySelector("main h1")?.textContent,
+        description: doc.querySelector("main .hero-description")?.textContent,
+        meta: doc.querySelector('meta[name="description"]')?.content,
+        canonical: doc.querySelector('link[rel="canonical"]')?.getAttribute("href"),
+        schema: [...doc.querySelectorAll('script[type="application/ld+json"]')].map(script => JSON.parse(script.textContent)),
+      };
+    }, html);
+    const checks = [
+      ["/", homeHeading],
+      ["/services/", `Heating, Cooling & Electrical Services in ${serviceRegion}`],
+      ...servicePaths.map(path => [path, `${serviceHeadings[path]} in ${serviceRegion}`]),
+      ["/service-areas/cupertino/", "Heating & cooling in Cupertino, CA"],
+      ["/service-areas/palo-alto/", "Heating & cooling in Palo Alto, CA"],
+      ["/service-areas/san-jose/", "Heating & cooling in San Jose, CA"],
+    ];
+    const choose = page.getByRole("button", { name: "Choose a Bay Area service city", exact: true });
+    const dialog = page.getByRole("dialog", { name: "Choose your service city", exact: true });
+    for (const [path, heading] of checks) {
+      const plain = await fetch(target + path);
+      assert(plain.ok, path);
+      const variant = target + path + "?cozy-city=redwood-city";
+      const response = await page.goto(variant);
+      assert(response.ok(), path);
+      assert.equal(page.url(), variant, `No location-based redirect on ${path}`);
+      const baseline = await snapshot(await plain.text());
+      assert.equal(baseline.heading, heading, `Server heading on ${path}`);
+      assert.equal(baseline.canonical, "https://cozyhouseforever.com" + path);
+      assert.deepEqual(await snapshot(await response.text()), baseline, `Server copy with location inputs on ${path}`);
+      await choose.click();
+      await dialog.waitFor();
+      await page.keyboard.press("Escape");
+      assert.deepEqual(await snapshot(), baseline, `Hydrated copy with location inputs on ${path}`);
+      geolocationCalls.push(await page.evaluate(() => window.geolocationCalls));
+      for (const width of [320, 390, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const fits = await page.locator("main h1").evaluate(async element => {
+          await document.fonts.ready;
+          const lines = Math.round(element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight));
+          const maxLines = innerWidth <= 320 ? 5 : innerWidth <= 390 ? 4 : 3;
+          return element.scrollWidth <= element.clientWidth + 1 && lines <= maxLines;
+        });
+        assert(fits, `H1 wrapping on ${path} at ${width}px`);
+      }
+    }
+    assert.deepEqual(lookupRequests, []);
+    assert(geolocationCalls.every(count => count === 0), "Pages made no browser geolocation calls");
+    assert.equal((await context.request.get(target + "/api/location/")).status(), 404);
+
+    await page.setViewportSize({ width: 390, height: 850 });
+    await page.goto(target);
+    await choose.click();
+    const select = dialog.getByLabel("Service city");
+    assert.equal(await select.inputValue(), "");
+    await select.selectOption("cupertino");
+    await dialog.getByRole("button", { name: "View service area", exact: true }).click();
+    await page.waitForURL(target + "/service-areas/cupertino/");
+    await page.getByRole("heading", { level: 1, name: "Heating & cooling in Cupertino, CA", exact: true }).waitFor();
+    await choose.click();
+    assert.equal(await select.inputValue(), "cupertino");
+    await select.selectOption("");
+    await dialog.getByRole("button", { name: "View service area", exact: true }).click();
+    await page.waitForURL(target + "/service-areas/");
+    assert.equal(await page.locator(".area-links a").count(), 40);
+    assert.deepEqual(errors, [], "Regional pages hydrated without errors");
+    console.log("Fixed headings, descriptions, SEO, URL-based city pages, city chooser, and desktop/mobile H1 wrapping passed.");
+  } finally {
+    await context.close();
+  }
+}
+
+async function fillContact(form, email, phone) {
+  await form.getByLabel("Full Name").fill("Sample Homeowner");
+  await form.getByLabel("Phone Number").fill(phone);
+  await form.getByLabel("Email Address").fill(email);
+  await form.getByLabel("ZIP Code").fill("95136");
+  await form.getByLabel("Service Requested").selectOption("heat-pump");
+}
+
+function inquiryPayload(overrides = {}) {
+  return { name: "Sample Homeowner", phone: "4085550140", email: "api@example.test", zip: "95136", service: "heat-pump", source: "contact", requestKey: randomUUID(), website: "", ...overrides };
+}
+
+async function postInquiry(body, origin = target, ip = "") {
+  return fetch(target + "/api/inquiries/", { method: "POST", headers: { "Content-Type": "application/json", Origin: origin, ...(ip ? { "x-cozy-test-ip": ip } : {}) }, body: JSON.stringify(body) });
+}
+
+async function forms(page, database) {
+  const success = "Thank you! We've received your request and will contact you shortly.";
+  await page.goto(target + "/contact/");
+  let form = page.getByRole("form", { name: "Contact Cozy House" });
+  await form.getByRole("button", { name: "Send Request" }).click();
+  assert.equal(await form.getByLabel("Full Name").getAttribute("aria-invalid"), "true");
+  assert.equal(await page.locator(":focus").getAttribute("name"), "name");
+  assert.equal(await form.getByRole("checkbox").isChecked(), false);
+  await fillContact(form, "declined@example.test", "(408) 555-0136");
+  const original = page.waitForResponse(response => response.url().endsWith("/api/inquiries/") && response.request().method() === "POST");
+  await form.getByRole("button", { name: "Send Request" }).click();
+  const accepted = await original;
+  assert.equal(accepted.status(), 201);
+  await form.getByText(success).waitFor();
+  const body = accepted.request().postDataJSON();
+  const repeated = await postInquiry(body);
+  assert.equal(repeated.status, 200);
+  assert.equal((await repeated.json()).fresh, false);
+  assert.equal((await postInquiry({ ...body, zip: "94022" })).status, 409);
+  assert.equal(webhookEvents.filter(event => event.body.inquiry.email === body.email).length, 1);
+
+  await page.goto(target + "/");
+  form = page.getByRole("form", { name: "Contact Cozy House" });
+  await form.getByRole("button", { name: "Send Request" }).click();
+  assert.equal(await form.getByLabel("Full Name").getAttribute("aria-invalid"), "true");
+  assert.equal(await form.getByRole("checkbox").isChecked(), false);
+  await fillContact(form, "home-declined@example.test", "4085550141");
+  await form.getByRole("button", { name: "Send Request" }).click();
+  await form.getByText(success).waitFor();
+  await page.reload();
+  await fillContact(form, "consented@example.test", "4085550137");
+  await form.getByLabel("Project Details (optional)").fill("A local test project.");
+  await form.getByRole("checkbox").check();
+  await form.getByRole("button", { name: "Send Request" }).click();
+  await form.getByText(success).waitFor();
+  assert.equal(await form.getByRole("checkbox").isChecked(), false);
+
+  await page.goto(target + "/contact/");
+  form = page.getByRole("form", { name: "Contact Cozy House" });
+  await fillContact(form, "failure@example.test", "4085550138");
+  await form.getByRole("button", { name: "Send Request" }).click();
+  await form.getByText(/Your request could not be delivered/).waitFor();
+  assert.equal(await form.getByText(success).count(), 0);
+  assert.equal(await form.getByLabel("Email Address").inputValue(), "failure@example.test");
+
+  assert.equal((await postInquiry(inquiryPayload(), "https://example.test")).status, 403);
+  assert.equal((await postInquiry(inquiryPayload({ website: "spam" }))).status, 400);
+  assert.equal((await postInquiry(inquiryPayload({ message: "x".repeat(13_000) }))).status, 413);
+  assert.equal((await postInquiry(inquiryPayload({ zip: "000" }))).status, 422);
+  const concurrent = inquiryPayload({ email: "repeat@example.test" });
+  const duplicateResults = await Promise.all([postInquiry(concurrent), postInquiry(concurrent)]);
+  assert(duplicateResults.some(response => response.status === 201));
+  assert(duplicateResults.every(response => [200, 201, 409].includes(response.status)));
+  assert.equal(webhookEvents.filter(event => event.body.inquiry.email === concurrent.email).length, 1);
+  for (let index = 0; index < 5; index++) {
+    const response = await postInquiry(inquiryPayload({ phone: "4085550189", email: `rate-${index}@example.test` }));
+    assert.equal(response.status, index < 4 ? 201 : 429);
+  }
+
+  const consent = new DatabaseSync(database, { readOnly: true });
+  const rows = consent.prepare("SELECT * FROM inquiries ORDER BY received_at").all();
+  assert(rows.some(row => row.source === "/" && row.sms_consent === 1 && row.state === "accepted"));
+  assert(rows.some(row => row.source === "/" && row.sms_consent === 0 && row.state === "accepted"));
+  assert(rows.some(row => row.source === "/contact/" && row.sms_consent === 0 && row.state === "accepted"));
+  assert(rows.some(row => row.state === "failed" && row.accepted_at === null));
+  assert(rows.every(row => row.received_at > 0 && /^2026-11-informational-v1$/.test(row.sms_version) && row.sms_wording.includes("Reply STOP")));
+  assert(!JSON.stringify(rows).includes("@example.test"));
+  assert(webhookEvents.every(event => event.key === event.body.id && event.body.notificationTo === "operator@cozyhouseforever.com" && !("sms" in event.body.inquiry)));
+  consent.close();
+  console.log("Inquiry validation, optional SMS in both states, real server acknowledgment, upstream failure, origin, honeypot, size, duplicate and rate protections passed.");
+}
+
+async function privacyChecks() {
+  const seen = [];
+  const context = await browser.newContext();
+  await stubTracking(context, seen);
+  try {
+    const page = await context.newPage();
+    await page.goto(target + "/contact/?service=heat-pump");
+    const banner = page.getByRole("complementary", { name: "Optional cookies" });
+    await banner.waitFor();
+    assert.deepEqual(seen, []);
+    await banner.getByRole("button", { name: "Reject optional cookies" }).click();
+    await page.reload();
+    assert.equal(await banner.count(), 0);
+    assert.deepEqual(seen, []);
+    await page.goto(target + "/privacy-policy/#privacy-choices");
+    await page.getByRole("checkbox", { name: "Allow optional analytics" }).check();
+    await page.getByRole("checkbox", { name: "Allow optional advertising measurement" }).check();
+    await page.getByRole("button", { name: "Save privacy choices" }).click();
+    await page.getByRole("status").filter({ hasText: "Analytics on · Advertising on" }).waitFor();
+
+    await page.goto(target + "/contact/?service=heat-pump#estimate-form");
+    await page.waitForFunction(() => window.gtag && window.fbq);
+    const form = page.getByRole("form", { name: "Contact Cozy House" });
+    await fillContact(form, "tracking@example.test", "4085550166");
+    await form.getByRole("button", { name: "Send Request" }).click();
+    await form.getByText(/We've received your request/).waitFor();
+    const tags = await page.evaluate(() => ({
+      google: window.dataLayer.map(item => Array.from(item)),
+      meta: window.fbq.queue,
+    }));
+    assert.equal(tags.google.filter(command => command[0] === "event" && command[1] === "generate_lead").length, 1);
+    assert.equal(tags.google.filter(command => command[0] === "event" && command[1] === "conversion").length, 1);
+    assert.equal(tags.meta.filter(command => command[0] === "trackSingle" && command[2] === "Lead").length, 1);
+    assert.equal(tags.google.filter(command => command[0] === "event" && command[1] === "page_view").length, 1);
+    assert(!JSON.stringify(tags).includes("tracking@example.test"));
+    assert(!JSON.stringify(tags).includes("4085550166"));
+    assert(!JSON.stringify(tags).includes("?service="));
+
+    const beforeUnsafe = seen.length;
+    const privacyConfig = page.waitForResponse(response => response.url().endsWith("/api/privacy/"));
+    await page.goto(target + "/?email=private%40example.test");
+    await privacyConfig;
+    assert.equal(seen.length, beforeUnsafe);
+    await page.goto(target + "/privacy-policy/#privacy-choices");
+    await page.getByRole("checkbox", { name: "Allow optional analytics" }).uncheck();
+    await page.getByRole("checkbox", { name: "Allow optional advertising measurement" }).uncheck();
+    await page.getByRole("button", { name: "Save privacy choices" }).click();
+    await page.getByRole("status").filter({ hasText: "Analytics off · Advertising off" }).waitFor();
+    await page.waitForFunction(() => window["ga-disable-G-TEST12345"] === true && window.fbq?.queue?.some(entry => entry[0] === "consent" && entry[1] === "revoke"));
+  } finally { await context.close(); }
+
+  const gpc = await browser.newContext({ extraHTTPHeaders: { "Sec-GPC": "1" } });
+  const gpcSeen = [];
+  await stubTracking(gpc, gpcSeen);
+  try {
+    await gpc.addInitScript(() => localStorage.setItem("cozy-house:privacy-v1", "11"));
+    const page = await gpc.newPage();
+    await page.goto(target + "/privacy-policy/#privacy-choices");
+    await page.getByText(/Global Privacy Control signal has turned off/).waitFor();
+    assert(await page.getByRole("checkbox", { name: "Allow optional advertising measurement" }).isDisabled());
+    assert.equal(await page.evaluate(() => localStorage.getItem("cozy-house:privacy-v1")), "10");
+    await page.waitForFunction(() => window.gtag);
+    assert(!gpcSeen.some(url => url.includes("facebook") || url.includes("AW-")));
+    assert(await page.evaluate(() => window.dataLayer.some(item => item[0] === "consent" && item[1] === "update" && item[2].ad_storage === "denied")));
+  } finally { await gpc.close(); }
+  console.log("Tracking defaults, reject, grant, revoke, GPC, clean URLs and one consented conversion per vendor passed with intercepted vendor scripts.");
+}
+
+async function sitemap() {
+  const response = await fetch(target + "/sitemap.xml");
+  assert(response.ok);
+  const paths = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]).pathname);
+  assert.equal(paths.length, new Set(paths).size);
+  assert.equal(paths.filter(path => /^\/service-areas\/[^/]+\/$/.test(path)).length, 40);
+  return paths;
+}
+
+async function checkLinkTargets(page) {
+  const wrong = await page.locator("a[href]").evaluateAll(links => links.filter(link => {
+    const external = ["https:", "http:"].includes(link.protocol) &&
+      link.origin !== location.origin && link.origin !== "https://cozyhouseforever.com";
+    return external ? link.target !== "_blank" || !link.relList.contains("noopener") : link.target === "_blank";
+  }).map(link => link.href));
+  assert.deepEqual(wrong, [], `Link targets on ${page.url()}`);
+}
+
+async function seo(page, paths) {
+  const known = new Set(paths);
+  const titles = new Set();
+  const descriptions = new Set();
+  const origin = "https://cozyhouseforever.com";
+  for (const path of paths) {
+    const response = await page.goto(target + path, { waitUntil: "domcontentloaded" });
+    assert(response.ok(), path);
+    const title = await page.title();
+    const description = await page.locator('meta[name="description"]').getAttribute("content");
+    assert(title && !titles.has(title), `Missing or duplicate title at ${path}`);
+    assert(description && !descriptions.has(description), `Missing or duplicate description at ${path}`);
+    titles.add(title);
+    descriptions.add(description);
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), origin + path);
+    assert.equal(await page.locator('meta[property="og:url"]').getAttribute("content"), origin + path);
+    await checkLinkTargets(page);
+    const internal = await page.locator("a[href]").evaluateAll(links => links.map(link => link.getAttribute("href")).filter(href => href.startsWith("/")));
+    for (const href of internal) {
+      const destination = new URL(href, origin);
+      assert(known.has(destination.pathname), `Broken or non-canonical internal destination ${href}`);
+    }
+  }
+  assert((await (await fetch(target + "/robots.txt")).text()).includes("Sitemap: " + origin + "/sitemap.xml"));
+  assert.equal((await fetch(target + "/unknown-cozy-house-route/")).status, 404);
+  console.log(`Unique metadata, canonical tags, sitemap, robots and internal destinations passed for ${paths.length} routes.`);
+}
+
+async function accessibility(page) {
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const path of samples) {
+    await page.goto(target + path);
+    await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+    const results = await page.evaluate(() => window.axe.run({ runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } }));
+    assert.deepEqual(results.violations.map(issue => ({ id: issue.id, elements: issue.nodes.map(node => node.target) })), [], `Accessibility on ${path}`);
+  }
+  console.log(`Automated axe WCAG A/AA checks passed on ${samples.length} primary pages.`);
+}
+
+try {
+  const database = useFixture ? await startFixture() : null;
+  await waitForSite();
+  if (report) await mkdir(report, { recursive: true });
+  browser = await chromium.launch(process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : { channel: process.env.BROWSER_CHANNEL || "msedge" });
+  const context = await browser.newContext();
+  await stubTracking(context);
+  await context.addInitScript(() => { if (!localStorage.getItem("cozy-house:privacy-v1")) localStorage.setItem("cozy-house:privacy-v1", "00"); });
+  const page = await context.newPage();
+  page.setDefaultTimeout(12000);
+  const errors = watchErrors(page);
+  const paths = await sitemap();
+  assert(paths.includes("/repair-hvac-system/"), "Keep the repair guide discoverable");
+  const moved = await fetch(target + "/cooling-heat-pump-installation/", { redirect: "manual" });
+  assert.equal(moved.status, 308);
+  assert.equal(new URL(moved.headers.get("location"), target).pathname, "/heating-heat-pump-installation/");
+  await responsive(page, paths);
+  await navigation(page);
+  await fixedRegionChecks();
+  if (database) {
+    await forms(page, database);
+    await privacyChecks();
+  }
+  await seo(page, paths);
+  await accessibility(page);
+  assert.deepEqual(errors, [], "Browser errors or hydration mismatches");
+} finally {
+  await browser?.close();
+  if (child && child.exitCode === null) {
+    const exited = once(child, "exit");
+    child.kill();
+    await exited;
+  }
+  if (fixture) await new Promise(resolve => fixture.close(resolve));
+  if (tempDir) await rm(tempDir, { recursive: true, force: true, maxRetries: 3 });
+}

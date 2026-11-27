@@ -1,0 +1,74 @@
+import type { Photo, ServiceIcon } from "./types";
+import { business } from "./site";
+
+type Project = {
+  slug: string;
+  title: string;
+  location?: string;
+  category: ServiceIcon;
+  equipment: string;
+  description: string;
+  photos: Photo[];
+  source: string;
+  sourceLabel: string;
+};
+
+export const projects: Project[] = [
+  {
+    slug: "gas-furnace-to-heat-pump",
+    title: "From gas furnace to Mitsubishi heat pump",
+    category: "heat-pump",
+    equipment: "Mitsubishi heat pump system",
+    description: "Wencheng Chai described replacing a gas furnace with a Mitsubishi heat pump. The project also involved removing the existing ductwork and designing a new duct system.",
+    photos: [],
+    source: business.map,
+    sourceLabel: "Wencheng Chai · Google review",
+  },
+  {
+    slug: "multi-room-ductless-retrofit",
+    title: "Multi-room ductless retrofit",
+    category: "mini-split",
+    equipment: "Multi-room ductless mini split system",
+    description: "Stephen Clark described a major HVAC retrofit that included removal of existing ducts and installation of a ductless mini split system serving multiple rooms.",
+    photos: [],
+    source: business.map,
+    sourceLabel: "Stephen Clark · Google review",
+  },
+  {
+    slug: "heat-pump-and-panel-work",
+    title: "Heat pump and electrical panel work",
+    category: "heat-pump",
+    equipment: "Heat pump, new filters and panel expansion",
+    description: "Li Qian reported replacing an old gas heater with a heat pump. The scope included new filtration and an electrical panel extension.",
+    photos: [],
+    source: business.map,
+    sourceLabel: "Li Qian · Google review",
+  },
+];
+
+export const reviews = [
+  {
+    name: "Stephen Clark",
+    date: "2026-02-08",
+    displayDate: "February 2026",
+    rating: 5,
+    text: "The Cozy House Forever team did a fantastic job",
+    excerpt: "The Cozy House Forever team did a fantastic job with a major HVAC project for my home… installing a multi-room ductless mini split system…",
+  },
+  {
+    name: "Li Qian",
+    date: "2025-03-26",
+    displayDate: "March 2025",
+    rating: 5,
+    text: "I'm very glad I did so",
+    excerpt: "My old gas heater retired and I found Cozy House Forever to install a new heat pump… I'm very glad I did so.",
+  },
+  {
+    name: "Shan Chiou",
+    date: "2026-07-13",
+    displayDate: "July 2026",
+    rating: 5,
+    text: "one of the biggest home improvement projects",
+    excerpt: "After receiving estimates from several HVAC companies, I chose Cozy House Forever for one of the biggest home improvement projects…",
+  },
+];
