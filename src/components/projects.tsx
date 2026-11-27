@@ -16,7 +16,7 @@ export function ProjectCards({ fullCardLink = false }: { fullCardLink?: boolean 
     return <article className={fullCardLink ? "project-card project-card-linked" : "project-card"} key={project.slug}>
       {project.photos[0] ? <PhotoFrame className="project-photo" photo={project.photos[0]} layoutSizes="(min-width: 1024px) 32vw, 100vw" /> : <div className="project-icon"><ServiceSymbol id={project.category} size={26} /></div>}
       <div className="project-copy">
-        <p className="eyebrow">{service.name}{project.location && ` · ${project.location}`}</p>
+        <p className="eyebrow">{project.location ? `${service.name}, ${project.location}` : service.name}</p>
         <h3><Link href={`/projects/${project.slug}/`}>{project.title}</Link></h3>
         <p>{project.description}</p>
         <SiteLink href={project.source} className="source-link">{project.sourceLabel}</SiteLink>
@@ -28,7 +28,7 @@ export function ProjectCards({ fullCardLink = false }: { fullCardLink?: boolean 
 export function Reviews({ detailed = false }: { detailed?: boolean }) {
   const reviewUrl = directReviewUrl();
   return <section className="section reviews-section" id="reviews"><div className="container-page">
-    <div className="heading-row"><SectionHeading label="GOOGLE REVIEWS" title="Customer Reviews" /><SiteLink className="button button-outline" href={reviewUrl}><MessageSquareText size={18} aria-hidden="true" /> Leave a Google Review</SiteLink></div>
+    <div className="heading-row"><SectionHeading title="Customer Reviews" /><SiteLink className="button button-outline" href={reviewUrl}><MessageSquareText size={18} aria-hidden="true" /> Leave a Google Review</SiteLink></div>
     <div className="projects-grid">{reviews.map(review => <figure className="review-card" key={review.name}>
       <div className="review-top">
         <Image src="/images/google.svg" width={22} height={22} alt="Google" />

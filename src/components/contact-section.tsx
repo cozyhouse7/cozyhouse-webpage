@@ -7,7 +7,7 @@ import { BayAreaLink } from "./area-links";
 export function ContactSection({ children, titled = true }: { children: ReactNode; titled?: boolean }) {
   return <section className="section contact-section" id="contacts"><div className="container-page split contact-layout">
     <div className="contact-intro">
-      {titled ? <><p className="eyebrow">GET IN TOUCH</p><h2>Let’s talk about your home.</h2></> : <h2>Talk to the Cozy House team</h2>}
+      {titled ? <h2>Let’s talk about your home.</h2> : <h2>Talk to the Cozy House team</h2>}
       <p>Tell us about the rooms you can’t get comfortable, the equipment that needs attention or the upgrade you’re considering.</p>
       <ul className="contact-methods">
         <li><Phone size={21} aria-hidden="true" /><div><strong>Talk to our team</strong><a href={`tel:${business.telephone}`}>{business.phone}</a></div></li>

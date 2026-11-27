@@ -12,7 +12,7 @@
 }
 
 .teamLinks {
-  padding: clamp(1.25rem, 2.5vw, 1.8rem);
+  padding: 1.25rem 0 0;
 }
 
 .teamLinks ul {

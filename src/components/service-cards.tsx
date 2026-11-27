@@ -33,7 +33,6 @@ export function ServiceSymbol({ id, size = 23 }: { id: ServiceIcon; size?: numbe
 export function ServiceCards({ items = services }: { items?: Service[] }) {
   return <ul className="services-grid">{items.map(service => <li key={service.id}>
     <Link href={service.path} className="service-card">
-      <span className="service-icon"><ServiceSymbol id={service.id} /></span>
       <div><h3>{service.name}</h3><p>{service.summary}</p></div>
       <ChevronRight className="service-chevron" size={19} aria-hidden="true" />
     </Link>

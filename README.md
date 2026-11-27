@@ -78,4 +78,4 @@ The script covers 360, 375, 390, 768, 1024 and 1440 px, sitemap pages and metada
 
 ## Asset credits
 
-The Cozy House logo, crew photo and existing service imagery come from the [Cozy House website](https://cozyhouseforever.com/). The electrical-panel service illustration is [Close-up of Electrical Circuit Breakers Panel by Elite Power Group](https://www.pexels.com/photo/close-up-of-electrical-circuit-breakers-panel-38171184/), under the [Pexels License](https://www.pexels.com/license/). DM Sans and Manrope include their SIL Open Font License files in `public/fonts/`.
+The Cozy House logo, crew photo and existing service imagery come from the [Cozy House website](https://cozyhouseforever.com/). The electrical-panel service illustration is [Close-up of Electrical Circuit Breakers Panel by Elite Power Group](https://www.pexels.com/photo/close-up-of-electrical-circuit-breakers-panel-38171184/), under the [Pexels License](https://www.pexels.com/license/). Bitter (headings) and Source Sans 3 (body) are Latin-subset variable fonts loaded with `next/font/local`; their SIL Open Font License files are in `src/app/fonts/`.

@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { MitsubishiLogos } from "@/components/mitsubishi-logos";
-import { ServiceSymbol } from "@/components/service-cards";
 import { ContactBand, DetailsGrid, JsonLd, PageHero, SectionHeading } from "@/components/ui";
 import { getService } from "@/content/services";
 import { business, routes } from "@/content/site";
@@ -62,7 +61,7 @@ export default function MitsubishiDiamondContractorPage() {
         Mitsubishi Electric Diamond Contractors are HVAC professionals who participate in Mitsubishi Electric&apos;s contractor program and receive specialized product training.
       </SectionHeading>
       <p className="section-intro">As a Diamond Contractor, Cozy House helps homeowners select and install Mitsubishi Electric heating and cooling systems suited to their homes.</p>
-      <MitsubishiLogos />
+      <MitsubishiLogos className="mt-8" />
     </div></section>
 
     <section className="section section-tint service-advantages"><div className="container-page">
@@ -72,10 +71,10 @@ export default function MitsubishiDiamondContractorPage() {
 
     <section className="section"><div className="container-page">
       <SectionHeading title="Mitsubishi Electric Systems We Install" />
-      <ul className="services-grid mt-5 auto-rows-fr">
+      <ul className="product-grid">
         {systems.map(({ id, title, service, image, alt }) => <li key={id}>
-          <Link className="service-card grid-rows-[auto_1fr]" href={service.path} aria-labelledby={`system-${id}`}>
-            <div className="relative col-span-full h-44 min-[850px]:h-[200px]">
+          <Link className="product-card" href={service.path} aria-labelledby={`system-${id}`}>
+            <div className="product-photo">
               <Image
                 src={image}
                 alt={alt}
@@ -84,9 +83,7 @@ export default function MitsubishiDiamondContractorPage() {
                 className="object-contain p-2"
               />
             </div>
-            <span className="service-icon"><ServiceSymbol id={service.id} /></span>
-            <h3 id={`system-${id}`}>{title}</h3>
-            <ChevronRight className="service-chevron" size={19} aria-hidden="true" />
+            <div className="product-name"><h3 id={`system-${id}`}>{title}</h3><ChevronRight className="service-chevron" size={19} aria-hidden="true" /></div>
           </Link>
         </li>)}
       </ul>

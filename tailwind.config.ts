@@ -5,16 +5,18 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: "#2b211c",
-        paper: "#f8f3ed",
-        cream: "#f2e8dd",
-        accent: "#963f2a",
-        muted: "#685b52",
-        line: "#e8ddd3",
+        ink: "#241912",
+        bark: "#4b3527",
+        paper: "#f7f2eb",
+        cream: "#ece2d4",
+        sand: "#ece2d4",
+        accent: "#a3482c",
+        muted: "#64554a",
+        line: "#ddd0c1",
       },
       fontFamily: {
-        sans: ["DM Sans", "Arial", "sans-serif"],
-        display: ["Manrope", "Arial", "sans-serif"],
+        sans: ["var(--font-body)", "Segoe UI", "Arial", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
       },
     },
   },
