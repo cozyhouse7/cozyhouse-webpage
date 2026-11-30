@@ -8,7 +8,7 @@ export const metadata = pageMetadata("Completed HVAC Projects", "Explore complet
 export default function ProjectsPage() {
   return <>
     <JsonLd data={breadcrumbs([{ name: "Our Work", path }])} />
-    <PageHero label="COZY HOUSE PROJECTS" title="Our work, in homeowners’ words" description="See what local homeowners have shared about their heat pump upgrades, mini split installations and related electrical work." items={[{ title: "Our Work" }]} />
+    <PageHero label="COZY HOUSE PROJECTS" title="Our Work" description="Explore our completed heating, cooling, and electrical projects across the Bay Area. See the quality of our installations and the work behind every project." items={[{ title: "Our Work" }]} />
     <section className="section"><div className="container-page"><div className="heading-row"><SectionHeading title="Completed Projects" /></div><ProjectGallery /></div></section>
     <Reviews />
     <ContactBand />
