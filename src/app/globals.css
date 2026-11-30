@@ -470,11 +470,11 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 /* City page hero (one rule for every /service-areas/<city>/ page): the owner's Mitsubishi heat pump photo on the
    right, faded into white on the left so the city heading, description and buttons sit on a clean background.
    The photo layer is height-fitted on the right instead of spanning the full width, so the whole unit stays in view. */
-.page-hero.city-hero { --city-photo: url("/images/city-hero-heat-pump-1600.webp"); position: relative; isolation: isolate; display: flex; min-height: clamp(520px, 40vw, 620px); padding-bottom: 0; overflow: hidden; }
-.city-hero::before { content: ""; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; width: min(56%, 820px); background-color: #ffffff;
+.page-hero.city-hero { --city-photo: url("/images/city-hero-heat-pump-1600.webp"); position: relative; isolation: isolate; display: flex; min-height: clamp(550px, 40vw, 600px); padding-bottom: 0; border-radius: 0; overflow: hidden; }
+.city-hero::before { content: ""; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; width: min(50% + 170px, 1040px); background-color: #ffffff;
   background-image: linear-gradient(90deg, rgba(255, 255, 255, .96) 0%, rgba(255, 255, 255, .8) 16%, rgba(255, 255, 255, .3) 30%, rgba(255, 255, 255, .06) 46%, rgba(255, 255, 255, 0) 70%), var(--city-photo);
-  background-position: center, 48% 62%; background-repeat: no-repeat; background-size: cover;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 30%); mask-image: linear-gradient(90deg, transparent 0, #000 30%); }
+  background-position: center, 48% 52%; background-repeat: no-repeat; background-size: cover;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 32%); mask-image: linear-gradient(90deg, transparent 0, #000 32%); }
 .city-hero > .container-page { display: flex; flex-direction: column; }
 .city-hero .page-hero-copy { max-width: 700px; margin-block: auto; padding-bottom: clamp(2.5rem, 5vw, 3.5rem); }
 .city-hero .button-outline { background: rgba(255, 255, 255, .88); }
