@@ -655,6 +655,10 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .project-card--photo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(15, 23, 42, .9) 0%, rgba(15, 23, 42, .72) 38%, rgba(15, 23, 42, .25) 68%, rgba(15, 23, 42, 0) 88%); }
 .project-card--photo .project-copy { flex: none; }
 .project-card--photo .project-copy .eyebrow { color: rgba(255, 255, 255, .85); }
+/* Service label: links to its service page; light blue on the dark gradient. */
+.project-service-link { color: #93c5fd; font-size: .875rem; font-weight: 600; text-shadow: 0 1px 3px rgba(15, 23, 42, .75); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .2em; cursor: pointer; transition: color 200ms ease-out, text-decoration-color 200ms ease-out; }
+.project-service-link:hover { color: #bfdbfe; text-decoration-color: currentColor; }
+.project-service-link:focus-visible { color: #bfdbfe; outline: 2px solid #93c5fd; outline-offset: 3px; border-radius: 2px; }
 .project-card--photo .project-copy h3 { color: #ffffff; }
 .project-card--photo .project-copy > p:not(.eyebrow) { color: rgba(255, 255, 255, .92); }
 @media (max-width: 650px) { .project-card--photo { min-height: 300px; } }

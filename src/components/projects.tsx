@@ -1,7 +1,9 @@
 import { SiteLink } from "@/components/site-link";
 import Image from "next/image";
 import { MessageSquareText, Star } from "lucide-react";
+import Link from "next/link";
 import { projectGallery, reviews } from "@/content/projects";
+import { getService } from "@/content/services";
 import { business } from "@/content/site";
 import { PhotoFrame, SectionHeading } from "./ui";
 import { ReviewRatings } from "./review-ratings";
@@ -13,7 +15,7 @@ export function ProjectGallery() {
   return <div className="projects-grid">{projectGallery.map(item => <article key={item.title} className="project-card project-card--photo">
     <PhotoFrame photo={item.photo} className="project-card-bg" layoutSizes="(min-width: 850px) 400px, (min-width: 651px) 50vw, 100vw" />
     <div className="project-copy">
-      <p className="eyebrow">{item.service}</p>
+      <p className="eyebrow"><Link className="project-service-link" href={getService(item.serviceId).path}>{item.service}</Link></p>
       <h3>{item.title}</h3>
       <p>{item.scope}</p>
     </div>
