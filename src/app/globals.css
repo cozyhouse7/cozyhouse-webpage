@@ -242,25 +242,43 @@ a.tag:hover { text-decoration: underline; }
 .hero-facts a span { text-decoration: underline; text-underline-offset: .25em; }
 .hero-facts a:hover strong { text-decoration: underline; text-underline-offset: .2em; }
 
-/* Service index: one white card holding a two-column list of rows. */
-.services-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(2rem, 5vw, 3.5rem); padding: .25rem clamp(1.25rem, 3vw, 2rem); border: 0; border-radius: var(--radius-card); background: var(--card); }
-.services-grid > li { border-top: 1px solid var(--light-border); }
-.services-grid > li:nth-child(-n+2) { border-top: 0; }
-.service-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1rem; height: 100%; padding: 1.25rem 0; text-decoration: none; }
-.service-card h3 { margin-bottom: .3rem; }
-.service-card p { color: var(--bark); max-width: 34rem; }
-.service-card:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
-.service-chevron { color: var(--espresso); margin-top: .2rem; }
-.service-card:hover .service-chevron, .product-card:hover .service-chevron { transform: translateX(2px); }
-.service-chevron { transition: transform .15s cubic-bezier(.4, 0, .2, 1); }
+/* Service cards: one style for every service link (ServiceCard / ServiceOfferingCards in service-cards.tsx).
+   Separate white cards, neutral border, 12px corners; on hover or keyboard focus a light-blue fill, blue border,
+   a 3px lift and the arrow nudges right in the site's primary blue. */
+.services-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.services-grid > li, .product-grid > li { display: flex; min-width: 0; }
+.service-card { --card-pad: 24px; position: relative; display: flex; flex-direction: column; align-items: stretch; width: 100%; height: 100%; min-width: 0; padding: var(--card-pad); border: 1px solid #e5e7eb; border-radius: 12px; background: #ffffff; color: var(--onyx); text-align: left; text-decoration: none; transition: background-color 220ms ease-out, border-color 220ms ease-out, box-shadow 220ms ease-out, transform 220ms ease-out; }
+.service-card h3 { padding-right: 2rem; color: var(--onyx); font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.service-card-body p { margin-top: .5rem; color: var(--charcoal); font-size: 1rem; line-height: 1.5; }
+.service-card--rich > p, .service-card--rich li { font-size: 1rem; line-height: 1.5; }
+.service-card-arrow { position: absolute; top: calc(var(--card-pad) + 3px); right: var(--card-pad); color: var(--steel); transition: color 220ms ease-out, transform 220ms ease-out; }
+.service-card-media { margin: 0 0 1.25rem; border-radius: 8px; }
+/* Photo cards: the arrow sits on a small white chip so it reads over the image. */
+.service-card--media .service-card-arrow { box-sizing: content-box; top: calc(var(--card-pad) + 10px); right: calc(var(--card-pad) + 10px); z-index: 1; padding: 6px; border: 1px solid #e5e7eb; border-radius: 8px; background: #ffffff; }
+.service-card--media h3 { padding-right: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .service-card:hover { background-color: #eff6ff; border-color: #93c5fd; transform: translateY(-3px); box-shadow: 0 8px 24px rgba(59, 130, 246, .1); }
+  .service-card:hover .service-card-arrow { color: var(--blue); transform: translateX(3px); }
+  .service-card--media:hover .service-card-arrow { border-color: #93c5fd; }
+}
+/* Keyboard focus gets the same treatment plus a visible blue ring. */
+.service-card:focus-visible, .service-card:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; background-color: #eff6ff; border-color: #93c5fd; transform: translateY(-3px); box-shadow: 0 8px 24px rgba(59, 130, 246, .1); }
+.service-card:focus-visible .service-card-arrow, .service-card:has(:focus-visible) .service-card-arrow { color: var(--blue); transform: translateX(3px); }
+.service-card--rich a:focus-visible { outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  .service-card, .service-card-arrow { transition: none; }
+  .service-card:hover, .service-card:focus-visible, .service-card:has(:focus-visible), .service-card:hover .service-card-arrow, .service-card:focus-visible .service-card-arrow, .service-card:has(:focus-visible) .service-card-arrow { transform: none; }
+}
+@media (max-width: 1023px) { .service-card { --card-pad: 20px; } }
+@media (max-width: 767px) {
+  .services-grid { grid-template-columns: 1fr; gap: 12px; }
+  .service-card { --card-pad: 18px; }
+}
 .service-icon, .project-icon { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; color: var(--espresso); background: var(--linen); border-radius: var(--radius); }
 .home-services .heading-row { margin-bottom: 2rem; }
-/* Equipment line-up (Mitsubishi page): white product cards. */
-.product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
-.product-card { display: block; height: 100%; padding: .5rem .5rem 1.25rem; border: 0; border-radius: var(--radius-card); background: var(--card); text-decoration: none; }
-.product-photo { position: relative; height: clamp(11rem, 16vw, 13rem); background: #ffffff; border-radius: 6px; }
-.product-name { display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin-top: 1.1rem; padding-inline: .75rem; }
-.product-card:hover h3 { text-decoration: underline; text-underline-offset: .22em; }
+/* Equipment line-up (Mitsubishi page): service cards that lead with a product photo. */
+.product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 2rem; }
+.product-photo { position: relative; height: clamp(11rem, 16vw, 13rem); border-radius: 8px; background: var(--card); }
 
 /* About / reasons */
 .about-section { background: #ffffff; }
@@ -512,8 +530,7 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
   .footer-grid { grid-template-columns: 1.2fr 1fr; }
 }
 @media (max-width: 849px) {
-  .services-grid > li:nth-child(2) { border-top: 1px solid var(--light-border); }
-  .services-grid, .details-grid, .program-grid { grid-template-columns: 1fr; }
+  .details-grid, .program-grid { grid-template-columns: 1fr; }
   .projects-grid, .product-grid, .process-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .about-photo { min-height: 17rem; }
   .reasons-list li { grid-template-columns: 1fr; }

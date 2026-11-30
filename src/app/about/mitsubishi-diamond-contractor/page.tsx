@@ -1,8 +1,7 @@
 import { SiteLink } from "@/components/site-link";
 import Image from "next/image";
-import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { MitsubishiLogos } from "@/components/mitsubishi-logos";
+import { ServiceCard } from "@/components/service-cards";
 import { ContactBand, DetailsGrid, JsonLd, PageHero, SectionHeading } from "@/components/ui";
 import { getService } from "@/content/services";
 import { business, routes } from "@/content/site";
@@ -73,18 +72,15 @@ export default function MitsubishiDiamondContractorPage() {
       <SectionHeading title="Mitsubishi Electric Systems We Install" />
       <ul className="product-grid">
         {systems.map(({ id, title, service, image, alt }) => <li key={id}>
-          <Link className="product-card" href={service.path} aria-labelledby={`system-${id}`}>
-            <div className="product-photo">
-              <Image
-                src={image}
-                alt={alt}
-                fill
-                sizes="(max-width: 650px) 100vw, (max-width: 849px) 50vw, (max-width: 1240px) 33vw, 400px"
-                className="object-contain p-2"
-              />
-            </div>
-            <div className="product-name"><h3 id={`system-${id}`}>{title}</h3><ChevronRight className="service-chevron" size={19} aria-hidden="true" /></div>
-          </Link>
+          <ServiceCard href={service.path} title={title} titleId={`system-${id}`} media={<div className="product-photo">
+            <Image
+              src={image}
+              alt={alt}
+              fill
+              sizes="(max-width: 650px) 100vw, (max-width: 849px) 50vw, (max-width: 1240px) 33vw, 400px"
+              className="object-contain p-2"
+            />
+          </div>} />
         </li>)}
       </ul>
     </div></section>
