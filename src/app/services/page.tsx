@@ -17,7 +17,7 @@ export default function ServicesPage() {
     <section className="section" id="services"><div className="container-page"><SectionHeading title="Find the service you need" /><ServiceCards />
       <Link className="text-link mt-4" href={routes.repairGuide}>Help me choose an HVAC repair service</Link>
     </div></section>
-    <section className="section section-tint service-advantages"><div className="container-page">
+    <section className="section service-advantages"><div className="container-page">
       <SectionHeading title="Why Choose Cozy House?" />
       <DetailsGrid items={[
         { title: "Licensed & insured", description: "Cozy House Forever Corporation holds California contractor license #1119224. See our license page for verification and insurance contact details." },

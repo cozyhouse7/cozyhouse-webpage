@@ -59,8 +59,8 @@ export function PageHero({ title, description, items, children, photo, photoLayo
   </div></section>;
 }
 
-export function DetailsGrid({ items }: { items: Detail[] }) {
-  return <div className="details-grid">{items.map(item => <article className="detail-card" key={item.title}><h3>{item.title}</h3><p>{item.description}</p></article>)}</div>;
+export function DetailsGrid({ items, className }: { items: Detail[]; className?: string }) {
+  return <div className={className ? `details-grid ${className}` : "details-grid"}>{items.map(item => <article className="detail-card" key={item.title}><h3>{item.title}</h3><p>{item.description}</p></article>)}</div>;
 }
 
 export function Process({ items }: { items: Detail[] }) {

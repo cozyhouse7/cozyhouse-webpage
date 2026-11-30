@@ -5,7 +5,7 @@ import { cities } from "@/content/cities";
 import { inquiryServices } from "@/content/services";
 import { approachPhoto, crewPhoto, installationProcess, technicianPhoto } from "@/content/home";
 import { metadata as pageMetadata } from "@/lib/seo";
-import { EstimateLink, JsonLd, PhoneLink, PhotoFrame, Process, SectionHeading } from "@/components/ui";
+import { DetailsGrid, EstimateLink, JsonLd, PhoneLink, PhotoFrame, Process, SectionHeading } from "@/components/ui";
 import { ServiceCards } from "@/components/service-cards";
 import { CustomerReviews, ProjectGallery } from "@/components/projects";
 import { ReviewRatings } from "@/components/review-ratings";
@@ -17,11 +17,11 @@ import { MitsubishiLogos } from "@/components/mitsubishi-logos";
 export const metadata = pageMetadata("HVAC & Heat Pump Installation in San Jose, CA", "Cozy House provides HVAC installation, heat pumps, mini splits and electrical panel upgrades in Santa Clara and San Mateo counties.", "/");
 
 const reasons = [
-  { title: "Clear Communication", description: "Transparent estimates and updates throughout your project." },
-  { title: "Equipment That Fits Your Home", description: "We evaluate your home's heating, cooling, and electrical needs before recommending equipment." },
-  { title: "Licensed & Insured", description: `California CSLB #${business.license}` },
-  { title: "Permits & Inspections", description: "We coordinate permits and inspections for applicable installation projects." },
-  { title: "Extended Labor Warranty", description: "Extended labor warranty options available on qualifying HVAC installations. Terms and conditions apply." },
+  { title: "Clear Communication", description: "Transparent estimates and project updates from start to finish." },
+  { title: "Equipment That Fits Your Home", description: "Heating and cooling solutions selected for your home's specific needs." },
+  { title: "Licensed & Insured", description: `California CSLB License #${business.license}.` },
+  { title: "Permits & Inspections", description: "We coordinate applicable permits and inspections for installation projects." },
+  { title: "Up to 12-Year Labor Warranty", description: "Available on qualifying installations. Terms and conditions apply." },
 ];
 
 export default function Home() {
@@ -54,16 +54,16 @@ export default function Home() {
         <li><Link href="/financing-rebates/"><strong>Rebate & financing guidance</strong><span>Check programs by ZIP</span></Link></li>
       </ul>
     </div>
-    <section className="section section-feature section-band home-services" id="services"><div className="container-page">
+    <section className="section section-tint section-feature home-services" id="services"><div className="container-page">
       <div className="heading-row"><SectionHeading title="Our Services">Find the right repair, replacement, or upgrade for your home.</SectionHeading><Link className="button button-outline" href="/services/">All services</Link></div>
       <ServiceCards />
     </div></section>
-    <section className="section about-section"><div className="container-page split">
+    <section className="section section-feature about-section"><div className="container-page split">
       <PhotoFrame photo={approachPhoto} className="about-photo" />
-      <div className="about-copy"><h2>Why Choose Cozy House?</h2><p>Cozy House is a San Jose team that helps homeowners make practical decisions about heating, cooling and electrification. We start with the rooms you use and the equipment you already have.</p>
-        <ul className="reasons-list">
-          {reasons.map(({ title, description }) => <li key={title}><strong>{title}</strong><p>{description}</p></li>)}
-        </ul><Link className="text-link" href="/about-us/">About Cozy House</Link>
+      <div className="about-copy">
+        <SectionHeading title="Why Choose Cozy House?">Cozy House is a San Jose team that helps homeowners make practical decisions about heating, cooling and electrification. We start with the rooms you use and the equipment you already have.</SectionHeading>
+        <DetailsGrid items={reasons} className="benefit-grid" />
+        <Link className="text-link" href="/about-us/">About Cozy House</Link>
       </div>
     </div></section>
     <section className="home-partners compact-section" aria-labelledby="partner-heading"><div className="container-page partner-band">
