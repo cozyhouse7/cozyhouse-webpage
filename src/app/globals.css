@@ -648,19 +648,16 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
   .zip-results { animation: zip-results-enter .2s ease-out; }
   @keyframes zip-results-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 }
-/* Completed Projects gallery (/projects/): photo + title cards, 3 / 2 / 1 columns. */
-.portfolio-section { background: #ffffff; }
-.portfolio-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.portfolio-item figure { margin: 0; }
-.portfolio-photo { aspect-ratio: 4 / 3; border-radius: 12px; }
-.portfolio-photo img { transition: transform 280ms ease-out, filter 280ms ease-out; }
-.portfolio-item figcaption { margin-top: .875rem; color: var(--onyx); font-size: 1.1875rem; font-weight: 500; line-height: 1.3; letter-spacing: -.01em; }
-@media (hover: hover) and (pointer: fine) {
-  .portfolio-item:hover .portfolio-photo img { transform: scale(1.03); filter: brightness(1.05); }
-}
-@media (prefers-reduced-motion: reduce) { .portfolio-item:hover .portfolio-photo img { transform: none; } }
-@media (max-width: 1023px) { .portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
-@media (max-width: 767px) { .portfolio-grid { grid-template-columns: 1fr; } }
+/* Completed Projects (/projects/): same project card, with the installation photo filling it under a dark
+   gradient and the text in white at the bottom. */
+.project-card--photo { min-height: 330px; overflow: hidden; isolation: isolate; justify-content: flex-end; background: var(--onyx); }
+.project-card-bg { position: absolute; inset: 0; z-index: -2; border-radius: 0; }
+.project-card--photo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(15, 23, 42, .9) 0%, rgba(15, 23, 42, .72) 38%, rgba(15, 23, 42, .25) 68%, rgba(15, 23, 42, 0) 88%); }
+.project-card--photo .project-copy { flex: none; }
+.project-card--photo .project-copy .eyebrow { color: rgba(255, 255, 255, .85); }
+.project-card--photo .project-copy h3 { color: #ffffff; }
+.project-card--photo .project-copy > p:not(.eyebrow) { color: rgba(255, 255, 255, .92); }
+@media (max-width: 650px) { .project-card--photo { min-height: 300px; } }
 .project-gallery { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); margin: 1.5rem 0; }
 .project-gallery .photo-frame { aspect-ratio: 4 / 3; }
 .project-facts { display: grid; gap: 0; margin-block: 1.25rem; border-top: 1px solid var(--light-border); }

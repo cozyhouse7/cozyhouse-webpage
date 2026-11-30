@@ -11,14 +11,16 @@ import { ReviewRatings } from "./review-ratings";
 
 const reviewDateFormatter = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
 
-// Photo gallery of completed installations: a 4:3 photo and a short title per project, nothing else.
+// Completed Projects: the standard project card with the installation photo as its background and white text over a dark gradient.
 export function ProjectGallery() {
-  return <ul className="portfolio-grid">{projectGallery.map(item => <li key={item.title} className="portfolio-item">
-    <figure>
-      <PhotoFrame photo={item.photo} className="portfolio-photo" layoutSizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" />
-      <figcaption>{item.title}</figcaption>
-    </figure>
-  </li>)}</ul>;
+  return <div className="projects-grid">{projectGallery.map(item => <article key={item.title} className="project-card project-card--photo">
+    <PhotoFrame photo={item.photo} className="project-card-bg" layoutSizes="(min-width: 850px) 400px, (min-width: 651px) 50vw, 100vw" />
+    <div className="project-copy">
+      <p className="eyebrow">{item.service}</p>
+      <h3>{item.title}</h3>
+      <p>{item.scope}</p>
+    </div>
+  </article>)}</div>;
 }
 
 export function ProjectCards({ fullCardLink = false }: { fullCardLink?: boolean }) {

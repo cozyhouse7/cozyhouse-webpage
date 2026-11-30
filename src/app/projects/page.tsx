@@ -9,7 +9,7 @@ export default function ProjectsPage() {
   return <>
     <JsonLd data={breadcrumbs([{ name: "Our Work", path }])} />
     <PageHero label="COZY HOUSE PROJECTS" title="Our work, in homeowners’ words" description="See what local homeowners have shared about their heat pump upgrades, mini split installations and related electrical work." items={[{ title: "Our Work" }]} />
-    <section className="section portfolio-section"><div className="container-page"><div className="heading-row"><SectionHeading title="Completed Projects" /></div><ProjectGallery /></div></section>
+    <section className="section"><div className="container-page"><div className="heading-row"><SectionHeading title="Completed Projects" /></div><ProjectGallery /></div></section>
     <Reviews />
     <ContactBand />
   </>;
