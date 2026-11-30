@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ChevronRight, Phone } from "lucide-react";
 import { business, routes } from "@/content/site";
+import { ReviewsTrustBar } from "./reviews-trust-bar";
 import type { Detail, FAQ, Photo } from "@/content/types";
 
 export function JsonLd({ data }: { data: object }) {
@@ -37,7 +38,7 @@ export function Trail({ items }: { items: { title: string; href?: string }[] }) 
 }
 
 // The breadcrumb already places the page, so `label` is accepted but not rendered.
-export function PageHero({ title, description, items, children, photo, photoLayoutSizes, className }: {
+export function PageHero({ title, description, items, children, photo, photoLayoutSizes, className, reviews = false }: {
   label?: string;
   title: string;
   description: string;
@@ -46,11 +47,13 @@ export function PageHero({ title, description, items, children, photo, photoLayo
   photo?: Photo;
   photoLayoutSizes?: string;
   className?: string;
+  /** Show the Google and Yelp review badges under the buttons. */
+  reviews?: boolean;
 }) {
   return <section className={className ? `page-hero ${className}` : "page-hero"}><div className="container-page">
     <Trail items={items} />
     <div className={photo ? "page-hero-grid" : "page-hero-copy"}>
-      <div><h1>{title}</h1><p className="hero-description">{description}</p>{children && <div className="action-row">{children}</div>}</div>
+      <div><h1>{title}</h1><p className="hero-description">{description}</p>{children && <div className="action-row">{children}</div>}{reviews && <ReviewsTrustBar />}</div>
       {photo && <PhotoFrame photo={photo} className="inner-photo" priority layoutSizes={photoLayoutSizes} />}
     </div>
   </div></section>;

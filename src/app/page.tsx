@@ -8,6 +8,7 @@ import { metadata as pageMetadata } from "@/lib/seo";
 import { EstimateLink, JsonLd, PhoneLink, PhotoFrame, Process, SectionHeading } from "@/components/ui";
 import { ServiceCards } from "@/components/service-cards";
 import { ProjectCards, Reviews } from "@/components/projects";
+import { ReviewsTrustBar } from "@/components/reviews-trust-bar";
 import { ContactForm } from "@/components/contact-form";
 import { ContactSection } from "@/components/contact-section";
 import { AreaLinks, BayAreaLink, ServiceAreaSection } from "@/components/area-links";
@@ -43,6 +44,7 @@ export default function Home() {
           <EstimateLink href={business.booking}>Book Online</EstimateLink>
           <PhoneLink label={`Call ${business.phone}`} />
         </div>
+        <ReviewsTrustBar />
       </div></div>
     </section>
     <div className="container-page">

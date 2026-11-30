@@ -59,7 +59,7 @@ export function ServicePage({ service }: { service: Service }) {
       provider: { "@id": `${business.origin}/#business` },
       areaServed: ["Santa Clara County", "San Mateo County"].map(name => ({ "@type": "AdministrativeArea", name })),
     }} />
-    <PageHero label="RESIDENTIAL SERVICES" title={title} description={service.introduction} photo={service.photo} items={[{ title: "Services", href: "/services/" }, { title: service.name }]}>
+    <PageHero reviews label="RESIDENTIAL SERVICES" title={title} description={service.introduction} photo={service.photo} items={[{ title: "Services", href: "/services/" }, { title: service.name }]}>
       <EstimateLink href={href} className={className}>{label}</EstimateLink><PhoneLink />
     </PageHero>
     {service.offerings ? <section className="section section-tint" aria-labelledby="indoor-air-quality-services"><div className="container-page">

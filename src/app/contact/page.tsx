@@ -5,6 +5,7 @@ import { CalendarDays } from "lucide-react";
 import { BayAreaLink } from "@/components/area-links";
 import { ContactForm, PrefilledContactForm } from "@/components/contact-form";
 import { ContactMethods, TrustList } from "@/components/contact-section";
+import { ReviewsTrustBar } from "@/components/reviews-trust-bar";
 import { JsonLd, Trail } from "@/components/ui";
 import { business } from "@/content/site";
 import { inquiryServices } from "@/content/services";
@@ -28,6 +29,7 @@ export default function ContactPage() {
             <SiteLink className="button button-primary" href={business.booking}><CalendarDays size={17} aria-hidden="true" /> Book Online</SiteLink>
             <Link className="button button-outline" href="#estimate-form">Send an Inquiry</Link>
           </div>
+          <ReviewsTrustBar />
           <h2>Talk to the Cozy House Team</h2>
           <p className="contact-page-note">Tell us about the rooms you can’t get comfortable, the equipment that needs attention or the upgrade you’re considering.</p>
           <ContactMethods />
