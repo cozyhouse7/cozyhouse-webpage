@@ -1,12 +1,9 @@
 import { SiteLink } from "@/components/site-link";
 import Image from "next/image";
-import Link from "next/link";
 import { MessageSquareText, Star } from "lucide-react";
-import { projectGallery, projects, reviews } from "@/content/projects";
-import { getService } from "@/content/services";
+import { projectGallery, reviews } from "@/content/projects";
 import { business } from "@/content/site";
 import { PhotoFrame, SectionHeading } from "./ui";
-import { ServiceSymbol } from "./service-cards";
 import { ReviewRatings } from "./review-ratings";
 
 const reviewDateFormatter = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
@@ -21,21 +18,6 @@ export function ProjectGallery() {
       <p>{item.scope}</p>
     </div>
   </article>)}</div>;
-}
-
-export function ProjectCards({ fullCardLink = false }: { fullCardLink?: boolean }) {
-  return <div className="projects-grid">{projects.map(project => {
-    const service = getService(project.category);
-    return <article className={fullCardLink ? "project-card project-card-linked" : "project-card"} key={project.slug}>
-      {project.photos[0] ? <PhotoFrame className="project-photo" photo={project.photos[0]} layoutSizes="(min-width: 1024px) 32vw, 100vw" /> : <div className="project-icon"><ServiceSymbol id={project.category} size={26} /></div>}
-      <div className="project-copy">
-        <p className="eyebrow">{project.location ? `${service.name}, ${project.location}` : service.name}</p>
-        <h3><Link href={`/projects/${project.slug}/`}>{project.title}</Link></h3>
-        <p>{project.description}</p>
-        <SiteLink href={project.source} className="source-link">{project.sourceLabel}</SiteLink>
-      </div>
-    </article>;
-  })}</div>;
 }
 
 export function Reviews({ detailed = false, className }: { detailed?: boolean; className?: string }) {

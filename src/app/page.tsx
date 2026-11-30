@@ -7,7 +7,7 @@ import { approachPhoto, crewPhoto, installationProcess, technicianPhoto } from "
 import { metadata as pageMetadata } from "@/lib/seo";
 import { EstimateLink, JsonLd, PhoneLink, PhotoFrame, Process, SectionHeading } from "@/components/ui";
 import { ServiceCards } from "@/components/service-cards";
-import { ProjectCards, Reviews } from "@/components/projects";
+import { ProjectGallery, Reviews } from "@/components/projects";
 import { ReviewRatings } from "@/components/review-ratings";
 import { ContactForm } from "@/components/contact-form";
 import { ContactSection } from "@/components/contact-section";
@@ -77,7 +77,7 @@ export default function Home() {
     </div></section>
     <section className="section section-feature home-projects"><div className="container-page">
       <div className="heading-row"><SectionHeading title="Recent Projects" /><Link className="button button-outline" href="/projects/">View projects</Link></div>
-      <ProjectCards fullCardLink />
+      <ProjectGallery />
     </div></section>
     <Reviews detailed className="section-feature section-band" />
     <ServiceAreaSection className="service-area-home"><div className="container-page split">
