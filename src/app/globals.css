@@ -572,7 +572,8 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 }
 
 .inner-photo { aspect-ratio: 4 / 3; max-height: 24rem; }
-.inner-photo img[src*="furnace"], .inner-photo img[src*="water-heater"] { object-fit: contain; padding: 1.1rem; }
+/* The two product cut-out images (Furnace Repair, Heat Pump Water Heater) sit inside the frame; photos fill it. */
+.inner-photo img[src*="/images/furnace.webp"], .inner-photo img[src*="/images/water-heater.webp"] { object-fit: contain; padding: 1.1rem; }
 .content-copy { max-width: 46rem; }
 .content-copy p { margin: 1rem 0; color: var(--charcoal); font-size: 1rem; line-height: 1.6; }
 .content-copy ul { list-style: disc; padding-left: 1.35rem; }

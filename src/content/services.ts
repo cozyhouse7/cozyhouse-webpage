@@ -159,8 +159,10 @@ export const services: Service[] = [
     "summary": "Right-sized replacements for dependable forced-air heating.",
     "introduction": "Professional furnace installation and replacement by Cozy House. We install efficient heating systems and replace outdated equipment to improve home comfort.",
     "photo": {
-      "src": "/images/furnace.webp",
-      "alt": "Residential forced-air furnace cabinet"
+      "src": "/images/furnace-installation-hero-960.webp",
+      "alt": "Residential furnace installation and replacement by Cozy House",
+      "position": "48% 55%",
+      "sizes": [640, 960, 1280]
     },
     "benefits": [
       {
