@@ -467,6 +467,32 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .page-hero-grid { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); align-items: center; gap: clamp(1.5rem, 5vw, 4rem); }
 .page-hero h1 { text-align: left; font-size: var(--type-h1); line-height: 1.2; letter-spacing: -.01em; }
 .page-hero .hero-description { margin-top: 1rem; }
+/* City page hero (one rule for every /service-areas/<city>/ page): the owner's Mitsubishi heat pump photo on the
+   right, faded into white on the left so the city heading, description and buttons sit on a clean background.
+   The photo layer is height-fitted on the right instead of spanning the full width, so the whole unit stays in view. */
+.page-hero.city-hero { --city-photo: url("/images/city-hero-heat-pump-1600.webp"); position: relative; isolation: isolate; display: flex; min-height: clamp(520px, 40vw, 620px); padding-bottom: 0; overflow: hidden; }
+.city-hero::before { content: ""; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; width: min(56%, 820px); background-color: #ffffff;
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, .96) 0%, rgba(255, 255, 255, .8) 16%, rgba(255, 255, 255, .3) 30%, rgba(255, 255, 255, .06) 46%, rgba(255, 255, 255, 0) 70%), var(--city-photo);
+  background-position: center, 48% 62%; background-repeat: no-repeat; background-size: cover;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 30%); mask-image: linear-gradient(90deg, transparent 0, #000 30%); }
+.city-hero > .container-page { display: flex; flex-direction: column; }
+.city-hero .page-hero-copy { max-width: 700px; margin-block: auto; padding-bottom: clamp(2.5rem, 5vw, 3.5rem); }
+.city-hero .button-outline { background: rgba(255, 255, 255, .88); }
+.city-hero .button-outline:hover { background: var(--onyx); }
+@media (max-width: 1023px) {
+  .page-hero.city-hero { --city-photo: url("/images/city-hero-heat-pump-1024.webp"); min-height: 480px; }
+  .city-hero::before { width: 50%; background-position: center, 46% 60%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 30%); mask-image: linear-gradient(90deg, transparent 0, #000 30%); }
+  .city-hero .page-hero-copy { max-width: 54%; }
+  .city-hero h1 { font-size: 2rem; }
+}
+/* Phones: text on white at the top, the unit shown in a strip below the buttons (stronger white at the seam). */
+@media (max-width: 767px) {
+  .page-hero.city-hero { min-height: 500px; }
+  .city-hero::before { top: auto; width: 100%; height: 235px; background-image: linear-gradient(rgba(255, 255, 255, .9), rgba(255, 255, 255, .1) 45%, rgba(255, 255, 255, 0)), var(--city-photo); background-position: center, 44% 58%;
+    -webkit-mask-image: linear-gradient(transparent 0, #000 30%); mask-image: linear-gradient(transparent 0, #000 30%); }
+  .city-hero .page-hero-copy { max-width: none; margin-block: 0 auto; padding-bottom: 215px; }
+  .city-hero h1 { font-size: clamp(1.75rem, 7vw, 2rem); }
+}
 
 .inner-photo { aspect-ratio: 4 / 3; max-height: 24rem; }
 .inner-photo img[src*="furnace"], .inner-photo img[src*="water-heater"] { object-fit: contain; padding: 1.1rem; }

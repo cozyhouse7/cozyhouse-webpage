@@ -45,7 +45,7 @@ export default async function CityPage({ params }: Props) {
 
   return <>
     <JsonLd data={breadcrumbs([{ name: "Service Areas", path: "/service-areas/" }, { name: city.name, path: cityPath(city) }])} />
-    <PageHero label={city.county} title={`Heating & cooling in ${city.name}, CA`} description={city.introduction} items={[{ title: "Service Areas", href: "/service-areas/" }, { title: city.name }]}>
+    <PageHero className="city-hero" label={city.county} title={`Heating & cooling in ${city.name}, CA`} description={city.introduction} items={[{ title: "Service Areas", href: "/service-areas/" }, { title: city.name }]}>
       <EstimateLink /><PhoneLink />
     </PageHero>
     <section className="section"><div className="container-page"><SectionHeading title={`Plan your ${city.name} project`}>{city.planning}</SectionHeading>
