@@ -7,7 +7,7 @@ import { approachPhoto, crewPhoto, installationProcess, technicianPhoto } from "
 import { metadata as pageMetadata } from "@/lib/seo";
 import { EstimateLink, JsonLd, PhoneLink, PhotoFrame, Process, SectionHeading } from "@/components/ui";
 import { ServiceCards } from "@/components/service-cards";
-import { ProjectGallery, Reviews } from "@/components/projects";
+import { CustomerReviews, ProjectGallery } from "@/components/projects";
 import { ReviewRatings } from "@/components/review-ratings";
 import { ContactForm } from "@/components/contact-form";
 import { ContactSection } from "@/components/contact-section";
@@ -79,7 +79,7 @@ export default function Home() {
       <div className="heading-row"><SectionHeading title="Recent Projects" /><Link className="button button-outline" href="/projects/">View projects</Link></div>
       <ProjectGallery />
     </div></section>
-    <Reviews detailed className="section-feature section-band" />
+    <CustomerReviews />
     <ServiceAreaSection className="service-area-home"><div className="container-page split">
       <div><SectionHeading title="Local to the South Bay and Peninsula.">Based in San Jose and serving communities across Santa Clara and San Mateo counties.</SectionHeading><BayAreaLink /><Link className="button button-outline area-all" href="/service-areas/">See all service areas</Link></div>
       <AreaLinks items={cities.filter(city => city.major)} />

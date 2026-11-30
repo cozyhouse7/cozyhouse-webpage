@@ -2,7 +2,7 @@ import Link from "next/link";
 import { serviceCities } from "@/content/cities";
 import { routes, serviceRegion } from "@/content/site";
 import { AreaLinks, ServiceAreaSection } from "@/components/area-links";
-import { Reviews } from "@/components/projects";
+import { CustomerReviews } from "@/components/projects";
 import { ServiceCards } from "@/components/service-cards";
 import { ContactBand, DetailsGrid, EstimateLink, JsonLd, PageHero, SectionHeading } from "@/components/ui";
 import { breadcrumbs, metadata as pageMetadata } from "@/lib/seo";
@@ -27,7 +27,7 @@ export default function ServicesPage() {
       ]} />
       <Link className="text-link mt-4" href="/fully-insured-and-licensed/">License & insurance details</Link>
     </div></section>
-    <Reviews />
+    <CustomerReviews />
     <ServiceAreaSection><div className="container-page split">
       <div><SectionHeading title="Service Areas">Explore heating, cooling, and electrical services in your Santa Clara County or San Mateo County community.</SectionHeading><Link className="text-link mt-4" href="/service-areas/">See all service areas</Link></div>
       <AreaLinks items={serviceCities} />

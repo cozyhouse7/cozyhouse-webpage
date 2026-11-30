@@ -22,21 +22,25 @@ export function ProjectGallery() {
   </article>)}</div>;
 }
 
-export function Reviews({ detailed = false, className }: { detailed?: boolean; className?: string }) {
+/**
+ * Customer Reviews: one section, one review list (`reviews` in content/projects.ts), used on every page that shows
+ * reviews (homepage, Our Work, All Services). Light-blue band, Google logo, date, excerpt, name and stars per card.
+ */
+export function CustomerReviews() {
   const reviewUrl = directReviewUrl();
-  return <section className={className ? `section reviews-section ${className}` : "section reviews-section"} id="reviews"><div className="container-page">
+  return <section className="section reviews-section section-feature section-band" id="reviews"><div className="container-page">
     <div className="heading-row reviews-heading-row"><div><SectionHeading title="Customer Reviews" /><ReviewRatings /></div><SiteLink className="button button-outline" href={reviewUrl}><MessageSquareText size={18} aria-hidden="true" /> Leave a Google Review</SiteLink></div>
     <div className="projects-grid">{reviews.map(review => <figure className="review-card" key={review.name}>
       <div className="review-top">
         <Image src="/images/google.svg" width={22} height={22} alt="Google" />
-        <time dateTime={review.date}>{detailed ? reviewDateFormatter.format(new Date(review.date)) : review.displayDate}</time>
+        <time dateTime={review.date}>{reviewDateFormatter.format(new Date(review.date))}</time>
       </div>
-      <blockquote><p>“{detailed ? review.excerpt : review.text}”</p></blockquote>
-      <figcaption className={detailed ? "review-author" : undefined}>
+      <blockquote><p>“{review.excerpt}”</p></blockquote>
+      <figcaption className="review-author">
         {review.name}
-        {detailed && <span className="review-stars" role="img" aria-label={`${review.rating} out of 5 stars`}>
+        <span className="review-stars" role="img" aria-label={`${review.rating} out of 5 stars`}>
           {Array.from({ length: review.rating }, (_, index) => <Star key={index} size={14} fill="currentColor" aria-hidden="true" />)}
-        </span>}
+        </span>
       </figcaption>
     </figure>)}</div>
     <SiteLink href={business.review} className="text-link review-all">Read More Google Reviews</SiteLink>
