@@ -2,7 +2,7 @@ import { SiteLink } from "@/components/site-link";
 import Image from "next/image";
 import Link from "next/link";
 import { MessageSquareText, Star } from "lucide-react";
-import { projects, reviews } from "@/content/projects";
+import { projectGallery, projects, reviews } from "@/content/projects";
 import { getService } from "@/content/services";
 import { business } from "@/content/site";
 import { PhotoFrame, SectionHeading } from "./ui";
@@ -10,6 +10,16 @@ import { ServiceSymbol } from "./service-cards";
 import { ReviewRatings } from "./review-ratings";
 
 const reviewDateFormatter = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
+
+// Photo gallery of completed installations: a 4:3 photo and a short title per project, nothing else.
+export function ProjectGallery() {
+  return <ul className="portfolio-grid">{projectGallery.map(item => <li key={item.title} className="portfolio-item">
+    <figure>
+      <PhotoFrame photo={item.photo} className="portfolio-photo" layoutSizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" />
+      <figcaption>{item.title}</figcaption>
+    </figure>
+  </li>)}</ul>;
+}
 
 export function ProjectCards({ fullCardLink = false }: { fullCardLink?: boolean }) {
   return <div className="projects-grid">{projects.map(project => {

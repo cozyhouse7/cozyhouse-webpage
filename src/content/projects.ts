@@ -13,6 +13,14 @@ type Project = {
   sourceLabel: string;
 };
 
+/* Completed-project gallery on /projects/: the owner's own installation photos only (no stock, product or
+   in-progress shots). Titles describe the equipment visible in each photo. Add a project by adding a photo here. */
+export const projectGallery: { title: string; photo: Photo }[] = [
+  { title: "Mitsubishi Heat Pump Installation", photo: { src: "/images/heat-pump-installation-hero-960.webp", alt: "Completed Mitsubishi Electric outdoor heat pump installation on a concrete pad beside a home", position: "45% 52%", sizes: [640, 960, 1280] } },
+  { title: "Ductless Mini Split Installation", photo: { src: "/images/mini-split-installation-960.webp", alt: "Completed ductless mini split indoor unit mounted high on a finished room wall", position: "50% 15%", sizes: [640, 960, 1280] } },
+  { title: "Gas Furnace Installation", photo: { src: "/images/furnace-installation-hero-960.webp", alt: "Completed Bryant gas furnace installation in a hallway utility closet", position: "48% 55%", sizes: [640, 960, 1280] } },
+];
+
 export const projects: Project[] = [
   {
     slug: "gas-furnace-to-heat-pump",
