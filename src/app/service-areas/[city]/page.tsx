@@ -1,7 +1,7 @@
 import { SiteLink } from "@/components/site-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AreaLinks } from "@/components/area-links";
+import { AreaLinks, ServiceAreaSection } from "@/components/area-links";
 import { ServiceCards } from "@/components/service-cards";
 import { ContactBand, EstimateLink, JsonLd, PageHero, PhoneLink, SectionHeading } from "@/components/ui";
 import { cities, cityPath } from "@/content/cities";
@@ -61,14 +61,14 @@ export default async function CityPage({ params }: Props) {
       </p>}
       <Link className="text-link mt-5" href="/services/">See all services</Link>
     </div></section>
-    <section className="section section-tint"><div className="container-page split">
+    <ServiceAreaSection><div className="container-page split">
       <div>
         <SectionHeading title="Check local incentives">{program ? `If your electricity bill lists ${program.name}, ${rebateGuide?.nextStep ?? "check its current programs before choosing equipment."}` : "Check your electricity bill for the provider at your service address before researching upgrade incentives."}</SectionHeading>
         {rebateNote && <p className="section-intro">{rebateNote}</p>}
         {city.major ? <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">{incentiveActions}</div> : incentiveActions}
       </div>
       {otherCities.length > 0 && <div><h2 className="mb-4">Nearby communities</h2><AreaLinks items={otherCities} /></div>}
-    </div></section>
+    </div></ServiceAreaSection>
     <ContactBand title={`Start your project in ${city.name}.`} />
   </>;
 }

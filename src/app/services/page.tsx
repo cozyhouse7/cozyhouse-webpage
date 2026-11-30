@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { serviceCities } from "@/content/cities";
 import { routes, serviceRegion } from "@/content/site";
-import { AreaLinks } from "@/components/area-links";
+import { AreaLinks, ServiceAreaSection } from "@/components/area-links";
 import { Reviews } from "@/components/projects";
 import { ServiceCards } from "@/components/service-cards";
 import { ContactBand, DetailsGrid, EstimateLink, JsonLd, PageHero, SectionHeading } from "@/components/ui";
@@ -28,10 +28,10 @@ export default function ServicesPage() {
       <Link className="text-link mt-4" href="/fully-insured-and-licensed/">License & insurance details</Link>
     </div></section>
     <Reviews />
-    <section className="section"><div className="container-page split">
+    <ServiceAreaSection><div className="container-page split">
       <div><SectionHeading title="Service Areas">Explore heating, cooling, and electrical services in your Santa Clara County or San Mateo County community.</SectionHeading><Link className="text-link mt-4" href="/service-areas/">See all service areas</Link></div>
       <AreaLinks items={serviceCities} />
-    </div></section>
+    </div></ServiceAreaSection>
     <ContactBand title="Let’s Talk About Your Home" description="Planning a new HVAC installation, replacing an older system, or upgrading your electrical panel? Contact Cozy House for a free estimate." />
   </>;
 }

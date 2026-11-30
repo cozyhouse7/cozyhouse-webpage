@@ -6,7 +6,7 @@ import { estimatePath, getService } from "@/content/services";
 import { business, routes, serviceRegion } from "@/content/site";
 import type { Service, ServicePromotion } from "@/content/types";
 import { breadcrumbs, metadata } from "@/lib/seo";
-import { AreaLinks } from "./area-links";
+import { AreaLinks, ServiceAreaSection } from "./area-links";
 import { ServiceCards, ServiceOfferingCards } from "./service-cards";
 import { ContactBand, DetailsGrid, EstimateLink, JsonLd, PageHero, PhoneLink, Process, Questions, SectionHeading } from "./ui";
 
@@ -75,13 +75,13 @@ export function ServicePage({ service }: { service: Service }) {
       </div></section>
     </>}
     <section className="section"><div className="container-page"><SectionHeading title="Common questions" /><Questions items={service.faqs} /></div></section>
-    <section className="section section-tint"><div className="container-page split">
+    <ServiceAreaSection><div className="container-page split">
       <div>
         <SectionHeading title="Service near you">Cozy House serves homeowners in San Jose, across Santa Clara County and on the Peninsula.</SectionHeading>
         <Link className="text-link mt-4" href={routes.serviceAreas}>View All Service Areas</Link>
       </div>
       <AreaLinks items={cities.filter(city => city.major && ["san-jose", "santa-clara", "sunnyvale", "palo-alto", "redwood-city", "san-mateo"].includes(city.slug))} />
-    </div></section>
+    </div></ServiceAreaSection>
     <section className="section"><div className="container-page"><SectionHeading title="Related services" /><ServiceCards items={service.related.map(getService)} /></div></section>
     <ContactBand title={`Ask us about ${service.name.toLowerCase()}.`} href={href} estimateLabel={label} estimateClassName={className} />
   </>;

@@ -371,12 +371,35 @@ a.tag:hover { text-decoration: underline; }
 .service-area-home { background: #ffffff; }
 .service-area-home .split { align-items: start; }
 .area-all { display: flex; width: fit-content; margin-top: 1.25rem; }
-.area-groups { display: grid; gap: 1.75rem; padding: clamp(1.25rem, 3vw, 2rem); border: 0; border-radius: var(--radius-card); background: var(--card); }
-.area-groups h3 { padding-bottom: .6rem; margin-bottom: .25rem; }
+/* Service Areas band (ServiceAreaSection and the /service-areas/ hero): the golden-hour San Jose skyline,
+   shown through a separate 78% white layer so the photo stays faint and the text stays dark on light. */
+.section.area-band, .page-hero.area-band {
+  --area-photo: url("/images/san-jose-skyline-1672.webp");
+  --area-focus: 50% 58%;
+  background-color: #ffffff;
+  background-image: linear-gradient(rgba(255, 255, 255, .78), rgba(255, 255, 255, .78)), var(--area-photo);
+  background-position: center, var(--area-focus);
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+.section.area-band { padding-block: 80px; }
+@media (max-width: 1280px) { .section.area-band, .page-hero.area-band { --area-photo: url("/images/san-jose-skyline-1280.webp"); } }
+@media (max-width: 767px) {
+  .section.area-band, .page-hero.area-band { --area-photo: url("/images/san-jose-skyline-960.webp"); --area-focus: 60% 55%; }
+  .section.area-band { padding-block: 52px; }
+}
+/* County cards with the city list; each city row is one link with a blue hover. */
+.area-groups { display: grid; gap: 1rem; min-width: 0; }
+.area-groups > div { padding: clamp(1.25rem, 2.5vw, 1.5rem); border: 1px solid #e2e8f0; border-radius: 12px; background: rgba(255, 255, 255, .95); box-shadow: 0 8px 30px rgba(0, 0, 0, .06); }
+.area-groups h3 { padding-bottom: .5rem; color: var(--blue); font-size: 1.125rem; font-weight: 600; }
 .area-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); column-gap: 1.5rem; }
-.area-links a { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.75rem; padding-block: .35rem; border-bottom: 1px solid var(--light-border); font-size: .9375rem; }
-.area-links a:hover { text-decoration: underline; text-underline-offset: .22em; }
-.area-links svg { color: var(--espresso); }
+.area-links li { border-bottom: 1px solid #edf1f6; }
+.area-links a { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.75rem; margin-inline: -.5rem; padding: .35rem .5rem; border-radius: 6px; color: var(--onyx); font-size: .9375rem; text-decoration: none; transition: background-color 200ms ease-out, color 200ms ease-out; }
+.area-links svg { flex: none; color: var(--steel); transition: color 200ms ease-out, transform 200ms ease-out; }
+.area-links a:hover, .area-links a:focus-visible { background: #eff6ff; color: #2563eb; }
+.area-links a:hover svg, .area-links a:focus-visible svg { color: #2563eb; transform: translateX(3px); }
+.area-links a:focus-visible { outline: 2px solid var(--blue); outline-offset: 0; }
+@media (prefers-reduced-motion: reduce) { .area-links a:hover svg, .area-links a:focus-visible svg { transform: none; } }
 
 /* Contact */
 .contact-section { background: #ffffff; }

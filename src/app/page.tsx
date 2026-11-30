@@ -10,7 +10,7 @@ import { ServiceCards } from "@/components/service-cards";
 import { ProjectCards, Reviews } from "@/components/projects";
 import { ContactForm } from "@/components/contact-form";
 import { ContactSection } from "@/components/contact-section";
-import { AreaLinks, BayAreaLink } from "@/components/area-links";
+import { AreaLinks, BayAreaLink, ServiceAreaSection } from "@/components/area-links";
 import { MitsubishiLogos } from "@/components/mitsubishi-logos";
 
 export const metadata = pageMetadata("HVAC & Heat Pump Installation in San Jose, CA", "Cozy House provides HVAC installation, heat pumps, mini splits and electrical panel upgrades in Santa Clara and San Mateo counties.", "/");
@@ -78,10 +78,10 @@ export default function Home() {
       <ProjectCards fullCardLink />
     </div></section>
     <Reviews detailed className="section-feature section-band" />
-    <section className="section service-area-home"><div className="container-page split">
+    <ServiceAreaSection className="service-area-home"><div className="container-page split">
       <div><SectionHeading title="Local to the South Bay and Peninsula.">Based in San Jose and serving communities across Santa Clara and San Mateo counties.</SectionHeading><BayAreaLink /><Link className="button button-outline area-all" href="/service-areas/">See all service areas</Link></div>
       <AreaLinks items={cities.filter(city => city.major)} />
-    </div></section>
+    </div></ServiceAreaSection>
     <ContactSection><ContactForm source="home" services={inquiryServices} /></ContactSection>
   </div>;
 }
