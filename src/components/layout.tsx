@@ -67,7 +67,7 @@ export function Footer() {
       </div>
       <nav aria-label="Footer services"><h2>Explore</h2><ul>{navigation.map(item => <li key={item.href}><Link href={item.href}>{item.label}</Link></li>)}</ul></nav>
       <nav aria-label="Footer company"><h2>Company</h2><ul><li><Link href={routes.contact}>Contact</Link></li><li><Link href={routes.privacy}>Privacy Policy</Link></li><li><Link href={`${routes.privacy}#privacy-choices`}>Your Privacy Choices</Link></li><li><Link href={routes.terms}>Terms & Conditions</Link></li><li><Link href={routes.license}>License & Insurance</Link></li></ul></nav>
-      <div className="footer-contact"><h2>Get in touch</h2><PhoneLink className="footer-item" /><a className="footer-item" href={`mailto:${business.email}`}><Mail size={17} aria-hidden="true" />{business.email}</a></div>
+      <div className="footer-contact"><h2>Get in touch</h2><PhoneLink className="footer-item" /><a className="footer-item" href={`mailto:${business.email}`}><Mail size={17} aria-hidden="true" />{business.email}</a><SiteLink className="footer-item" href={business.map}><MapPin size={17} aria-hidden="true" /><span>{business.address}<br />{business.locality}, {business.region} {business.postalCode}</span></SiteLink></div>
     </div>
     <div className="footer-bottom"><p>© {new Date().getUTCFullYear()} {business.legalName}</p><ul>{business.socials.map(item => <li key={item.label}><SiteLink href={item.href}>{item.label}</SiteLink></li>)}</ul></div>
   </div></footer>;
