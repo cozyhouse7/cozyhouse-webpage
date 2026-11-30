@@ -83,8 +83,10 @@ export const services: Service[] = [
     "summary": "Individually controlled heating and cooling for rooms or zones.",
     "introduction": "Professional ductless mini split installation for efficient heating and cooling. Cozy House specializes in Mitsubishi Electric single-zone and multi-zone systems.",
     "photo": {
-      "src": "/images/mini-split.webp",
-      "alt": "Installer positioning a wall-mounted mini split indoor unit"
+      "src": "/images/mini-split-installation-960.webp",
+      "alt": "Ductless mini split indoor unit installed high on a finished room wall",
+      "position": "50% 15%",
+      "sizes": [640, 960, 1280]
     },
     "benefits": [
       {
