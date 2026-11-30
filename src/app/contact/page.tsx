@@ -1,12 +1,12 @@
 import { SiteLink } from "@/components/site-link";
 import { Suspense } from "react";
 import Link from "next/link";
-import { BadgeCheck, CalendarDays, Map, ShieldCheck } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import { BayAreaLink } from "@/components/area-links";
 import { ContactForm, PrefilledContactForm } from "@/components/contact-form";
-import { ContactMethods } from "@/components/contact-section";
+import { ContactMethods, TrustList } from "@/components/contact-section";
 import { JsonLd, Trail } from "@/components/ui";
-import { business, routes } from "@/content/site";
+import { business } from "@/content/site";
 import { inquiryServices } from "@/content/services";
 import { breadcrumbs, metadata as pageMetadata } from "@/lib/seo";
 
@@ -32,11 +32,7 @@ export default function ContactPage() {
           <p className="contact-page-note">Tell us about the rooms you can’t get comfortable, the equipment that needs attention or the upgrade you’re considering.</p>
           <ContactMethods />
           <BayAreaLink />
-          <ul className="trust-list" aria-label="Credentials and service area">
-            <li><ShieldCheck size={17} aria-hidden="true" /><Link href={routes.license}>Licensed &amp; Insured</Link></li>
-            <li><BadgeCheck size={17} aria-hidden="true" /><SiteLink href={business.licenseUrl}>California CSLB #{business.license}</SiteLink></li>
-            <li><Map size={17} aria-hidden="true" /><span>Serving Santa Clara &amp; San Mateo Counties</span></li>
-          </ul>
+          <TrustList />
         </div>
         <div className="contact-form-card" id="estimate-form">
           <h2>Tell Us About Your Project</h2>

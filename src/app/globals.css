@@ -403,13 +403,13 @@ a.tag:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { .area-links a:hover svg, .area-links a:focus-visible svg { transform: none; } }
 
 /* Contact */
-.contact-section { background: #ffffff; }
-.contact-layout { grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); align-items: start; }
+/* Home contact band: same 40/60 columns and 64px gap as the Contact page. */
+.contact-layout { display: grid; width: min(100% - 2 * var(--gutter), 1280px); grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 64px; align-items: start; }
 .contact-intro { padding-top: .5rem; }
 .contact-intro .selected-area { margin-top: .65rem; display: flex; width: fit-content; }
-.contact-methods { display: grid; margin: 1.75rem 0 1.5rem; border-top: 1px solid var(--linen); }
-.contact-methods li { display: flex; gap: .85rem; align-items: flex-start; padding-block: .9rem; border-bottom: 1px solid var(--linen); }
-.contact-methods li svg { color: var(--espresso); margin-top: .1rem; }
+.contact-methods { display: grid; margin: 1.75rem 0 1.5rem; border-top: 1px solid #dbe4f0; }
+.contact-methods li { display: flex; gap: .85rem; align-items: flex-start; padding-block: .9rem; border-bottom: 1px solid #dbe4f0; }
+.contact-methods li svg { color: var(--blue); margin-top: .1rem; }
 .contact-methods strong, .contact-methods a { display: block; }
 .contact-methods strong { font-weight: var(--w-medium); }
 .contact-methods a { color: var(--bark); text-decoration: underline; text-underline-offset: .25em; overflow-wrap: anywhere; }
@@ -456,20 +456,19 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .contact-page-info .action-row { margin-top: 1.5rem; }
 .contact-page-info h2 { margin-top: 2.5rem; font-size: 1.375rem; font-weight: 600; letter-spacing: -.01em; }
 .contact-page-note { margin-top: .5rem; color: var(--charcoal); font-size: .9375rem; line-height: 1.55; }
-.contact-page .contact-methods { margin: 1rem 0 .75rem; border-color: #dbe4f0; }
-.contact-page .contact-methods li { padding-block: .75rem; border-color: #dbe4f0; }
-.contact-page .contact-methods li svg { color: var(--blue); }
+.contact-page .contact-methods { margin: 1rem 0 .75rem; }
+.contact-page .contact-methods li { padding-block: .75rem; }
 .contact-page .selected-area { display: flex; width: fit-content; }
 .trust-list { display: grid; gap: .5rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #dbe4f0; color: var(--charcoal); font-size: .875rem; }
 .trust-list li { display: flex; align-items: center; gap: .55rem; }
 .trust-list svg { flex: none; color: var(--blue); }
 .trust-list a { color: var(--charcoal); text-decoration: underline; text-decoration-color: #b8c4d6; text-underline-offset: .2em; }
 .trust-list a:hover { color: var(--onyx); text-decoration-color: currentColor; }
-@media (max-width: 1023px) { .contact-page-grid { grid-template-columns: 1fr; gap: 40px; } .contact-page-info { max-width: 40rem; } }
+@media (max-width: 1023px) { .contact-page-grid, .contact-layout { grid-template-columns: 1fr; gap: 40px; } .contact-page-info, .contact-intro { max-width: 40rem; } }
 @media (max-width: 767px) {
   .contact-page { padding: 12px 0 56px; }
-  .contact-page-inner { width: calc(100% - 40px); }
-  .contact-page-grid { gap: 32px; }
+  .contact-page-inner, .contact-layout { width: calc(100% - 40px); }
+  .contact-page-grid, .contact-layout { gap: 32px; }
   .contact-page-info h2 { margin-top: 2rem; }
   .contact-page-info .action-row .button { flex: 1 1 100%; min-height: 48px; }
 }
