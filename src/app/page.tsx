@@ -52,7 +52,7 @@ export default function Home() {
         <li><Link href="/financing-rebates/"><strong>Rebate & financing guidance</strong><span>Check programs by ZIP</span></Link></li>
       </ul>
     </div>
-    <section className="section home-services" id="services"><div className="container-page">
+    <section className="section section-feature section-band home-services" id="services"><div className="container-page">
       <div className="heading-row"><SectionHeading title="Our Services">Find the right repair, replacement, or upgrade for your home.</SectionHeading><Link className="button button-outline" href="/services/">All services</Link></div>
       <ServiceCards />
     </div></section>
@@ -73,11 +73,11 @@ export default function Home() {
       <div><h2>See what may help pay for your upgrade.</h2><p>Look up regional programs for heat pumps, water heaters and qualifying electrical work before you buy.</p></div>
       <Link href="/financing-rebates/#zip-lookup" className="button button-primary">Check your ZIP code</Link>
     </div></section>
-    <section className="section"><div className="container-page">
+    <section className="section section-feature home-projects"><div className="container-page">
       <div className="heading-row"><SectionHeading title="Recent Projects" /><Link className="button button-outline" href="/projects/">View projects</Link></div>
       <ProjectCards fullCardLink />
     </div></section>
-    <Reviews detailed />
+    <Reviews detailed className="section-feature section-band" />
     <section className="section service-area-home"><div className="container-page split">
       <div><SectionHeading title="Local to the South Bay and Peninsula.">Based in San Jose and serving communities across Santa Clara and San Mateo counties.</SectionHeading><BayAreaLink /><Link className="button button-outline area-all" href="/service-areas/">See all service areas</Link></div>
       <AreaLinks items={cities.filter(city => city.major)} />

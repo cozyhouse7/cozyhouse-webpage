@@ -25,9 +25,9 @@ export function ProjectCards({ fullCardLink = false }: { fullCardLink?: boolean 
   })}</div>;
 }
 
-export function Reviews({ detailed = false }: { detailed?: boolean }) {
+export function Reviews({ detailed = false, className }: { detailed?: boolean; className?: string }) {
   const reviewUrl = directReviewUrl();
-  return <section className="section reviews-section" id="reviews"><div className="container-page">
+  return <section className={className ? `section reviews-section ${className}` : "section reviews-section"} id="reviews"><div className="container-page">
     <div className="heading-row"><SectionHeading title="Customer Reviews" /><SiteLink className="button button-outline" href={reviewUrl}><MessageSquareText size={18} aria-hidden="true" /> Leave a Google Review</SiteLink></div>
     <div className="projects-grid">{reviews.map(review => <figure className="review-card" key={review.name}>
       <div className="review-top">
