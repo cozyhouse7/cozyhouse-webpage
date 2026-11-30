@@ -234,8 +234,10 @@ export const services: Service[] = [
     "summary": "Find the cause of no heat, frequent cycling or uneven airflow.",
     "introduction": "Cozy House provides professional furnace diagnostics and repair services to identify heating problems and restore reliable operation.",
     "photo": {
-      "src": "/images/furnace.webp",
-      "alt": "Residential furnace with front service access panels"
+      "src": "/images/furnace-repair-hero-960.webp",
+      "alt": "Professional furnace repair and diagnostics by Cozy House",
+      "position": "50% 26%",
+      "sizes": [640, 960, 1280]
     },
     "benefits": [
       {
