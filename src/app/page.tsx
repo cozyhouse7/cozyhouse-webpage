@@ -34,20 +34,23 @@ export default function Home() {
       sameAs: [business.map, ...business.socials.map(item => item.href)],
       hasMap: business.map,
     }} />
-    <section className="home-hero"><div className="container-page">
-      <div className="hero-head">
-        <Link className="tag hero-tag" href={routes.mitsubishiDiamondContractor}>Mitsubishi Electric Diamond Contractor</Link>
-        <h1>Heating, Cooling &amp; Electrical Services in San Jose</h1>
-        <p className="hero-description">Cozy House provides professional heating, cooling, heat pump, mini split, and electrical services throughout Santa Clara County and San Mateo County.</p>
-        <div className="action-row"><EstimateLink /><PhoneLink /></div>
+    <section className="home-hero">
+      <PhotoFrame photo={crewPhoto} className="hero-photo" priority layoutSizes="100vw" />
+      <div className="container-page hero-overlay">
+        <div className="hero-head">
+          <h1>Heating, Cooling &amp; Electrical Services in San Jose</h1>
+          <p className="hero-description">Cozy House provides professional heating, cooling, heat pump, mini split, and electrical services throughout Santa Clara County and San Mateo County.</p>
+        </div>
+        <div className="action-row"><EstimateLink /><PhoneLink className="button button-light" /></div>
       </div>
-      <PhotoFrame photo={crewPhoto} className="hero-photo hero-photo-card" priority layoutSizes="(min-width: 1248px) 1200px, calc(100vw - 3rem)" />
+    </section>
+    <div className="container-page">
       <ul className="hero-facts" aria-label="About Cozy House">
         <li><SiteLink href={business.licenseUrl}><strong>Licensed & insured</strong><span>CSLB #{business.license}</span></SiteLink></li>
         <li><strong>Residential HVAC specialists</strong>Based in San Jose, CA</li>
         <li><Link href="/financing-rebates/"><strong>Rebate & financing guidance</strong><span>Check programs by ZIP</span></Link></li>
       </ul>
-    </div></section>
+    </div>
     <section className="section home-services" id="services"><div className="container-page">
       <div className="heading-row"><SectionHeading title="Our Services">Find the right repair, replacement, or upgrade for your home.</SectionHeading><Link className="button button-outline" href="/services/">All services</Link></div>
       <ServiceCards />
