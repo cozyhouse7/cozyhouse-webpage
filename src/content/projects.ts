@@ -18,6 +18,13 @@ type Project = {
    Add a project by adding an entry at the top. */
 export const projectGallery: { service: string; serviceId: ServiceIcon; title: string; scope: string; photo: Photo }[] = [
   {
+    service: "Heat Pump Water Heater Installation",
+    serviceId: "water-heater",
+    title: "Gas to Heat Pump Water Heater Conversion",
+    scope: "Replaced an existing gas water heater with a new electric heat pump water heater for energy-efficient hot water.",
+    photo: { src: "/images/heat-pump-water-heater-project-960.webp", alt: "Completed Rheem heat pump water heater installation in a utility room", position: "30% 30%", sizes: [640, 960, 1280] },
+  },
+  {
     service: "AC Installation & Replacement",
     serviceId: "ac",
     title: "Central AC Installation",
