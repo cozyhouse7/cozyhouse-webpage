@@ -7,20 +7,28 @@ import { getService } from "@/content/services";
 import { business } from "@/content/site";
 import { PhotoFrame, SectionHeading } from "./ui";
 import { ReviewRatings } from "./review-ratings";
+import { ProjectLightboxGrid } from "./project-lightbox";
+import type { Photo } from "@/content/types";
 
 const reviewDateFormatter = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
 
 // Completed Projects: the standard project card with the installation photo as its background and white text over a dark gradient.
 // `limit` shows only the newest projects (the homepage uses 3); the Our Work page shows them all.
+// Largest prepared version of a project photo for the lightbox (the 1280px WebP when one exists).
+const largePhoto = (photo: Photo) => photo.sizes?.includes(1280) ? photo.src.replace(/-\d+\.webp$/, "-1280.webp") : photo.src;
+
 export function ProjectGallery({ limit }: { limit?: number }) {
-  return <div className="projects-grid">{projectGallery.slice(0, limit).map(item => <article key={item.title} className="project-card project-card--photo">
+  const items = projectGallery.slice(0, limit);
+  return <ProjectLightboxGrid photos={items.map(item => ({ src: largePhoto(item.photo), alt: item.photo.alt, title: item.title }))}>{items.map((item, index) => <article key={item.title} className="project-card project-card--photo">
     <PhotoFrame photo={item.photo} className="project-card-bg" layoutSizes="(min-width: 850px) 400px, (min-width: 651px) 50vw, 100vw" />
+    {/* The photo is the button: it covers the card under the text; the service link stays clickable above it. */}
+    <button type="button" className="project-card-open" data-lightbox-index={index} aria-haspopup="dialog" aria-label={`View larger photo: ${item.title}`} />
     <div className="project-copy">
       <p className="eyebrow"><Link className="project-service-link" href={getService(item.serviceId).path}>{item.service}</Link></p>
       <h3>{item.title}</h3>
       <p>{item.scope}</p>
     </div>
-  </article>)}</div>;
+  </article>)}</ProjectLightboxGrid>;
 }
 
 /**

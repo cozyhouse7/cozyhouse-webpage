@@ -662,6 +662,27 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .project-card--photo .project-copy h3 { color: #ffffff; }
 .project-card--photo .project-copy > p:not(.eyebrow) { color: rgba(255, 255, 255, .92); }
 @media (max-width: 650px) { .project-card--photo { min-height: 300px; } }
+/* Project photo lightbox (ProjectLightboxGrid): the whole photo area opens it; text and the service link sit above. */
+.project-card-open { position: absolute; inset: 0; z-index: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: zoom-in; }
+.project-card-open:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.project-card--photo .project-copy { position: relative; z-index: 1; pointer-events: none; }
+.project-card--photo .project-service-link { pointer-events: auto; }
+.lightbox { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: #ffffff; overflow: hidden; overscroll-behavior: contain; }
+.lightbox[open] { display: grid; place-items: center; }
+.lightbox::backdrop { background: rgba(0, 0, 0, .88); }
+.lightbox-figure { display: grid; justify-items: center; gap: .75rem; margin: 0; animation: lightbox-in 180ms ease-out; }
+.lightbox-image { width: auto; height: auto; max-width: 90vw; max-height: min(90vh, 100vh - 5rem); border-radius: 4px; object-fit: contain; }
+.lightbox-figure figcaption { color: rgba(255, 255, 255, .85); font-size: .9375rem; text-align: center; }
+.lightbox-button { position: absolute; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 999px; background: rgba(255, 255, 255, .12); color: #ffffff; transition: background-color 200ms ease-out; }
+.lightbox-button:hover { background: rgba(255, 255, 255, .24); }
+.lightbox-button:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+.lightbox-close { top: 16px; right: 16px; }
+.lightbox-prev, .lightbox-next { top: 50%; transform: translateY(-50%); }
+.lightbox-prev { left: 16px; }
+.lightbox-next { right: 16px; }
+@media (max-width: 650px) { .lightbox-prev, .lightbox-next { top: auto; bottom: 16px; transform: none; } .lightbox-image { max-height: min(90vh, 100vh - 9rem); } }
+@keyframes lightbox-in { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lightbox-figure { animation: none; } }
 .project-gallery { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); margin: 1.5rem 0; }
 .project-gallery .photo-frame { aspect-ratio: 4 / 3; }
 .project-facts { display: grid; gap: 0; margin-block: 1.25rem; border-top: 1px solid var(--light-border); }
