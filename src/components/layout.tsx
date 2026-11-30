@@ -61,7 +61,7 @@ export function Footer() {
   return <footer className="site-footer"><div className="container-page">
     <div className="footer-grid">
       <div>
-        <Link href="/" className="footer-brand"><Image src="/images/logo-light.svg" width={258} height={32} alt={brandLogo.alt} /></Link>
+        <Link href="/" className="footer-brand"><Image src="/images/logo.svg" width={258} height={32} alt={brandLogo.alt} /></Link>
         <p>Your local experts in heating, cooling, and electrical installations. Proudly serving Santa Clara and San Mateo counties.</p>
         <SiteLink className="footer-license" href={business.licenseUrl}><ShieldCheck size={17} aria-hidden="true" /> CSLB #{business.license}</SiteLink>
       </div>

@@ -6,9 +6,10 @@ import { Footer, Header } from "@/components/layout";
 import { PrivacyRuntime } from "@/components/privacy";
 import "./globals.css";
 
-// Self-hosted, Latin-subset variable fonts (SIL OFL, licenses in ./fonts). next/font preloads them and adds a metric-matched fallback to avoid layout shift.
-const bodyFont = localFont({ src: "./fonts/source-sans-3.woff2", weight: "400 700", style: "normal", display: "swap", variable: "--font-body", fallback: ["Segoe UI", "Arial", "sans-serif"] });
-const displayFont = localFont({ src: "./fonts/bitter.woff2", weight: "500 800", style: "normal", display: "swap", variable: "--font-display", fallback: ["Georgia", "Times New Roman", "serif"] });
+// Self-hosted, Latin-subset fonts (SIL OFL, licenses in ./fonts), loaded with next/font for preload + metric-matched fallbacks.
+// Source Sans 3 carries UI, headings and body (headings stay at weight 400); Crimson Text is the editorial serif for selected prose.
+const bodyFont = localFont({ src: "./fonts/source-sans-3.woff2", weight: "400 600", style: "normal", display: "swap", variable: "--font-body", fallback: ["Segoe UI", "system-ui", "sans-serif"] });
+const serifFont = localFont({ src: "./fonts/crimson-text-regular.woff2", weight: "400", style: "normal", display: "swap", variable: "--font-serif", fallback: ["Iowan Old Style", "Palatino Linotype", "Georgia", "serif"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(business.origin),
@@ -16,10 +17,10 @@ export const metadata: Metadata = {
   icons: { icon: "/images/icon.svg" },
 };
 
-export const viewport: Viewport = { themeColor: "#ffffff" };
+export const viewport: Viewport = { themeColor: "#f7f7f4" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={`${bodyFont.variable} ${displayFont.variable}`}><body>
+  return <html lang="en" className={`${bodyFont.variable} ${serifFont.variable}`}><body>
     <a className="skip-link" href="#main-content">Skip to content</a>
     <Header />
     <main id="main-content" tabIndex={-1}>{children}</main>

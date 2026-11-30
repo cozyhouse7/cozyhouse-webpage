@@ -46,7 +46,7 @@ export function ServiceOfferingCards({ items, href, label }: { items: ServiceOff
       {item.photo && <PhotoFrame photo={item.photo} className="mb-4 aspect-video w-full" layoutSizes="(max-width: 650px) 94vw, 46vw" />}
       <Icon size={25} strokeWidth={1.75} aria-hidden="true" />
       <h3>{item.title}</h3>
-      {item.subtitle && <p className="mt-1 font-semibold">{item.subtitle}</p>}
+      {item.subtitle && <p className="mt-1 font-medium">{item.subtitle}</p>}
       <p className="mt-2 text-[var(--muted)]">{item.description}</p>
       <ul className="mb-4 mt-3 list-disc space-y-1 pl-5">{item.details.map(detail => <li key={detail}>{detail}</li>)}</ul>
       <SiteLink href={href} className="text-link mt-auto after:absolute after:inset-0 after:content-['']">{label}<span className="sr-only"> for {item.title}</span></SiteLink>

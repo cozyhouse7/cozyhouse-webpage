@@ -6,8 +6,9 @@ const logos = [
 ] as const;
 
 export function MitsubishiLogos({ className = "" }: { className?: string }) {
-  return <ul className={`flex flex-wrap items-center gap-x-10 gap-y-4 ${className}`}>
-    {logos.map(logo => <li key={logo.src} className="flex h-20 w-full max-w-[14rem] items-center sm:h-24">
+  // Logo trust tiles (DESIGN.md): linen tiles, 4px corners. Logos keep their brand colors.
+  return <ul className={`logo-tiles ${className}`}>
+    {logos.map(logo => <li key={logo.src} className="logo-tile">
       <Image {...logo} className="h-auto max-h-full w-auto max-w-full object-contain" />
     </li>)}
   </ul>;
