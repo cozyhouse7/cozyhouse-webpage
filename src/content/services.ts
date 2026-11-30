@@ -11,8 +11,10 @@ export const services: Service[] = [
     "summary": "One electric system for year-round heating and cooling.",
     "introduction": "Professional heat pump installation and replacement by Cozy House. We install high-efficiency ducted and ductless systems for reliable year-round heating and cooling.",
     "photo": {
-      "src": "/images/heat-pump.webp",
-      "alt": "HVAC technician beside outdoor heat pump units"
+      "src": "/images/heat-pump-installation-hero-960.webp",
+      "alt": "Mitsubishi Electric outdoor heat pump installed on a concrete pad beside a home",
+      "position": "45% 52%",
+      "sizes": [640, 960, 1280]
     },
     "benefits": [
       {
