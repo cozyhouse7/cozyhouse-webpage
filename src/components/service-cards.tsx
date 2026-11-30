@@ -1,4 +1,5 @@
 import { SiteLink } from "@/components/site-link";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AirVent, ArrowRight, Cable, Fan, Flame, Gauge, Heater, Snowflake, ThermometerSnowflake, Wind, Wrench } from "lucide-react";
@@ -24,7 +25,21 @@ export function ServiceSymbol({ id, size = 23 }: { id: ServiceIcon; size?: numbe
   return <Icon size={size} strokeWidth={1.75} aria-hidden="true" />;
 }
 
-/** Arrow shown in the top-right corner of every service card. */
+/** Equipment image for each service card (WebP, 355 × 444, white background blended into the card). */
+const serviceImages: Record<ServiceIcon, { file: string; alt: string }> = {
+  "heat-pump": { file: "heat-pump-installation.webp", alt: "Outdoor heat pump unit" },
+  "mini-split": { file: "ductless-mini-split-installation.webp", alt: "Wall-mounted ductless mini split indoor unit" },
+  furnace: { file: "furnace-installation.webp", alt: "Residential furnace" },
+  "furnace-repair": { file: "furnace-repair.webp", alt: "Furnace with a multimeter and repair tools" },
+  ac: { file: "ac-installation.webp", alt: "Central air conditioner condenser" },
+  "ac-repair": { file: "ac-repair.webp", alt: "Air conditioner condenser with refrigerant gauges" },
+  ductwork: { file: "ductwork.webp", alt: "Supply register connected to flexible ductwork" },
+  "water-heater": { file: "heat-pump-water-heater.webp", alt: "Heat pump water heater" },
+  panel: { file: "electrical-panel-upgrade.webp", alt: "Residential electrical panel with breakers" },
+  "indoor-air-quality": { file: "indoor-air-quality.webp", alt: "Whole-home air filter cabinet" },
+};
+
+/** Arrow shown on the right of every service card. */
 export function ServiceCardArrow() {
   return <ArrowRight className="service-card-arrow" size={18} strokeWidth={2} aria-hidden="true" />;
 }
@@ -34,17 +49,22 @@ export function ServiceCardArrow() {
  * live in the shared `.service-card` styles in globals.css, so any new service card gets them automatically.
  * Pass `media` for cards that lead with a photo (the arrow then sits on a small white chip).
  */
-export function ServiceCard({ href, title, description, media, titleId }: { href: string; title: string; description?: ReactNode; media?: ReactNode; titleId?: string }) {
-  return <Link href={href} className={media ? "service-card service-card--media" : "service-card"} aria-labelledby={titleId}>
+export function ServiceCard({ href, title, description, media, thumb, titleId }: { href: string; title: string; description?: ReactNode; media?: ReactNode; thumb?: { src: string; alt: string }; titleId?: string }) {
+  const descriptionId = titleId && description ? `${titleId}-description` : undefined;
+  const className = media ? "service-card service-card--media" : thumb ? "service-card service-card--thumb" : "service-card";
+  return <Link href={href} className={className} aria-labelledby={titleId} aria-describedby={descriptionId}>
     {media && <div className="service-card-media">{media}</div>}
-    <div className="service-card-body"><h3 id={titleId}>{title}</h3>{description && <p>{description}</p>}</div>
+    {thumb && <div className="service-card-thumb"><Image src={thumb.src} alt={thumb.alt} width={355} height={444} sizes="88px" loading="lazy" /></div>}
+    <div className="service-card-body"><h3 id={titleId}>{title}</h3>{description && <p id={descriptionId}>{description}</p>}</div>
     <ServiceCardArrow />
   </Link>;
 }
 
-export function ServiceCards({ items = services }: { items?: Service[] }) {
+// Service links with their equipment image. `idPrefix` keeps ids unique if a page ever shows two lists.
+export function ServiceCards({ items = services, idPrefix = "service" }: { items?: Service[]; idPrefix?: string }) {
   return <ul className="services-grid">{items.map(service => <li key={service.id}>
-    <ServiceCard href={service.path} title={service.name} description={service.summary} />
+    <ServiceCard href={service.path} title={service.name} description={service.summary} titleId={`${idPrefix}-${service.id}`}
+      thumb={{ src: `/images/services/${serviceImages[service.id].file}`, alt: serviceImages[service.id].alt }} />
   </li>)}</ul>;
 }
 

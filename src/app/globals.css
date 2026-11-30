@@ -258,23 +258,39 @@ a.tag:hover { text-decoration: underline; }
 /* Photo cards: the arrow sits on a small white chip so it reads over the image. */
 .service-card--media .service-card-arrow { box-sizing: content-box; top: calc(var(--card-pad) + 10px); right: calc(var(--card-pad) + 10px); z-index: 1; padding: 6px; border: 1px solid #d9e4f2; border-radius: 8px; background: #ffffff; }
 .service-card--media h3 { padding-right: 0; }
+/* Service cards with an equipment image: image on the left, text in the middle, arrow centred on the right.
+   The images have white backgrounds; multiply blends them into the white or light-blue card. */
+.service-card--thumb { flex-direction: row; align-items: center; gap: 18px; }
+.service-card-thumb { flex: none; width: 88px; height: 88px; }
+.service-card-thumb img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; transition: transform 220ms ease-out; }
+.service-card--thumb .service-card-body { flex: 1; min-width: 0; padding-right: 30px; }
+.service-card--thumb h3 { padding-right: 0; }
+.service-card--thumb .service-card-arrow { top: 50%; transform: translateY(-50%); }
 @media (hover: hover) and (pointer: fine) {
   .service-card:hover { background-color: #eff6ff; border-color: #93c5fd; transform: translateY(-3px); box-shadow: 0 8px 24px rgba(37, 99, 235, .1); }
   .service-card:hover .service-card-arrow { color: #2563eb; transform: translateX(3px); }
   .service-card--media:hover .service-card-arrow { border-color: #93c5fd; }
+  .service-card--thumb:hover .service-card-arrow { transform: translate(3px, -50%); }
+  .service-card:hover .service-card-thumb img { transform: scale(1.04); }
 }
 /* Keyboard focus gets the same treatment plus a visible blue ring. */
 .service-card:focus-visible, .service-card:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; background-color: #eff6ff; border-color: #93c5fd; transform: translateY(-3px); box-shadow: 0 8px 24px rgba(37, 99, 235, .1); }
 .service-card:focus-visible .service-card-arrow, .service-card:has(:focus-visible) .service-card-arrow { color: #2563eb; transform: translateX(3px); }
+.service-card--thumb:focus-visible .service-card-arrow { transform: translate(3px, -50%); }
+.service-card:focus-visible .service-card-thumb img { transform: scale(1.04); }
 .service-card--rich a:focus-visible { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .service-card, .service-card-arrow { transition: none; }
   .service-card:hover, .service-card:focus-visible, .service-card:has(:focus-visible), .service-card:hover .service-card-arrow, .service-card:focus-visible .service-card-arrow, .service-card:has(:focus-visible) .service-card-arrow { transform: none; }
+  .service-card-thumb img, .service-card:hover .service-card-thumb img, .service-card:focus-visible .service-card-thumb img { transform: none; }
+  .service-card--thumb .service-card-arrow, .service-card--thumb:hover .service-card-arrow, .service-card--thumb:focus-visible .service-card-arrow { transform: translateY(-50%); }
 }
-@media (max-width: 1023px) { .service-card { --card-pad: 20px; } }
+@media (max-width: 1023px) { .service-card { --card-pad: 20px; } .service-card-thumb { width: 72px; height: 72px; } .service-card--thumb { gap: 16px; } }
 @media (max-width: 767px) {
   .services-grid { grid-template-columns: 1fr; gap: 12px; }
   .service-card { --card-pad: 18px; }
+  .service-card-thumb { width: 60px; height: 60px; }
+  .service-card--thumb .service-card-body { padding-right: 26px; }
 }
 .service-icon, .project-icon { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; color: var(--espresso); background: var(--linen); border-radius: var(--radius); }
 /* Featured home sections (Our Services, Recent Projects, Customer Reviews): one heading size and a brand-blue
