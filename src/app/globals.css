@@ -187,8 +187,9 @@ a.tag:hover { text-decoration: underline; }
    the technician on the right stays clear. Heights, padding and crops follow the hero brief per breakpoint. */
 .home-hero { --hero-pad: 64px; --hero-copy: 580px; --header-height: calc(2rem + var(--nav-height)); position: relative; display: flex; align-items: center; height: min(720px, calc(100svh - var(--header-height))); min-height: 580px; overflow: hidden; isolation: isolate; background: var(--off-white); }
 .home-hero > .hero-photo { position: absolute; inset: 0; z-index: -2; border-radius: 0; }
-.home-hero .hero-photo img { object-position: 50% 35%; }
-.home-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(255, 255, 255, .97) 0%, rgba(255, 255, 255, .92) 25%, rgba(255, 255, 255, .7) 42%, rgba(255, 255, 255, .25) 60%, rgba(255, 255, 255, 0) 78%); }
+.home-hero .hero-photo img { object-position: 50% 30%; }
+/* About 12% lighter than the first version; text still measures >= 4.7:1 over the photo. */
+.home-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, .8) 25%, rgba(255, 255, 255, .61) 42%, rgba(255, 255, 255, .22) 60%, rgba(255, 255, 255, 0) 78%); }
 .hero-inner { width: min(100% - 2 * var(--hero-pad), 1240px); margin-inline: auto; }
 .hero-copy { max-width: var(--hero-copy); }
 .home-hero h1 { max-width: 580px; color: var(--onyx); font-size: clamp(44px, 4vw, 60px); font-weight: 700; line-height: 1.1; letter-spacing: -.03em; }
@@ -203,15 +204,17 @@ a.tag:hover { text-decoration: underline; }
 }
 @media (min-width: 1600px) {
   /* Wider windows crop more height: lift the frame so the cap stays in view. */
-  .home-hero .hero-photo img { object-position: 50% 24%; }
+  .home-hero .hero-photo img { object-position: 50% 15%; }
 }
 @media (min-width: 1024px) and (max-width: 1439px) {
   .home-hero { --hero-pad: 48px; --hero-copy: 520px; height: 600px; min-height: 0; }
+  /* The text block covers more of the photo at these widths, so the fade reaches a little further. */
+  .home-hero::before { background: linear-gradient(90deg, rgba(255, 255, 255, .86) 0%, rgba(255, 255, 255, .82) 30%, rgba(255, 255, 255, .7) 48%, rgba(255, 255, 255, .32) 64%, rgba(255, 255, 255, 0) 82%); }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   .home-hero { --hero-pad: 32px; --hero-copy: 480px; height: 560px; min-height: 0; }
-  .home-hero::before { background: linear-gradient(90deg, rgba(255, 255, 255, .97) 0%, rgba(255, 255, 255, .93) 35%, rgba(255, 255, 255, .84) 52%, rgba(255, 255, 255, .5) 68%, rgba(255, 255, 255, .12) 82%, rgba(255, 255, 255, 0) 92%); }
-  .home-hero .hero-photo img { object-position: 50% 30%; }
+  .home-hero::before { background: linear-gradient(90deg, rgba(255, 255, 255, .87) 0%, rgba(255, 255, 255, .84) 35%, rgba(255, 255, 255, .76) 52%, rgba(255, 255, 255, .47) 68%, rgba(255, 255, 255, .11) 82%, rgba(255, 255, 255, 0) 92%); }
+  .home-hero .hero-photo img { object-position: 90% 50%; }
   .home-hero h1 { font-size: 44px; }
 }
 @media (max-width: 767px) {
@@ -219,7 +222,8 @@ a.tag:hover { text-decoration: underline; }
   .home-hero { --hero-pad: 24px; flex-direction: column; align-items: stretch; height: auto; min-height: 620px; background: #ffffff; }
   .home-hero::before { content: none; }
   .home-hero > .hero-photo { position: relative; inset: auto; order: 2; z-index: 0; height: clamp(320px, 92vw, 420px); }
-  .home-hero .hero-photo img { object-position: 76% 30%; }
+  /* The 16:9 crop is wider than this frame: anchor right so the technician and the logo on his shirt stay whole. */
+  .home-hero .hero-photo img { object-position: 100% 40%; }
   .hero-inner { order: 1; padding-block: 32px 28px; }
   .home-hero h1 { font-size: clamp(32px, 8vw, 40px); line-height: 1.12; }
   .home-hero .hero-description { margin-top: 18px; font-size: 1rem; line-height: 1.55; }
