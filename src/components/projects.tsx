@@ -11,8 +11,9 @@ import { ReviewRatings } from "./review-ratings";
 const reviewDateFormatter = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
 
 // Completed Projects: the standard project card with the installation photo as its background and white text over a dark gradient.
-export function ProjectGallery() {
-  return <div className="projects-grid">{projectGallery.map(item => <article key={item.title} className="project-card project-card--photo">
+// `limit` shows only the newest projects (the homepage uses 3); the Our Work page shows them all.
+export function ProjectGallery({ limit }: { limit?: number }) {
+  return <div className="projects-grid">{projectGallery.slice(0, limit).map(item => <article key={item.title} className="project-card project-card--photo">
     <PhotoFrame photo={item.photo} className="project-card-bg" layoutSizes="(min-width: 850px) 400px, (min-width: 651px) 50vw, 100vw" />
     <div className="project-copy">
       <p className="eyebrow"><Link className="project-service-link" href={getService(item.serviceId).path}>{item.service}</Link></p>

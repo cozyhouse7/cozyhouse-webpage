@@ -14,8 +14,16 @@ type Project = {
 };
 
 /* Completed Projects on /projects/: the owner's own installation photos as card backgrounds, with the
-   owner-supplied service, title and scope of work. Add a project by adding an entry here. */
+   owner-supplied service, title and scope of work. Newest first: the homepage shows the first three.
+   Add a project by adding an entry at the top. */
 export const projectGallery: { service: string; serviceId: ServiceIcon; title: string; scope: string; photo: Photo }[] = [
+  {
+    service: "AC Installation & Replacement",
+    serviceId: "ac",
+    title: "Central AC Installation",
+    scope: "Installed a new central air conditioning system for reliable and efficient home cooling.",
+    photo: { src: "/images/ac-installation-project-960.webp", alt: "Completed Bryant central air conditioner condenser installed on a pad beside a home", position: "45% 100%", sizes: [640, 960, 1280] },
+  },
   {
     service: "Heat Pump Installation",
     serviceId: "heat-pump",

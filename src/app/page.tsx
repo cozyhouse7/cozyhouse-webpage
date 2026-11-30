@@ -77,7 +77,7 @@ export default function Home() {
     </div></section>
     <section className="section section-feature home-projects"><div className="container-page">
       <div className="heading-row"><SectionHeading title="Recent Projects" /><Link className="button button-outline" href="/projects/">View projects</Link></div>
-      <ProjectGallery />
+      <ProjectGallery limit={3} />
     </div></section>
     <CustomerReviews />
     <ServiceAreaSection className="service-area-home"><div className="container-page split">
