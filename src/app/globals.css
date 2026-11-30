@@ -183,20 +183,49 @@ a.tag:hover { text-decoration: underline; }
 .selected-area { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; color: var(--espresso); font-weight: var(--w-medium); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
 .selected-area svg { color: var(--espresso); }
 
-/* Home hero (DESIGN.md "product hero"): the crew photo fills the window, the headline sits centered near the top,
-   the two actions near the bottom. A soft white wash behind the headline keeps it legible on the bright sky. */
-.home-hero { position: relative; display: grid; min-height: clamp(34rem, calc(100svh - 5.5rem), 58rem); isolation: isolate; text-align: center; }
-.home-hero > .hero-photo { position: absolute; inset: 0; z-index: -2; height: 100%; aspect-ratio: auto; border-radius: 0; }
-.home-hero > .hero-photo::after { display: none; }
-.home-hero::before { content: ""; position: absolute; inset: 0 0 auto; height: 58%; z-index: -1; background: linear-gradient(to bottom, rgba(255, 255, 255, .9), rgba(255, 255, 255, .78) 50%, rgba(255, 255, 255, 0)); pointer-events: none; }
-.hero-photo img { object-position: 38% 58% !important; }
-.hero-overlay { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding-block: clamp(2.25rem, 6vh, 4rem) clamp(2rem, 6vh, 3.5rem); }
-.hero-head { display: grid; justify-items: center; }
-.home-hero h1 { max-width: 26ch; font-size: var(--type-display); line-height: 1.17; letter-spacing: -.015em; color: var(--onyx); }
+/* Home hero: the technician photo runs full width; a white-to-transparent wash on the left carries the text,
+   the technician on the right stays clear. Heights, padding and crops follow the hero brief per breakpoint. */
+.home-hero { --hero-pad: 64px; --hero-copy: 580px; --header-height: calc(2rem + var(--nav-height)); position: relative; display: flex; align-items: center; height: min(720px, calc(100svh - var(--header-height))); min-height: 580px; overflow: hidden; isolation: isolate; background: var(--off-white); }
+.home-hero > .hero-photo { position: absolute; inset: 0; z-index: -2; border-radius: 0; }
+.home-hero .hero-photo img { object-position: 50% 35%; }
+.home-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(255, 255, 255, .97) 0%, rgba(255, 255, 255, .92) 25%, rgba(255, 255, 255, .7) 42%, rgba(255, 255, 255, .25) 60%, rgba(255, 255, 255, 0) 78%); }
+.hero-inner { width: min(100% - 2 * var(--hero-pad), 1240px); margin-inline: auto; }
+.hero-copy { max-width: var(--hero-copy); }
+.home-hero h1 { max-width: 580px; color: var(--onyx); font-size: clamp(44px, 4vw, 60px); font-weight: 700; line-height: 1.1; letter-spacing: -.03em; }
 .hero-description { max-width: 36rem; color: var(--charcoal); margin-top: .75rem; font-size: 1.0625rem; line-height: 1.5; }
-.home-hero .hero-description { max-width: 42rem; font-weight: var(--w-medium); color: var(--onyx); }
-.home-hero .action-row { grid-row: 3; justify-content: center; gap: 1rem 1.5rem; margin-top: 0; }
-.home-hero .action-row .button { min-width: min(16rem, 100%); }
+.home-hero .hero-description { max-width: 520px; margin-top: 22px; color: var(--charcoal); font-size: 1.0625rem; line-height: 1.6; }
+.home-hero .action-row { gap: 14px; margin-top: 30px; }
+.home-hero .action-row .button { min-height: 48px; min-width: 0; padding-inline: 26px; font-size: 1rem; font-weight: 600; }
+.home-hero .button-outline { background: rgba(255, 255, 255, .6); }
+.home-hero .button-outline:hover { background: var(--onyx); }
+@media (min-width: 1440px) {
+  .home-hero .hero-description { font-size: 1.125rem; }
+}
+@media (min-width: 1600px) {
+  /* Wider windows crop more height: lift the frame so the cap stays in view. */
+  .home-hero .hero-photo img { object-position: 50% 24%; }
+}
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .home-hero { --hero-pad: 48px; --hero-copy: 520px; height: 600px; min-height: 0; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .home-hero { --hero-pad: 32px; --hero-copy: 480px; height: 560px; min-height: 0; }
+  .home-hero::before { background: linear-gradient(90deg, rgba(255, 255, 255, .97) 0%, rgba(255, 255, 255, .93) 35%, rgba(255, 255, 255, .84) 52%, rgba(255, 255, 255, .5) 68%, rgba(255, 255, 255, .12) 82%, rgba(255, 255, 255, 0) 92%); }
+  .home-hero .hero-photo img { object-position: 50% 30%; }
+  .home-hero h1 { font-size: 44px; }
+}
+@media (max-width: 767px) {
+  /* Phones: text on white above, then a tall crop of the photo centred on the technician. No overlay on the photo. */
+  .home-hero { --hero-pad: 24px; flex-direction: column; align-items: stretch; height: auto; min-height: 620px; background: #ffffff; }
+  .home-hero::before { content: none; }
+  .home-hero > .hero-photo { position: relative; inset: auto; order: 2; z-index: 0; height: clamp(320px, 92vw, 420px); }
+  .home-hero .hero-photo img { object-position: 76% 30%; }
+  .hero-inner { order: 1; padding-block: 32px 28px; }
+  .home-hero h1 { font-size: clamp(32px, 8vw, 40px); line-height: 1.12; }
+  .home-hero .hero-description { margin-top: 18px; font-size: 1rem; line-height: 1.55; }
+  .home-hero .action-row { flex-direction: column; align-items: stretch; gap: 12px; margin-top: 24px; }
+  .home-hero .action-row .button { width: 100%; }
+}
 .photo-frame { overflow: hidden; position: relative; background: var(--off-white); border-radius: var(--radius-card); isolation: isolate; }
 .photo-frame picture { position: absolute; inset: 0; }
 .photo-frame img { object-fit: cover; }
@@ -500,11 +529,6 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
   .brand { flex: 0 1 auto; min-width: 0; width: clamp(9rem, 57.5vw, 12rem); }
   .header-actions { gap: .4rem; }
   .split, .page-hero-grid { grid-template-columns: 1fr; }
-  .home-hero { min-height: clamp(36rem, calc(100svh - 6rem), 46rem); }
-  .home-hero::before { height: 68%; }
-  .hero-photo img { object-position: 30% 60% !important; }
-  .home-hero .action-row { width: 100%; }
-  .home-hero .action-row .button { flex: 1 1 100%; }
   .hero-facts { grid-template-columns: 1fr; gap: 1rem; }
   .section { padding-block: 3.25rem; }
   .heading-row { align-items: flex-start; flex-direction: column; margin-bottom: 1.5rem; }

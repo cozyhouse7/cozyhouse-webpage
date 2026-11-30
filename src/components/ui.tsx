@@ -14,8 +14,8 @@ export function EstimateLink({ href = routes.contact, children = "Get a Free Est
   return <SiteLink className={`button button-primary ${className}`} href={href}>{children}</SiteLink>;
 }
 
-export function PhoneLink({ className = "button button-outline", ariaLabel }: { className?: string; ariaLabel?: string }) {
-  return <a className={className} href={`tel:${business.telephone}`} aria-label={ariaLabel}><Phone size={17} aria-hidden="true" /><span>{business.phone}</span></a>;
+export function PhoneLink({ className = "button button-outline", ariaLabel, label = business.phone }: { className?: string; ariaLabel?: string; label?: ReactNode }) {
+  return <a className={className} href={`tel:${business.telephone}`} aria-label={ariaLabel}><Phone size={17} aria-hidden="true" /><span>{label}</span></a>;
 }
 
 export function PhotoFrame({ photo, className = "", priority = false, layoutSizes = "(min-width: 1024px) 50vw, 100vw" }: { photo: Photo; className?: string; priority?: boolean; layoutSizes?: string }) {

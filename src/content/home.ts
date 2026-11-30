@@ -7,6 +7,13 @@ export const crewPhoto: Photo = {
   sizes: [640, 768, 960, 1280, 1600],
 };
 
+// Home hero: original photo DSC098794.JPG, resized to WebP only (not mirrored, cropped or retouched).
+export const technicianPhoto: Photo = {
+  src: "/images/technician-mitsubishi-1600.webp",
+  alt: "Cozy House technician connecting refrigerant gauges to a Mitsubishi Electric outdoor heat pump",
+  sizes: [640, 960, 1280, 1600, 1920, 2560],
+};
+
 export const approachPhoto: Photo = {
   src: "/images/consultation.webp",
   alt: "HVAC technician discussing an outdoor heat pump with homeowners",

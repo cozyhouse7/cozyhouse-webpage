@@ -3,7 +3,7 @@ import Link from "next/link";
 import { brandLogo, business, routes } from "@/content/site";
 import { cities } from "@/content/cities";
 import { inquiryServices } from "@/content/services";
-import { approachPhoto, crewPhoto, installationProcess } from "@/content/home";
+import { approachPhoto, crewPhoto, installationProcess, technicianPhoto } from "@/content/home";
 import { metadata as pageMetadata } from "@/lib/seo";
 import { EstimateLink, JsonLd, PhoneLink, PhotoFrame, Process, SectionHeading } from "@/components/ui";
 import { ServiceCards } from "@/components/service-cards";
@@ -34,15 +34,16 @@ export default function Home() {
       sameAs: [business.map, ...business.socials.map(item => item.href)],
       hasMap: business.map,
     }} />
-    <section className="home-hero">
-      <PhotoFrame photo={crewPhoto} className="hero-photo" priority layoutSizes="100vw" />
-      <div className="container-page hero-overlay">
-        <div className="hero-head">
-          <h1>Heating, Cooling &amp; Electrical Services in San Jose</h1>
-          <p className="hero-description">Cozy House provides professional heating, cooling, heat pump, mini split, and electrical services throughout Santa Clara County and San Mateo County.</p>
+    <section className="home-hero" aria-labelledby="home-hero-title">
+      <PhotoFrame photo={technicianPhoto} className="hero-photo" priority layoutSizes="100vw" />
+      <div className="hero-inner"><div className="hero-copy">
+        <h1 id="home-hero-title">Heating, Cooling &amp; Electrical Services in San Jose</h1>
+        <p className="hero-description">Cozy House provides professional heating, cooling, heat pump, mini split, and electrical services throughout Santa Clara County and San Mateo County.</p>
+        <div className="action-row">
+          <EstimateLink href={business.booking}>Book Online</EstimateLink>
+          <PhoneLink label={`Call ${business.phone}`} />
         </div>
-        <div className="action-row"><EstimateLink /><PhoneLink className="button button-light" /></div>
-      </div>
+      </div></div>
     </section>
     <div className="container-page">
       <ul className="hero-facts" aria-label="About Cozy House">
