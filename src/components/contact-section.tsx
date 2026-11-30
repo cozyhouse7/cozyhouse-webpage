@@ -1,16 +1,15 @@
 import { SiteLink } from "@/components/site-link";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { BadgeCheck, CalendarDays, Mail, Map, MapPin, Phone, ShieldCheck } from "lucide-react";
+import { BadgeCheck, CalendarDays, Mail, Map, Phone, ShieldCheck } from "lucide-react";
 import { business, routes } from "@/content/site";
 import { BayAreaLink } from "./area-links";
 
-// Phone, email and office address: shared by the home contact section and the Contact page.
+// Phone and email: shared by the home contact section and the Contact page.
 export function ContactMethods() {
   return <ul className="contact-methods">
     <li><Phone size={21} aria-hidden="true" /><div><strong>Talk to our team</strong><a href={`tel:${business.telephone}`}>{business.phone}</a></div></li>
     <li><Mail size={21} aria-hidden="true" /><div><strong>Email us</strong><a href={`mailto:${business.email}`}>{business.email}</a></div></li>
-    <li><MapPin size={21} aria-hidden="true" /><div><strong>San Jose office</strong><SiteLink href={business.map}>{business.address}, San Jose, CA {business.postalCode}</SiteLink></div></li>
   </ul>;
 }
 
