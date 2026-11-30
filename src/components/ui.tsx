@@ -61,7 +61,7 @@ export function DetailsGrid({ items }: { items: Detail[] }) {
 }
 
 export function Process({ items }: { items: Detail[] }) {
-  return <ol className="process-list">{items.map((item, index) => <li key={item.title}><span className="process-step" aria-hidden="true">{index + 1}</span><h3>{item.title}</h3><p>{item.description}</p></li>)}</ol>;
+  return <ol className="process-list">{items.map((item, index) => <li key={item.title}><span className="process-step" aria-hidden="true">Step {index + 1}</span><h3>{item.title}</h3><p>{item.description}</p></li>)}</ol>;
 }
 
 export function Questions({ items }: { items: FAQ[] }) {
