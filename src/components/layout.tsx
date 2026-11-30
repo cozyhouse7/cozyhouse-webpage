@@ -3,13 +3,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin, ShieldCheck } from "lucide-react";
 import { cityPath, serviceCities } from "@/content/cities";
-import { services } from "@/content/services";
+import { inquiryServices, services } from "@/content/services";
 import { brandLogo, business, navigation, rebatesNavigation, routes, serviceRegion } from "@/content/site";
 import type { ServiceIcon } from "@/content/types";
 import { ServiceAreaSelector } from "./service-area-selector";
 import { MobileMenu } from "./mobile-menu";
 import { NavigationLinks, type HeaderNavigationItem } from "./navigation-dropdown";
-import { EstimateLink, PhoneLink } from "./ui";
+import { PhoneLink } from "./ui";
+import { HeaderContactModal } from "./header-contact-modal";
+import { StickyHeader } from "./sticky-header";
 
 const heatingAndCooling = new Set<ServiceIcon>(["heat-pump", "mini-split", "furnace", "furnace-repair", "ac", "ac-repair"]);
 const cityOptions = serviceCities.map(city => ({ name: city.name, slug: city.slug, href: cityPath(city) }));
@@ -40,21 +42,21 @@ const headerNavigation = [
 ] satisfies HeaderNavigationItem[];
 
 export function Header() {
-  return <>
+  return <StickyHeader>
     <div className="utility-bar"><div className="container-page utility-inner">
       <div className="utility-left"><MapPin size={15} aria-hidden="true" /><span>Serving {serviceRegion}</span></div>
-      <div className="utility-actions"><PhoneLink className="utility-phone" /><ServiceAreaSelector cities={cityOptions} /></div>
+      <div className="utility-actions"><ServiceAreaSelector cities={cityOptions} /></div>
     </div></div>
     <header className="site-header"><div className="container-page nav-inner">
       <Link href="/" className="brand"><Image src="/images/cozy-house-header.webp" width={832} height={468} alt={brandLogo.alt} loading="eager" /></Link>
       <nav className="desktop-nav" aria-label="Main navigation"><NavigationLinks items={headerNavigation} /></nav>
       <div className="header-actions">
         <PhoneLink className="header-phone" ariaLabel={`Call ${business.name} at ${business.phone}`} />
-        <EstimateLink className="header-estimate" />
+        <HeaderContactModal services={inquiryServices} />
         <MobileMenu items={headerNavigation} />
       </div>
     </div></header>
-  </>;
+  </StickyHeader>;
 }
 
 export function Footer() {

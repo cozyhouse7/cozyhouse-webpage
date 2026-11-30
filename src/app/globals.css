@@ -60,13 +60,16 @@
   --type-nav: .875rem;
   --type-button: .875rem;
   --nav-height: 3.5rem;
+  --utility-height: 2.25rem;
   --gutter: 1.5rem;
   --radius: 4px;
   --radius-card: 8px;
   --radius-badge: 4px;
   color-scheme: light;
 }
-html { scroll-padding-top: calc(var(--nav-height) + 1rem); -webkit-text-size-adjust: 100%; }
+/* Both header bars stay on screen, so anchor jumps leave room for the utility bar and the navigation. */
+html { scroll-padding-top: calc(var(--utility-height) + var(--nav-height) + 1rem); scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
+html.modal-open { overflow: hidden; }
 body { margin: 0; background: var(--cream); color: var(--espresso); font-family: var(--font-body-stack); font-size: var(--type-body); line-height: 1.43; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 a, button, input, select, textarea, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
@@ -118,10 +121,13 @@ a.tag:hover { text-decoration: underline; }
 .skip-link:focus { transform: none; }
 
 /* Utility bar and header */
+/* Sticky header: the utility row and main navigation stay together at the top; soft shadow once scrolled. */
+.site-header-wrap { position: sticky; top: 0; z-index: 50; background: #ffffff; transition: box-shadow 200ms ease-out; }
+.site-header-wrap.is-scrolled { box-shadow: 0 2px 12px rgba(15, 23, 42, .08); }
 /* Thin utility row: quiet charcoal text on white. */
 .utility-bar { background: #ffffff; color: var(--charcoal); border-bottom: 1px solid var(--off-white); }
 .utility-inner, .utility-left, .utility-actions, .utility-phone, .location-trigger { display: flex; align-items: center; }
-.utility-inner { justify-content: space-between; min-height: 2rem; gap: .75rem; font-size: .8125rem; }
+.utility-inner { justify-content: space-between; min-height: calc(var(--utility-height) - 1px); gap: .75rem; font-size: .8125rem; }
 .utility-left, .utility-phone { gap: .5rem; }
 .utility-left > svg, .location-trigger > svg:first-child, .utility-phone svg { color: var(--steel); }
 .utility-actions { gap: 1.25rem; }
@@ -177,6 +183,14 @@ a.tag:hover { text-decoration: underline; }
 .location-dialog .button-primary { min-height: 48px; font-weight: 600; }
 .location-dialog h2 { text-align: left; font-size: 1.5rem; }
 .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+/* Header contact form modal (HeaderContactModal): the existing form in a centred dialog. */
+.contact-modal { width: min(calc(100% - 24px), 640px); max-width: none; max-height: 90vh; max-height: 90dvh; margin: auto; padding: 0; border: 0; border-radius: 16px; background: #ffffff; color: var(--onyx); box-shadow: 0 24px 64px rgba(15, 23, 42, .22); overflow: hidden; }
+.contact-modal::backdrop { background: rgb(15 23 42 / .55); }
+.contact-modal-inner { max-height: inherit; overflow-y: auto; overscroll-behavior: contain; padding: 24px 32px 32px; }
+.contact-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
+.contact-modal-head h2 { font-size: 1.5rem; font-weight: 600; letter-spacing: -.01em; }
+.contact-modal-head .icon-button { flex: none; margin-right: -.5rem; }
+@media (max-width: 767px) { .contact-modal-inner { padding: 16px 20px 24px; } }
 .icon-button { display: grid; place-items: center; width: 2.75rem; min-height: 2.75rem; color: var(--ink); border-radius: var(--radius); }
 .icon-button:hover { background: var(--cream); }
 .location-dialog p { color: var(--muted); }
@@ -186,7 +200,7 @@ a.tag:hover { text-decoration: underline; }
 
 /* Home hero: the technician photo runs full width; a white-to-transparent wash on the left carries the text,
    the technician on the right stays clear. Heights, padding and crops follow the hero brief per breakpoint. */
-.home-hero { --hero-pad: 64px; --hero-copy: 580px; --header-height: calc(2rem + var(--nav-height)); position: relative; display: flex; align-items: center; height: min(720px, calc(100svh - var(--header-height))); min-height: 580px; overflow: hidden; isolation: isolate; background: var(--off-white); }
+.home-hero { --hero-pad: 64px; --hero-copy: 580px; --header-height: calc(var(--utility-height) + var(--nav-height)); position: relative; display: flex; align-items: center; height: min(720px, calc(100svh - var(--header-height))); min-height: 580px; overflow: hidden; isolation: isolate; background: var(--off-white); }
 .home-hero > .hero-photo { position: absolute; inset: 0; z-index: -2; border-radius: 0; }
 .home-hero .hero-photo img { object-position: 50% 30%; }
 /* About 12% lighter than the first version; text still measures >= 4.7:1 over the photo. */
@@ -672,9 +686,9 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 }
 @media (max-width: 650px) {
   :root { --nav-height: 3.75rem; --gutter: 1rem; --type-body: 1.0625rem; }
-  .utility-inner { justify-content: flex-end; }
-  .utility-left { display: none; }
-  .utility-actions { width: 100%; justify-content: space-between; gap: .5rem; }
+  .utility-left { min-width: 0; }
+  .utility-left span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .utility-actions { flex: none; }
   .location-trigger { border-color: transparent; padding-left: .35rem; }
   .nav-inner { gap: .65rem; }
   .brand { flex: 0 1 auto; min-width: 0; width: clamp(9rem, 57.5vw, 12rem); }

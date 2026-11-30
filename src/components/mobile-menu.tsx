@@ -5,6 +5,7 @@ import { Menu, X } from "lucide-react";
 import { useRef } from "react";
 import { routes } from "@/content/site";
 import { NavigationLinks, type HeaderNavigationItem } from "./navigation-dropdown";
+import { openContactModalFrom } from "./header-contact-modal";
 
 export function MobileMenu({ items }: { items: readonly HeaderNavigationItem[] }) {
   const menu = useRef<HTMLDetailsElement>(null);
@@ -19,7 +20,7 @@ export function MobileMenu({ items }: { items: readonly HeaderNavigationItem[] }
     <summary ref={toggle}><Menu className="open-icon" size={22} aria-hidden="true" /><X className="close-icon" size={22} aria-hidden="true" /> Menu</summary>
     <nav aria-label="Mobile navigation">
       <NavigationLinks items={items} mobile onNavigate={close} />
-      <Link href={routes.contact} className="button button-primary" onClick={close}>Get a free estimate</Link>
+      <Link href={routes.contact} className="button button-primary" aria-haspopup="dialog" onClick={event => { close(); openContactModalFrom(event); }}>Get a free estimate</Link>
     </nav>
   </details>;
 }
