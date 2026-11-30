@@ -8,7 +8,7 @@ import { business } from "@/content/site";
 import { PhotoFrame, SectionHeading } from "./ui";
 import { ReviewRatings } from "./review-ratings";
 import { ProjectLightboxGrid } from "./project-lightbox";
-import type { Photo } from "@/content/types";
+import type { Photo, ServiceIcon } from "@/content/types";
 
 const reviewDateFormatter = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
 
@@ -17,8 +17,11 @@ const reviewDateFormatter = new Intl.DateTimeFormat("en-US", { dateStyle: "long"
 // Largest prepared version of a project photo for the lightbox (the 1280px WebP when one exists).
 const largePhoto = (photo: Photo) => photo.sizes?.includes(1280) ? photo.src.replace(/-\d+\.webp$/, "-1280.webp") : photo.src;
 
-export function ProjectGallery({ limit }: { limit?: number }) {
-  const items = projectGallery.slice(0, limit);
+/** Completed projects for one service, from the same shared gallery data. */
+export const projectsFor = (service: ServiceIcon) => projectGallery.filter(item => item.serviceId === service);
+
+export function ProjectGallery({ limit, service }: { limit?: number; service?: ServiceIcon }) {
+  const items = (service ? projectsFor(service) : projectGallery).slice(0, limit);
   return <ProjectLightboxGrid photos={items.map(item => ({ src: largePhoto(item.photo), alt: item.photo.alt, title: item.title }))}>{items.map((item, index) => <article key={item.title} className="project-card project-card--photo">
     <PhotoFrame photo={item.photo} className="project-card-bg" layoutSizes="(min-width: 850px) 400px, (min-width: 651px) 50vw, 100vw" />
     {/* The photo is the button: it covers the card under the text; the service link stays clickable above it. */}

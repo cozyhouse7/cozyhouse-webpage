@@ -3,7 +3,7 @@ import Link from "next/link";
 import { brandLogo, business, routes } from "@/content/site";
 import { cities } from "@/content/cities";
 import { inquiryServices } from "@/content/services";
-import { approachPhoto, crewPhoto, installationProcess, technicianPhoto } from "@/content/home";
+import { approachPhoto, companyReasons, crewPhoto, installationProcess, technicianPhoto } from "@/content/home";
 import { metadata as pageMetadata } from "@/lib/seo";
 import { DetailsGrid, EstimateLink, JsonLd, PhoneLink, PhotoFrame, Process, SectionHeading } from "@/components/ui";
 import { ServiceCards } from "@/components/service-cards";
@@ -16,13 +16,7 @@ import { MitsubishiLogos } from "@/components/mitsubishi-logos";
 
 export const metadata = pageMetadata("HVAC & Heat Pump Installation in San Jose, CA", "Cozy House provides HVAC installation, heat pumps, mini splits and electrical panel upgrades in Santa Clara and San Mateo counties.", "/");
 
-const reasons = [
-  { title: "Clear Communication", description: "Transparent estimates and project updates from start to finish." },
-  { title: "Equipment That Fits Your Home", description: "Heating and cooling solutions selected for your home's specific needs." },
-  { title: "Licensed & Insured", description: `California CSLB License #${business.license}.` },
-  { title: "Permits & Inspections", description: "We coordinate applicable permits and inspections for installation projects." },
-  { title: "Up to 12-Year Labor Warranty", description: "Available on qualifying installations. Terms and conditions apply." },
-];
+const reasons = [companyReasons.clear, companyReasons.equipment, companyReasons.licensed, companyReasons.permits, companyReasons.warranty];
 
 export default function Home() {
   return <div className="home-page">

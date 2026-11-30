@@ -1,4 +1,5 @@
 import type { Detail, Photo } from "./types";
+import { business } from "./site";
 
 export const crewPhoto: Photo = {
   src: "/images/crew-1280.webp",
@@ -25,3 +26,12 @@ export const installationProcess: Detail[] = [
   { title: "Get a clear plan", description: "We review your home and equipment, explain the options and discuss costs and any incentives worth checking." },
   { title: "Install, test and walk through", description: "After installation, we check system operation and show you how to use and maintain your equipment." },
 ];
+
+/** "Why Choose Cozy House?" points shared by the homepage and the service pages. */
+export const companyReasons = {
+  clear: { title: "Clear Communication", description: "Transparent estimates and project updates from start to finish." },
+  equipment: { title: "Equipment That Fits Your Home", description: "Heating and cooling solutions selected for your home's specific needs." },
+  licensed: { title: "Licensed & Insured", description: `California CSLB License #${business.license}.` },
+  permits: { title: "Permits & Inspections", description: "We coordinate applicable permits and inspections for installation projects." },
+  warranty: { title: "Up to 12-Year Labor Warranty", description: "Available on qualifying installations. Terms and conditions apply." },
+} satisfies Record<string, Detail>;

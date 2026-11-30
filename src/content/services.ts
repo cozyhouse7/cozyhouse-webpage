@@ -1,678 +1,725 @@
 import type { Service } from "./types";
 import { routes } from "./site";
 
+const rebatesPath = "/financing-rebates/";
+const incentiveNote = "Depending on your location, equipment, and program requirements, your project may qualify for available incentives or financing options.";
+
+/**
+ * Service page content. Every page renders the same sections from these fields (see components/service-page.tsx);
+ * the wording is specific to each service. Avoid guaranteed savings, pricing, rebate or performance claims.
+ */
 export const services: Service[] = [
   {
-    "id": "heat-pump",
-    "name": "Heat Pump Installation",
-    "path": "/heating-heat-pump-installation/",
-    "title": "Heat Pump Installation",
-    "seoTitle": "Heat Pump Installation in San Jose, CA",
-    "summary": "One electric system for year-round heating and cooling.",
-    "introduction": "Professional heat pump installation and replacement by Cozy House. We install high-efficiency ducted and ductless systems for reliable year-round heating and cooling.",
-    "photo": {
-      "src": "/images/heat-pump-installation-hero-960.webp",
-      "alt": "Mitsubishi Electric outdoor heat pump installed on a concrete pad beside a home",
-      "position": "45% 52%",
-      "sizes": [640, 960, 1280]
+    id: "heat-pump",
+    name: "Heat Pump Installation",
+    path: "/heating-heat-pump-installation/",
+    title: "Heat Pump Installation",
+    seoTitle: "Heat Pump Installation in San Jose, CA",
+    seoDescription: "Professional heat pump installation and replacement by Cozy House. We install high-efficiency ducted and ductless systems for reliable year-round heating and cooling.",
+    summary: "One electric system for year-round heating and cooling.",
+    introduction: "A heat pump heats and cools your home with one electric system, replacing a separate furnace and air conditioner. Cozy House installs ducted and ductless heat pumps for homes in San Jose and across Santa Clara and San Mateo counties.",
+    photo: {
+      src: "/images/heat-pump-installation-hero-960.webp",
+      alt: "Mitsubishi Electric outdoor heat pump installed on a concrete pad beside a home",
+      position: "45% 52%",
+      sizes: [640, 960, 1280],
     },
-    "benefits": [
-      {
-        "title": "Year-Round Comfort",
-        "description": "Choose one system sized to heat and cool your home throughout the year."
-      },
-      {
-        "title": "Ducted or Ductless",
-        "description": "Review whether existing ducts can serve the new system or whether ductless zones would better fit your home."
-      },
-      {
-        "title": "Upgrade Planning",
-        "description": "Review electrical capacity, installation requirements, and potentially available incentives before choosing equipment."
-      }
+    overview: {
+      heading: "Why Choose a Heat Pump?",
+      paragraphs: [
+        "A heat pump moves heat instead of burning fuel to create it. In winter it draws heat from the outdoor air and brings it inside; in summer it reverses and carries heat out of the house, the same way an air conditioner does. One outdoor unit and a matched indoor unit take the place of a gas furnace and a separate AC.",
+        "Many homeowners choose a heat pump when an older furnace or air conditioner is due for replacement. Because the system runs on electricity, it reduces or removes the home’s need for natural gas for space heating, and it fits naturally into plans for solar or a fully electric home.",
+        "Bay Area winters are mild compared with much of the country, which suits heat pump heating well. Comfort and operating cost still depend on correct sizing, duct condition, and installation quality, so every project starts with an evaluation of the house.",
+      ],
+      link: { label: "Compare ductless mini splits", href: "/services/mini-splits/" },
+    },
+    benefits: {
+      heading: "Heat Pump Benefits",
+      items: [
+        { title: "Heating and Cooling in One System", description: "A single heat pump provides both heat and air conditioning, so you maintain one system instead of a furnace and a separate AC." },
+        { title: "Less Reliance on Natural Gas", description: "Electric heating reduces gas use for space heating and can be one step in electrifying the whole home." },
+        { title: "Steady, Even Comfort", description: "Variable-speed models adjust their output gradually instead of switching fully on and off, which can reduce temperature swings." },
+        { title: "Works With Existing Ducts", description: "A ducted heat pump can often connect to the existing duct system when the ducts are sized and sealed for the new airflow." },
+        { title: "Efficient Heating Technology", description: "Heat pumps deliver more heat energy than the electricity they use. Actual operating cost depends on the equipment, the home, and utility rates." },
+        { title: "Possible Incentive Eligibility", description: "Qualifying heat pump installations may be eligible for utility or regional programs, depending on location and equipment." },
+      ],
+    },
+    fit: {
+      heading: "Is a Heat Pump Right for Your Home?",
+      intro: "A heat pump may be worth considering in these situations. An in-home evaluation determines whether a heat pump is the right fit and which configuration suits the house.",
+      items: [
+        { title: "Your furnace or AC is aging", description: "Planning a heat pump before an emergency replacement gives you time to compare options." },
+        { title: "You need new heating and cooling", description: "One system can replace both pieces of equipment." },
+        { title: "You want to reduce gas use", description: "A heat pump is often the first major appliance in a move from gas to electric." },
+        { title: "Your home has no air conditioning", description: "Replacing a furnace with a heat pump adds cooling along with new heating equipment." },
+        { title: "You’re remodeling or adding solar", description: "It’s a good time to plan equipment, ductwork, and electrical capacity together." },
+      ],
+    },
+    options: {
+      heading: "Heat Pump System Options",
+      intro: "The right configuration depends on the home’s layout, ductwork, and electrical capacity. Not every option fits every home.",
+      items: [
+        { title: "Ducted Heat Pump Systems", description: "An outdoor heat pump paired with a compatible indoor air handler or coil delivers heating and cooling through the existing ducts." },
+        { title: "Ductless and Mixed Systems", description: "Ductless mini splits serve homes without ducts or individual rooms, and some homes combine ducted and ductless equipment." },
+        { title: "Hybrid (Dual-Fuel) Systems", description: "A heat pump paired with a gas furnace that provides backup heat, for homeowners who want to keep gas as a second heat source." },
+        { title: "Furnace-to-Heat-Pump Conversions", description: "Replacing a gas furnace includes reviewing ductwork, the electrical supply, and how the old gas appliance is disconnected." },
+      ],
+    },
+    process: [
+      { title: "Home Evaluation & System Planning", description: "We review the home’s size, insulation, windows, ductwork, and existing equipment, then estimate heating and cooling loads to size the system." },
+      { title: "Equipment Selection & Project Preparation", description: "We compare suitable ducted, ductless, or hybrid configurations, check electrical capacity, and confirm the scope, schedule, and permit requirements." },
+      { title: "Professional Installation", description: "Our team installs the outdoor and indoor equipment, refrigerant lines, condensate drainage, electrical connections, and thermostat controls." },
+      { title: "Testing, Commissioning & Inspection", description: "We test heating and cooling operation, verify airflow and controls, walk you through the system, and coordinate applicable permit inspections." },
     ],
-    "process": [
-      {
-        "title": "Assess the home",
-        "description": "Review insulation, airflow and equipment locations, then size the system for the house."
-      },
-      {
-        "title": "Compare configurations",
-        "description": "Discuss ducted, ductless or hybrid options and their installation requirements."
-      },
-      {
-        "title": "Installation & Final Inspection",
-        "description": "Install the selected system, test heating and cooling operation, explain thermostat controls, and coordinate applicable final inspections."
-      }
+    projectsHeading: "Our Heat Pump Installations",
+    rebates: {
+      title: "Rebates & Financing for Heat Pumps",
+      description: `${incentiveNote} Some programs require approval before installation, so it helps to check early.`,
+      href: rebatesPath,
+      label: "Explore Rebates & Financing",
+    },
+    cta: { title: "Ready to plan your heat pump installation?", description: "Book an in-home estimate and we’ll review your home, your current equipment, and the heat pump options that fit." },
+    faqs: [
+      { question: "Can a heat pump replace both my furnace and air conditioner?", answer: "Yes. A properly sized heat pump can provide both heating and cooling. The home’s heating load, ductwork, and electrical capacity help determine the right configuration." },
+      { question: "Do heat pumps work during Bay Area winters?", answer: "Yes. Modern heat pumps are designed to heat in temperatures well below typical winter lows in Santa Clara and San Mateo counties. Correct sizing and installation have a large effect on comfort." },
+      { question: "Can a heat pump use my existing ducts?", answer: "Often, if the ducts are correctly sized and in good condition. We check airflow and leakage first." },
+      { question: "Will I need a new electrical panel?", answer: "It depends on available capacity and the equipment selected. A load assessment can identify alternatives before an upgrade is proposed." },
+      { question: "Are permits required for heat pump installation?", answer: "Heat pump installations generally require a mechanical permit, and electrical changes may need their own permit. Requirements depend on the city and project scope; we coordinate applicable permits and inspections." },
+      { question: "Are rebates available for heat pump installation?", answer: "Some utility and regional programs may cover eligible installations. Check your ZIP code, utility, and equipment eligibility before purchasing, since requirements and funding can change." },
+      { question: "How much does heat pump installation cost?", answer: "Cost depends on the system size and configuration, installation access, and any ductwork or electrical changes. A home assessment helps determine the scope for an estimate." },
+      { question: "How long does heat pump installation take?", answer: "Scheduling depends on the equipment, access, ductwork or electrical changes, and any required permits or inspections. Ask for a project schedule once the scope is clear." },
     ],
-    "faqs": [
-      {
-        "question": "Can a heat pump use my existing ducts?",
-        "answer": "Often, if the ducts are correctly sized and in good condition. We check airflow and leakage first."
-      },
-      {
-        "question": "Will I need a new electrical panel?",
-        "answer": "It depends on available capacity and the equipment selected. A load assessment can identify alternatives before an upgrade is proposed."
-      },
-      {
-        "question": "How much does heat pump installation cost?",
-        "answer": "Cost depends on the system size and configuration, installation access, and any ductwork or electrical changes. A home assessment helps determine the scope for an estimate."
-      },
-      {
-        "question": "Can a heat pump replace both my furnace and air conditioner?",
-        "answer": "Yes. A properly sized heat pump can provide both heating and cooling. The home’s heating load, ductwork, and electrical capacity help determine the right configuration."
-      },
-      {
-        "question": "Are rebates available for heat pump installation?",
-        "answer": "Some utility and regional programs may cover eligible installations. Check your ZIP code, utility, and equipment eligibility before purchasing, since requirements and funding can change."
-      },
-      {
-        "question": "How long does heat pump installation take?",
-        "answer": "Scheduling depends on the equipment, access, ductwork or electrical changes, and any required permits or inspections. Ask for a project schedule once the scope is clear."
-      }
-    ],
-    "related": [
-      "mini-split",
-      "ductwork",
-      "panel"
-    ]
+    related: ["mini-split", "ductwork", "panel"],
   },
   {
-    "id": "mini-split",
-    "name": "Ductless Mini Split Installation",
-    "path": "/services/mini-splits/",
-    "title": "Ductless Mini Split Installation",
-    "seoTitle": "Mini Split Installation San Jose, CA",
-    "summary": "Individually controlled heating and cooling for rooms or zones.",
-    "introduction": "Professional ductless mini split installation for efficient heating and cooling. Cozy House specializes in Mitsubishi Electric single-zone and multi-zone systems.",
-    "photo": {
-      "src": "/images/mini-split-installation-960.webp",
-      "alt": "Ductless mini split indoor unit installed high on a finished room wall",
-      "position": "50% 15%",
-      "sizes": [640, 960, 1280]
+    id: "mini-split",
+    name: "Ductless Mini Split Installation",
+    path: "/services/mini-splits/",
+    title: "Ductless Mini Split Installation",
+    seoTitle: "Mini Split Installation San Jose, CA",
+    seoDescription: "Professional ductless mini split installation for efficient heating and cooling. Cozy House specializes in Mitsubishi Electric single-zone and multi-zone systems.",
+    summary: "Individually controlled heating and cooling for rooms or zones.",
+    introduction: "A ductless mini split heats and cools individual rooms without ductwork. Cozy House installs Mitsubishi Electric single-zone and multi-zone systems for additions, converted spaces, and rooms your central system doesn’t keep comfortable.",
+    photo: {
+      src: "/images/mini-split-installation-960.webp",
+      alt: "Ductless mini split indoor unit installed high on a finished room wall",
+      position: "50% 15%",
+      sizes: [640, 960, 1280],
     },
-    "benefits": [
-      {
-        "title": "Room-by-Room Comfort",
-        "description": "Plan temperature control based on how each room is used."
-      },
-      {
-        "title": "Flexible Installation Options",
-        "description": "Evaluate wall-mounted, ceiling-mounted, and other compatible indoor unit configurations."
-      },
-      {
-        "title": "Proper System Sizing",
-        "description": "Review room sizes, heating and cooling requirements, and indoor-to-outdoor unit compatibility."
-      }
+    overview: {
+      heading: "Why Choose a Ductless Mini Split?",
+      paragraphs: [
+        "A mini split is a heat pump that delivers heating and cooling directly to the room it serves. An outdoor unit connects to one or more indoor units through a small refrigerant line set, so no ductwork is needed, only a small opening in the wall for the lines and condensate drain.",
+        "Each indoor unit has its own controls, so people in different rooms can set different temperatures, and rooms that aren’t in use can be turned down. That makes mini splits a practical fit for bedrooms that run hot or cold, home offices, additions, converted garages, and ADUs where extending ducts is difficult.",
+        "Sizing matters more with ductless equipment than many homeowners expect. A unit that’s too large for its room tends to cycle on and off and control humidity poorly, while an undersized unit struggles on the hottest and coldest days. We match each indoor unit to the room it serves and confirm the combination is approved by the manufacturer.",
+      ],
+      link: { label: "Learn about ducted heat pump systems", href: "/heating-heat-pump-installation/" },
+    },
+    benefits: {
+      heading: "Mini Split Benefits",
+      items: [
+        { title: "Individual Room Temperature Control", description: "Each indoor unit has its own setpoint, so rooms can be heated or cooled based on how they’re used." },
+        { title: "Heating and Cooling in One System", description: "A mini split is a heat pump, providing both heat and air conditioning from the same equipment." },
+        { title: "No Traditional Ductwork Required", description: "Refrigerant lines run through a small wall opening, avoiding the cost and disruption of adding ducts." },
+        { title: "Flexible Indoor Unit Options", description: "Wall-mounted, ceiling cassette, floor-mounted, and concealed ducted units suit different rooms and design preferences." },
+        { title: "Quiet Operation", description: "The compressor sits outdoors, and indoor units are designed to run quietly at low fan speeds." },
+        { title: "Energy-Efficient Technology", description: "Inverter compressors adjust output to the room’s needs, and ductless delivery avoids the losses of leaky ducts." },
+      ],
+    },
+    fit: {
+      heading: "Is a Mini Split Right for Your Home?",
+      intro: "These situations often point toward a ductless system. A site evaluation confirms whether a mini split is the best solution and how many zones the home needs.",
+      items: [
+        { title: "Rooms without ductwork", description: "Older homes, sunrooms, and spaces never connected to central heating and cooling." },
+        { title: "Home additions and ADUs", description: "New living space that would be difficult to connect to the existing duct system." },
+        { title: "Converted garages and attics", description: "Spaces turned into bedrooms, offices, studios, or gyms." },
+        { title: "Uneven temperatures", description: "A room that stays warmer or colder than the rest of the house." },
+        { title: "Different comfort preferences", description: "Household members who want different temperatures in different rooms." },
+      ],
+    },
+    options: {
+      heading: "Mini Split System Options",
+      intro: "Indoor unit choice depends on the room’s layout, ceiling space, and where lines can be routed. Not every unit style works in every room.",
+      items: [
+        { title: "Single-Zone Systems", description: "One outdoor unit paired with one indoor unit, suited to a single room or open area." },
+        { title: "Multi-Zone Systems", description: "One outdoor unit connected to several indoor units, each with its own controls. The number of zones depends on the outdoor model and approved combinations." },
+        { title: "Wall-Mounted Units", description: "The most common indoor style, mounted high on a wall where air can spread across the room." },
+        { title: "Ceiling Cassettes", description: "Recessed into the ceiling for a lower-profile look, where there’s enough space above the ceiling." },
+        { title: "Floor-Mounted & Concealed Ducted Units", description: "Floor consoles suit sloped ceilings or limited wall space; compact ducted units can serve nearby rooms through short duct runs." },
+        { title: "Controls", description: "Handheld remotes are standard. Wall-mounted controllers and smartphone control are available for many systems." },
+      ],
+    },
+    process: [
+      { title: "Home Evaluation & Zone Planning", description: "We review each room’s size, windows, insulation, and use, then plan the zones and indoor unit locations." },
+      { title: "Equipment Selection & Project Preparation", description: "We select compatible indoor and outdoor units, plan line-set routing, drainage, and the electrical supply, and confirm the scope and permit requirements." },
+      { title: "Professional Installation", description: "We mount the indoor and outdoor units, run and connect the refrigerant lines and condensate drains, and complete the electrical connections." },
+      { title: "Testing, Commissioning & Inspection", description: "We pressure-test and evacuate the refrigerant lines, verify operation in every zone, explain the controls and filter cleaning, and coordinate applicable inspections." },
     ],
-    "process": [
-      {
-        "title": "Plan the zones",
-        "description": "Identify room loads, indoor-unit positions and how doors affect airflow."
-      },
-      {
-        "title": "Map the connections",
-        "description": "Review outdoor-unit location, line routing, drainage and electrical access."
-      },
-      {
-        "title": "Installation & Final Inspection",
-        "description": "Install the selected system, verify operation in each zone, explain the controls and filter maintenance, and coordinate applicable inspections."
-      }
+    projectsHeading: "Our Mini Split Installations",
+    rebates: {
+      title: "Rebates & Financing for Mini Splits",
+      description: `${incentiveNote} Ductless heat pumps are included in some local electrification programs.`,
+      href: rebatesPath,
+      label: "Explore Rebates & Financing",
+    },
+    cta: { title: "Ready to plan your mini split installation?", description: "Book an in-home estimate and we’ll map out the zones, indoor units, and outdoor equipment that fit your rooms." },
+    faqs: [
+      { question: "What is the difference between single-zone and multi-zone mini splits?", answer: "A single-zone system pairs one outdoor unit with one indoor unit. A multi-zone system connects several indoor units to one outdoor unit, with each zone controlled separately. Separate single-zone systems can make sense when rooms have very different heating and cooling needs." },
+      { question: "Can a mini split heat and cool a room?", answer: "Yes. Mini splits are heat pumps, so the same indoor unit provides heating in winter and cooling in summer." },
+      { question: "Does a mini split require ductwork?", answer: "Wall-mounted, ceiling cassette, and floor-mounted units don’t. The refrigerant lines and drain pass through a small opening in the wall. Concealed ducted indoor units use short duct runs to serve nearby rooms." },
+      { question: "Where can indoor units be installed?", answer: "Most rooms can accommodate an indoor unit, but placement depends on wall space, ceiling structure, line-set and drain routing, and how air will move across the room. We recommend positions during the evaluation." },
+      { question: "How is the correct system size determined?", answer: "We consider each room’s size, ceiling height, windows, insulation, and sun exposure, match indoor units to those loads, and confirm the outdoor unit supports the combination." },
+      { question: "Does mini split installation require electrical work?", answer: "Usually. The outdoor unit typically needs a dedicated circuit and a disconnect near the unit. The selected model’s requirements and the existing panel’s capacity are reviewed during the evaluation." },
+      { question: "Are permits required?", answer: "Mini split installations generally require mechanical and electrical permits, but requirements vary by city and project scope. We coordinate applicable permits and inspections." },
+      { question: "Are rebates or financing options available?", answer: "Some programs may cover qualifying ductless heat pumps, and financing may be available. Check the program’s requirements for equipment, project type, and application timing before installation." },
     ],
-    "faqs": [
-      {
-        "question": "Can one wall unit heat several closed rooms?",
-        "answer": "Usually a wall unit is best at conditioning the room it serves. A multi-zone design can account for frequently closed doors."
-      },
-      {
-        "question": "Can I add a mini split to an existing HVAC system?",
-        "answer": "Yes. It can serve one space independently while your main system handles the rest of the house."
-      },
-      {
-        "question": "How many indoor units can connect to one outdoor unit?",
-        "answer": "A single-zone system serves one indoor unit. The number of units on a multi-zone system depends on the outdoor model, approved equipment combinations, and the loads of the rooms it serves."
-      },
-      {
-        "question": "Does a mini split need a dedicated electrical circuit?",
-        "answer": "Many systems require a dedicated circuit. The selected model’s instructions, existing electrical supply, and local requirements determine what is needed."
-      },
-      {
-        "question": "Are rebates available for ductless mini splits?",
-        "answer": "Some programs may cover qualifying ductless heat pumps. Check the utility or program administrator’s requirements for equipment, project type, and application timing."
-      },
-      {
-        "question": "How much does ductless mini split installation cost?",
-        "answer": "Cost depends on the number of zones, indoor unit types, line routing, and electrical work. Assessing the layout and equipment choices helps define the estimate."
-      }
-    ],
-    "related": [
-      "heat-pump",
-      "ac",
-      "ductwork"
-    ]
+    related: ["heat-pump", "ac", "ductwork"],
   },
   {
-    "id": "furnace",
-    "name": "Furnace Installation & Replacement",
-    "path": "/furnace-replacement/",
-    "title": "Furnace Installation & Replacement",
-    "seoTitle": "Furnace Installation & Replacement San Jose",
-    "summary": "Right-sized replacements for dependable forced-air heating.",
-    "introduction": "Professional furnace installation and replacement by Cozy House. We install efficient heating systems and replace outdated equipment to improve home comfort.",
-    "photo": {
-      "src": "/images/furnace-installation-hero-960.webp",
-      "alt": "Residential furnace installation and replacement by Cozy House",
-      "position": "48% 55%",
-      "sizes": [640, 960, 1280]
+    id: "furnace",
+    name: "Furnace Installation & Replacement",
+    path: "/furnace-replacement/",
+    title: "Furnace Installation & Replacement",
+    seoTitle: "Furnace Installation & Replacement San Jose",
+    seoDescription: "Professional furnace installation and replacement by Cozy House. We install efficient heating systems and replace outdated equipment to improve home comfort.",
+    summary: "Right-sized replacements for dependable forced-air heating.",
+    introduction: "An aging or failing furnace can leave your home cold and lead to repeated repairs. Cozy House replaces gas furnaces with efficient, properly sized equipment matched to your home, ductwork, and air conditioning.",
+    photo: {
+      src: "/images/furnace-installation-hero-960.webp",
+      alt: "Residential furnace installation and replacement by Cozy House",
+      position: "48% 55%",
+      sizes: [640, 960, 1280],
     },
-    "benefits": [
-      {
-        "title": "Right-Sized Equipment",
-        "description": "Select output based on the home and duct system rather than the old unit’s nameplate alone."
-      },
-      {
-        "title": "Venting Review",
-        "description": "Check combustion air, exhaust routing and condensate needs for the proposed model."
-      },
-      {
-        "title": "Cooling Compatibility",
-        "description": "Consider how the replacement furnace will work with existing or future cooling."
-      }
+    overview: {
+      heading: "Why Replace Your Furnace?",
+      paragraphs: [
+        "A forced-air furnace heats air and distributes it through the home’s ductwork. Over time, ignition parts, blower motors, heat exchangers, and controls wear out, and an older furnace can become less reliable, noisier, and more expensive to keep running.",
+        "Replacement is also a chance to correct problems with the original installation: equipment that was oversized or undersized, inadequate return air, outdated venting, or a blower that doesn’t match the cooling coil. Many current furnaces offer multi-stage burners and variable-speed blowers that run more quietly and deliver steadier temperatures.",
+        "Many homeowners in Santa Clara and San Mateo counties compare a new furnace with a heat pump before deciding. We can price both, so you can weigh the installation scope, operating costs, and whether you also want air conditioning.",
+      ],
+      link: { label: "Compare a heat pump", href: "/heating-heat-pump-installation/" },
+    },
+    benefits: {
+      heading: "Furnace Replacement Benefits",
+      items: [
+        { title: "Dependable Heat", description: "New equipment reduces the risk of a breakdown on a cold night compared with a furnace near the end of its service life." },
+        { title: "High-Efficiency Options", description: "Condensing furnaces are rated to turn more than 90% of their fuel into heat, more than many older non-condensing models." },
+        { title: "Quieter, Steadier Operation", description: "Multi-stage burners and variable-speed blowers, available on many models, ramp up gradually for more even temperatures." },
+        { title: "Correct Sizing", description: "Heating output is matched to the home and duct system, not copied from the old furnace’s nameplate." },
+        { title: "Current Safety Controls", description: "A new furnace comes with current ignition and safety controls, and we verify venting and combustion air during installation." },
+        { title: "Cooling Compatibility", description: "The furnace blower and controls are matched to your existing or planned air conditioner or heat pump coil." },
+      ],
+    },
+    fit: {
+      heading: "Is Furnace Replacement Right for Your Home?",
+      intro: "These signs suggest it’s time to compare repair and replacement. An inspection determines whether a repair, a new furnace, or a heat pump is the most practical solution.",
+      items: [
+        { title: "Aging heating equipment", description: "A furnace that has been in service for many years, especially with original components." },
+        { title: "Frequent repairs", description: "Repeated service calls, or a major repair quoted on an older unit." },
+        { title: "Uneven heating", description: "Rooms that stay cold, long run times, or weak airflow at the registers." },
+        { title: "Reliability or safety concerns", description: "Unusual noises, odors, repeated safety shutdowns, or a problem found during service." },
+        { title: "Renovations or HVAC upgrades", description: "Adding air conditioning, remodeling, or replacing ductwork." },
+      ],
+    },
+    options: {
+      heading: "Furnace Types and Configurations",
+      intro: "Available options depend on the home’s venting, the installation location, and the ductwork.",
+      items: [
+        { title: "Standard-Efficiency Furnaces", description: "Non-condensing models vent through a metal flue and may suit replacements where the existing venting can be reused." },
+        { title: "High-Efficiency Condensing Furnaces", description: "Condensing models vent through plastic piping and need a condensate drain, which affects where and how they can be installed." },
+        { title: "Installation Configurations", description: "Upflow, downflow, and horizontal models fit closets, garages, attics, and crawl spaces." },
+        { title: "Heat Pump Alternatives", description: "A heat pump or hybrid system can replace or supplement a gas furnace and add cooling." },
+      ],
+    },
+    process: [
+      { title: "Home Evaluation & System Planning", description: "We inspect the existing furnace, venting, gas and electrical connections, return air, and ductwork, and size the replacement for the home." },
+      { title: "Equipment Selection & Project Preparation", description: "We compare suitable furnaces, and a heat pump if you’d like, then confirm any venting changes, the scope, the schedule, and permit requirements." },
+      { title: "Professional Installation", description: "We remove the old furnace and install the new unit with its venting, gas and electrical connections, condensate drainage where required, and controls." },
+      { title: "Testing, Commissioning & Inspection", description: "We test ignition, safety controls, gas pressure, venting, and airflow, then coordinate the permit inspection." },
     ],
-    "process": [
-      {
-        "title": "Inspect the setup",
-        "description": "Document the furnace, gas and electrical connections, venting and return air."
-      },
-      {
-        "title": "Review options",
-        "description": "Compare suitable equipment, the work required and whether a heat pump is worth considering."
-      },
-      {
-        "title": "Installation & Final Inspection",
-        "description": "Install the selected furnace, verify airflow and safety controls, and coordinate applicable permit inspections."
-      }
+    projectsHeading: "Our Furnace Installations",
+    rebates: {
+      title: "Financing Options",
+      description: "Depending on your location, equipment, and program requirements, your project may qualify for available financing options. If you’re also considering a heat pump, incentives may be available for qualifying electric equipment.",
+      href: rebatesPath,
+      label: "Explore Rebates & Financing",
+    },
+    cta: { title: "Ready to replace your furnace?", description: "Book an in-home estimate and we’ll review your current system and the furnace or heat pump options that fit your home." },
+    faqs: [
+      { question: "What size furnace do I need?", answer: "Size is based on the home’s heating load, including insulation, windows, square footage, and air leakage, not just the size of the old furnace, which may have been oversized." },
+      { question: "What is the difference between an 80% and a 95% furnace?", answer: "The percentage is the AFUE rating, which estimates how much fuel becomes heat over a season. An 80% furnace is non-condensing and vents through a metal flue; a 95% condensing furnace extracts more heat and vents through plastic pipe with a condensate drain. Venting, location, and cost help decide which fits." },
+      { question: "Can I replace a furnace without replacing my AC?", answer: "Sometimes. The indoor coil, blower, and controls need a compatibility review." },
+      { question: "Can I replace my gas furnace with a heat pump?", answer: "Often, yes. An assessment can determine whether the existing ducts and electrical supply can support a heat pump and whether any changes are needed." },
+      { question: "Do I need a permit to replace my furnace?", answer: "San Jose requires a mechanical permit for furnace replacement. Requirements depend on where the home is located, so confirm with the local building department before work starts." },
+      { question: "How long does furnace replacement take?", answer: "The schedule depends on equipment access and whether venting, ducts, gas piping, or electrical connections need changes. Permit and inspection timing can also affect the overall schedule." },
+      { question: "How can I compare a furnace with a heat pump?", answer: "Start with the installation work, fuel and electric rates, duct needs, and whether you also want cooling." },
+      { question: "How much does furnace installation cost?", answer: "Cost depends on the furnace, access, and any changes to venting, ductwork, or connections. An assessment identifies what the estimate needs to include." },
     ],
-    "faqs": [
-      {
-        "question": "Can I replace a furnace without replacing my AC?",
-        "answer": "Sometimes. The indoor coil, blower and controls need a compatibility review."
-      },
-      {
-        "question": "How can I compare a furnace with a heat pump?",
-        "answer": "Start with installation work, fuel and electric rates, duct needs and whether you also want cooling."
-      },
-      {
-        "question": "How long does furnace replacement take?",
-        "answer": "The schedule depends on equipment access and whether venting, ducts, gas piping, or electrical connections need changes. Permit and inspection timing can also affect the overall schedule."
-      },
-      {
-        "question": "Do I need a permit to replace my furnace?",
-        "answer": "San Jose requires a mechanical permit for furnace replacement. Requirements depend on where the home is located, so confirm with the local building department before work starts."
-      },
-      {
-        "question": "Can I replace my gas furnace with a heat pump?",
-        "answer": "Often, yes. An assessment can determine whether the existing ducts and electrical supply can support a heat pump and whether any changes are needed."
-      },
-      {
-        "question": "How much does furnace installation cost?",
-        "answer": "Cost depends on the furnace, access, and any changes to venting, ductwork, or connections. An assessment identifies what the estimate needs to include."
-      }
-    ],
-    "related": [
-      "furnace-repair",
-      "heat-pump",
-      "ductwork"
-    ]
+    related: ["furnace-repair", "heat-pump", "ductwork"],
   },
   {
-    "id": "furnace-repair",
-    "name": "Furnace Repair",
-    "path": "/services/furnace-repair/",
-    "title": "Furnace Repair",
-    "heading": "Furnace Repair & Diagnostics",
-    "seoTitle": "Furnace Repair San Jose, CA",
-    "summary": "Find the cause of no heat, frequent cycling or uneven airflow.",
-    "introduction": "Cozy House provides professional furnace diagnostics and repair services to identify heating problems and restore reliable operation.",
-    "photo": {
-      "src": "/images/furnace-repair-hero-v2-960.webp",
-      "alt": "Professional furnace repair and diagnostics by Cozy House",
-      "position": "50% 50%",
-      "sizes": [640, 960, 1280]
+    id: "furnace-repair",
+    name: "Furnace Repair",
+    path: "/services/furnace-repair/",
+    title: "Furnace Repair",
+    heading: "Furnace Repair & Diagnostics",
+    seoTitle: "Furnace Repair San Jose, CA",
+    seoDescription: "Cozy House provides professional furnace diagnostics and repair services to identify heating problems and restore reliable operation.",
+    summary: "Find the cause of no heat, frequent cycling or uneven airflow.",
+    introduction: "When your furnace won’t start, blows cold air, or keeps shutting off, testing finds the real cause before parts are replaced. Cozy House diagnoses gas furnace problems, explains what we find, and completes approved repairs to restore reliable heat.",
+    photo: {
+      src: "/images/furnace-repair-hero-v2-960.webp",
+      alt: "Professional furnace repair and diagnostics by Cozy House",
+      position: "50% 50%",
+      sizes: [640, 960, 1280],
     },
-    "benefits": [
-      {
-        "title": "A Diagnosis First",
-        "description": "Identify the underlying fault before replacing parts."
-      },
-      {
-        "title": "Clear Repair Options",
-        "description": "Discuss likely repair scope and availability of parts before authorizing work."
-      },
-      {
-        "title": "Recheck After Repair",
-        "description": "Confirm the furnace completes a normal heating cycle."
-      }
+    overview: {
+      heading: "Why Schedule a Furnace Diagnosis?",
+      paragraphs: [
+        "A furnace runs through a sequence of steps: the thermostat calls for heat, the inducer motor starts, a pressure switch confirms venting, the burners ignite, the flame is sensed, and the blower moves warm air. A failure at any step can stop the heat, and symptoms like short cycling or cold air can have several possible causes.",
+        "A diagnostic visit runs the furnace through that sequence, reviews any error codes, and checks airflow, the filter, and venting. You get a clear explanation of the problem and the repair options before any work is approved.",
+        "Safety controls shut the burners down when something is wrong, so repeated shutdowns are a reason to investigate rather than keep resetting the furnace. If you ever smell gas, leave the home and contact your gas utility right away.",
+      ],
+      link: { label: "Furnace installation & replacement", href: "/furnace-replacement/" },
+    },
+    benefits: {
+      heading: "Furnace Repair Benefits",
+      items: [
+        { title: "Diagnosis Before Parts", description: "Testing identifies the failed component or condition, so the repair addresses the cause rather than the symptom." },
+        { title: "Clear Repair Options", description: "We explain the findings, repair scope, and parts availability before you approve work." },
+        { title: "Safety Checks", description: "Venting, flame sensing, and limit controls are checked as part of the diagnosis." },
+        { title: "Verified Operation", description: "Approved repairs are confirmed by running the furnace through a complete heating cycle." },
+        { title: "Fewer Repeat Breakdowns", description: "Addressing worn parts found during diagnosis can reduce the chance of another failure later in the season." },
+        { title: "Repair or Replace Guidance", description: "For older or repeatedly failing furnaces, we can price a replacement so you can compare both options." },
+      ],
+    },
+    fit: {
+      heading: "Does Your Furnace Need Repair?",
+      intro: "Contact us if you notice any of these signs. A diagnosis determines whether a repair resolves the problem or whether replacement is worth discussing.",
+      items: [
+        { title: "No heat or cold air from the vents", description: "The blower runs, but the air isn’t warm, or nothing starts at all." },
+        { title: "Frequent on-and-off cycling", description: "The furnace starts and shuts down after a short time." },
+        { title: "Unusual noises", description: "Banging at ignition, squealing, rattling, or a loud blower." },
+        { title: "Error codes or flashing status lights", description: "Note the code or blink pattern before calling." },
+        { title: "Weak airflow or uneven heating", description: "Some rooms stay cold while the furnace runs." },
+        { title: "Persistent odors", description: "A brief dusty smell at the first start of the season is common; lasting odors should be checked." },
+      ],
+    },
+    options: {
+      heading: "Common Furnace Problems We Diagnose",
+      intro: "Many furnace failures trace back to a handful of components. Testing confirms which one is responsible.",
+      items: [
+        { title: "Ignition & Flame Sensing", description: "A failing igniter or a dirty or faulty flame sensor can keep the burners from lighting or staying lit." },
+        { title: "Inducer Motors & Pressure Switches", description: "Venting or draft problems can stop the furnace before ignition as a safety measure." },
+        { title: "Blower & Airflow Issues", description: "Failed blower motors or capacitors and clogged filters reduce airflow and can trip high-limit safety controls." },
+        { title: "Thermostats & Control Boards", description: "Wiring, thermostat settings, or control board faults can keep the furnace from responding to a call for heat." },
+      ],
+    },
+    process: [
+      { title: "Initial Inspection", description: "We review the symptoms, any error codes, the thermostat, the filter, and the visible condition of the furnace and venting." },
+      { title: "Diagnostic Testing", description: "We run the furnace through its operating sequence and test components, controls, and airflow to isolate the fault." },
+      { title: "Findings & Repair Recommendations", description: "We explain the cause, the repair options, and parts availability, and discuss replacement if the furnace’s condition warrants it." },
+      { title: "Repair Verification", description: "After approved repairs, we run a complete heating cycle and confirm the furnace starts, heats, and shuts off normally." },
     ],
-    "process": [
-      {
-        "title": "Gather symptoms",
-        "description": "Tell us about error codes, unusual sounds or when the problem started."
-      },
-      {
-        "title": "Test the system",
-        "description": "Check sequence of operation, controls and airflow to isolate the fault."
-      },
-      {
-        "title": "Explain Findings & Verify Repair",
-        "description": "Explain the diagnosis and available options, then verify normal heating operation after approved repair work."
-      }
+    cta: { title: "Need help with your furnace?", description: "Contact us to describe the problem and schedule a diagnostic visit, or call our San Jose office." },
+    faqs: [
+      { question: "Why is my furnace running but not producing heat?", answer: "The blower can run even if the furnace is not heating. Thermostat settings, ignition problems, or a safety shutdown are possible causes. A diagnostic visit can identify the fault." },
+      { question: "Why does my furnace keep turning on and off?", answer: "Frequent cycling can come from restricted airflow, a thermostat issue, or a control or safety fault. Note how quickly it shuts off to help with diagnosis." },
+      { question: "Is it safe to keep resetting my furnace?", answer: "Repeated resets can hide a safety problem. If the furnace locks out more than once, leave it off and schedule a diagnosis. If you smell gas, leave the home and call your gas utility." },
+      { question: "What should I note before a visit?", answer: "Write down any error code, which rooms are affected and whether the blower or burners start. Avoid repeatedly resetting the equipment." },
+      { question: "How often should I change my furnace filter?", answer: "Follow the filter manufacturer’s guidance and check it regularly during the heating season. A clogged filter is a common cause of overheating and short cycling." },
+      { question: "How much does furnace repair cost?", answer: "Cost depends on the cause, parts, and work needed. A diagnosis helps narrow down the repair scope before you approve work." },
+      { question: "When should I replace my furnace instead of repairing it?", answer: "Compare repair and replacement when an older furnace breaks down repeatedly, parts are hard to obtain, or a major repair offers limited useful life." },
     ],
-    "faqs": [
-      {
-        "question": "What should I note before a visit?",
-        "answer": "Write down any error code, which rooms are affected and whether the blower or burners start. Avoid repeatedly resetting the equipment."
-      },
-      {
-        "question": "When is replacement worth discussing?",
-        "answer": "Frequent breakdowns, hard-to-source parts or a major repair on older equipment can justify comparing both options."
-      },
-      {
-        "question": "Why is my furnace running but not producing heat?",
-        "answer": "The blower can run even if the furnace is not heating. Thermostat settings, ignition problems, or a safety shutdown are possible causes. A diagnostic visit can identify the fault."
-      },
-      {
-        "question": "Why does my furnace keep turning on and off?",
-        "answer": "Frequent cycling can come from restricted airflow, a thermostat issue, or a control or safety fault. Note how quickly it shuts off to help with diagnosis."
-      },
-      {
-        "question": "How much does furnace repair cost?",
-        "answer": "Cost depends on the cause, parts, and work needed. A diagnosis helps narrow down the repair scope before you approve work."
-      },
-      {
-        "question": "When should I replace my furnace instead of repairing it?",
-        "answer": "Compare repair and replacement when an older furnace breaks down repeatedly, parts are hard to obtain, or a major repair offers limited useful life."
-      }
-    ],
-    "related": [
-      "furnace",
-      "heat-pump",
-      "ductwork"
-    ]
+    related: ["furnace", "heat-pump", "ductwork"],
   },
   {
-    "id": "ac",
-    "name": "AC Installation & Replacement",
-    "path": "/air-conditioner-installations/",
-    "title": "AC Installation & Replacement",
-    "seoTitle": "AC Installation & Replacement San Jose",
-    "summary": "Central cooling sized for your home and its airflow.",
-    "introduction": "Professional air conditioning installation and replacement by Cozy House. We install efficient central AC systems and provide residential cooling solutions.",
-    "photo": {
-      "src": "/images/ac.webp",
-      "alt": "Outdoor residential air-conditioning units being serviced"
+    id: "ac",
+    name: "AC Installation & Replacement",
+    path: "/air-conditioner-installations/",
+    title: "AC Installation & Replacement",
+    seoTitle: "AC Installation & Replacement San Jose",
+    seoDescription: "Professional air conditioning installation and replacement by Cozy House. We install efficient central AC systems and provide residential cooling solutions.",
+    summary: "Central cooling sized for your home and its airflow.",
+    introduction: "Central air conditioning cools every room through your home’s ductwork. Cozy House installs and replaces central AC systems in San Jose and across Santa Clara and San Mateo counties, sized to your home and matched to your furnace and ducts.",
+    photo: {
+      src: "/images/ac.webp",
+      alt: "Outdoor residential air-conditioning units being serviced",
     },
-    "benefits": [
-      {
-        "title": "Proper System Sizing",
-        "description": "Evaluate your home's cooling needs, equipment capacity, and airflow requirements."
-      },
-      {
-        "title": "Equipment Compatibility",
-        "description": "Review compatibility with the existing furnace, indoor coil, ductwork, and electrical system."
-      },
-      {
-        "title": "Airflow & Comfort",
-        "description": "Plan for balanced air distribution and consistent cooling throughout the home."
-      }
+    overview: {
+      heading: "Why Install or Replace Central Air Conditioning?",
+      paragraphs: [
+        "A split central AC system pairs an outdoor condenser with an indoor evaporator coil, usually mounted on the furnace. The furnace blower moves the cooled air through the ducts, so homes with forced-air heating can often add or replace air conditioning without major changes.",
+        "Summer heat waves in the South Bay and on the Peninsula have made cooling more important for comfort, sleep, and working from home. An aging AC that runs constantly, struggles to keep up, or uses a phased-out refrigerant can be costly to repair, and replacement lets you choose efficient equipment sized for the home.",
+        "If you’re replacing both heating and cooling, a heat pump is worth comparing, because it provides cooling and heating from one system. We can review both options so the equipment fits your home and long-term plans.",
+      ],
+      link: { label: "Compare a heat pump", href: "/heating-heat-pump-installation/" },
+    },
+    benefits: {
+      heading: "Central AC Benefits",
+      items: [
+        { title: "Whole-Home Cooling", description: "Cooled air reaches every room connected to the duct system from one central unit." },
+        { title: "Correct Capacity", description: "Matching capacity to the home avoids the short cycling and poor humidity control of oversized equipment." },
+        { title: "Matched Indoor Coil", description: "The outdoor unit, indoor coil, and furnace blower are selected to work together as a system." },
+        { title: "Current Efficiency Standards", description: "New systems meet higher minimum efficiency standards than many older units. Operating cost depends on usage and utility rates." },
+        { title: "Current Refrigerants", description: "New equipment uses refrigerants approved for today’s systems, instead of phased-out refrigerants like R-22." },
+        { title: "Better Comfort Control", description: "Two-stage and variable-speed models run longer at lower output for steadier temperatures and humidity removal." },
+      ],
+    },
+    fit: {
+      heading: "Is AC Replacement Right for Your Home?",
+      intro: "These situations often lead homeowners to replace or add air conditioning. An evaluation determines whether repair, replacement, or a heat pump is the best fit.",
+      items: [
+        { title: "Aging AC equipment", description: "Older systems, especially those that use R-22 refrigerant." },
+        { title: "Frequent repairs or refrigerant leaks", description: "Repeated service calls during the cooling season." },
+        { title: "Rooms that won’t cool", description: "Long run times or weak airflow on hot afternoons." },
+        { title: "No air conditioning yet", description: "Homes with forced-air heating and ducts that may support cooling." },
+        { title: "Furnace replacement or remodel", description: "A good time to plan matched heating and cooling equipment." },
+      ],
+    },
+    options: {
+      heading: "Cooling System Options",
+      intro: "The right configuration depends on the existing furnace, ductwork, and electrical service.",
+      items: [
+        { title: "Central Split AC Systems", description: "An outdoor condenser paired with an indoor coil on the existing furnace or air handler." },
+        { title: "Single-Stage, Two-Stage & Variable-Speed", description: "Multi-stage and variable-speed models adjust cooling output to conditions instead of always running at full capacity." },
+        { title: "Heat Pump Alternative", description: "A heat pump installs much like a central AC but also provides heating." },
+        { title: "Ductless Options", description: "Where ducts can’t reach a room, a ductless mini split can cool that space." },
+      ],
+    },
+    process: [
+      { title: "Home Evaluation & System Planning", description: "We review rooms that run warm, the existing furnace and coil, ductwork, electrical service, and the outdoor unit location, then size the system." },
+      { title: "Equipment Selection & Project Preparation", description: "We select a compatible condenser and indoor coil, confirm line-set, drain, and electrical requirements, and review the scope, schedule, and permits." },
+      { title: "Professional Installation", description: "We install the outdoor unit, indoor coil, refrigerant lines, condensate drain, and electrical disconnect, and connect the thermostat." },
+      { title: "Testing, Commissioning & Inspection", description: "We pressure-test and evacuate the lines, verify the refrigerant charge, airflow, and cooling performance, and coordinate the permit inspection." },
     ],
-    "process": [
-      {
-        "title": "Review cooling needs",
-        "description": "Check rooms that run warm, current equipment, ducts and outdoor access."
-      },
-      {
-        "title": "Choose the system",
-        "description": "Compare compatible equipment and discuss circuit, drain and line-set requirements."
-      },
-      {
-        "title": "Installation & Final Inspection",
-        "description": "Install the selected equipment, verify airflow and cooling operation, and coordinate applicable inspections."
-      }
+    projectsHeading: "Our AC Installations",
+    rebates: {
+      title: "Financing Options",
+      description: "Depending on your location, equipment, and program requirements, your project may qualify for available financing options. If you’re comparing a heat pump, incentives may be available for qualifying heat pump systems.",
+      href: rebatesPath,
+      label: "Explore Rebates & Financing",
+    },
+    cta: { title: "Ready to plan your AC installation?", description: "Book an in-home estimate and we’ll review your cooling needs, ductwork, and the equipment options that fit." },
+    faqs: [
+      { question: "What size air conditioner do I need?", answer: "Size is based on the home’s cooling load, including square footage, windows, sun exposure, and insulation. Matching the old unit’s size can repeat an earlier sizing mistake." },
+      { question: "Does a larger AC cool better?", answer: "Oversized equipment can cycle too quickly. A sizing assessment helps match capacity to the actual load." },
+      { question: "Can I replace my AC without replacing my furnace?", answer: "Sometimes. The existing furnace blower and controls must work with the new AC and its compatible indoor coil. An assessment also checks airflow." },
+      { question: "Will a new AC work with my existing ductwork?", answer: "Often, if the ducts are sized for cooling airflow and in good condition. Undersized or leaky ducts can limit performance, so we check them during the evaluation." },
+      { question: "Should I consider a heat pump instead?", answer: "If you also plan to replace your heating system, a heat pump can cover both needs. Compare project scope and operating costs for your home." },
+      { question: "Do I need a permit for AC replacement?", answer: "San Jose requires permits for air conditioning installations. Check with the local building department about the permits and inspections for your address and replacement scope." },
+      { question: "How long does AC replacement take?", answer: "The schedule depends on access, equipment, and whether the indoor coil, refrigerant lines, ducts, or electrical connections need changes. Required inspections can affect the overall schedule." },
+      { question: "How much does a new AC installation cost?", answer: "Cost depends on capacity, equipment, access, and any indoor coil, ductwork, or electrical changes. An assessment identifies the work needed for an estimate." },
     ],
-    "faqs": [
-      {
-        "question": "Should I consider a heat pump instead?",
-        "answer": "If you also plan to replace your heating system, a heat pump can cover both needs. Compare project scope and operating costs for your home."
-      },
-      {
-        "question": "Does a larger AC cool better?",
-        "answer": "Oversized equipment can cycle too quickly. A sizing assessment helps match capacity to the actual load."
-      },
-      {
-        "question": "How much does a new AC installation cost?",
-        "answer": "Cost depends on capacity, equipment, access, and any indoor coil, ductwork, or electrical changes. An assessment identifies the work needed for an estimate."
-      },
-      {
-        "question": "Can I replace my AC without replacing my furnace?",
-        "answer": "Sometimes. The existing furnace blower and controls must work with the new AC and its compatible indoor coil. An assessment also checks airflow."
-      },
-      {
-        "question": "How long does AC replacement take?",
-        "answer": "The schedule depends on access, equipment, and whether the indoor coil, refrigerant lines, ducts, or electrical connections need changes. Required inspections can affect the overall schedule."
-      },
-      {
-        "question": "Do I need a permit for AC replacement?",
-        "answer": "San Jose requires permits for air conditioning installations. Check with the local building department about the permits and inspections for your address and replacement scope."
-      }
-    ],
-    "related": [
-      "ac-repair",
-      "heat-pump",
-      "mini-split"
-    ]
+    related: ["ac-repair", "heat-pump", "mini-split"],
   },
   {
-    "id": "ac-repair",
-    "name": "AC Repair",
-    "path": "/services/ac-repair/",
-    "title": "AC Repair",
-    "heading": "AC Repair & Diagnostics",
-    "seoTitle": "AC Repair in San Jose, CA",
-    "summary": "Troubleshooting for weak cooling, warm air or a system that won’t start.",
-    "introduction": "Professional air conditioning diagnostics and repair services to identify cooling problems and restore reliable system performance.",
-    "photo": {
-      "src": "/images/ac.webp",
-      "alt": "Technician attending residential outdoor cooling equipment"
+    id: "ac-repair",
+    name: "AC Repair",
+    path: "/services/ac-repair/",
+    title: "AC Repair",
+    heading: "AC Repair & Diagnostics",
+    seoTitle: "AC Repair in San Jose, CA",
+    seoDescription: "Professional air conditioning diagnostics and repair services to identify cooling problems and restore reliable system performance.",
+    summary: "Troubleshooting for weak cooling, warm air or a system that won’t start.",
+    introduction: "When your air conditioner blows warm air, freezes up, or won’t start, a diagnosis finds the cause before parts are replaced. Cozy House troubleshoots central AC systems, explains the findings, and completes approved repairs to restore dependable cooling.",
+    photo: {
+      src: "/images/ac.webp",
+      alt: "Technician attending residential outdoor cooling equipment",
     },
-    "benefits": [
-      {
-        "title": "Find the Cause",
-        "description": "Inspect relevant indoor and outdoor components instead of guessing at the failed part."
-      },
-      {
-        "title": "Understand Your Options",
-        "description": "Review repair scope and whether it makes sense for the system’s condition."
-      },
-      {
-        "title": "Verify Cooling",
-        "description": "Check that the system runs through a normal cooling cycle."
-      }
+    overview: {
+      heading: "Why Schedule an AC Diagnosis?",
+      paragraphs: [
+        "An air conditioner depends on the outdoor compressor and fan, the indoor coil and blower, the refrigerant circuit, and the controls working together. Weak cooling or a system that won’t start can come from any of these, and some problems, like a frozen coil, can be caused by airflow rather than a failed part.",
+        "A diagnostic visit tests the cooling cycle, checks temperatures and refrigerant pressures when needed, and inspects airflow, the filter, and drainage. You receive a clear explanation and repair options before any work is approved.",
+        "Addressing problems early can keep a small issue, such as a failing capacitor or a clogged drain, from causing a larger failure during a heat wave. If the system is older or keeps failing, we can also price a replacement so you can compare.",
+      ],
+      link: { label: "AC installation & replacement", href: "/air-conditioner-installations/" },
+    },
+    benefits: {
+      heading: "AC Repair Benefits",
+      items: [
+        { title: "Find the Real Cause", description: "Testing indoor and outdoor components identifies the fault instead of guessing at the failed part." },
+        { title: "Clear Repair Options", description: "We explain the repair scope and whether it makes sense for the system’s age and condition." },
+        { title: "Protect the Compressor", description: "Correcting airflow, electrical, or refrigerant problems early can reduce strain on the compressor, the most expensive part to replace." },
+        { title: "Prevent Water Damage", description: "Checking condensate drains and safety switches helps prevent leaks from the indoor coil." },
+        { title: "Verified Cooling", description: "Repairs are checked by running the system through a full cooling cycle." },
+        { title: "Repair or Replace Guidance", description: "For older or repeatedly failing systems, we can price a replacement so you can compare both options." },
+      ],
+    },
+    fit: {
+      heading: "Does Your AC Need Repair?",
+      intro: "Schedule a diagnosis if you notice any of these signs. Testing determines whether a repair will solve the problem or whether replacement should be considered.",
+      items: [
+        { title: "Warm air from the vents", description: "The system runs, but the air isn’t cool." },
+        { title: "AC won’t turn on", description: "The outdoor unit, the indoor blower, or both don’t start." },
+        { title: "Ice on the coil or refrigerant lines", description: "Turn cooling off and let the ice melt before service." },
+        { title: "Water near the indoor unit", description: "Leaks around the furnace, coil, or condensate drain." },
+        { title: "Short cycling or constant running", description: "The system shuts off quickly or never reaches the setpoint." },
+        { title: "Unusual noises", description: "Buzzing, grinding, or clicking from the outdoor unit." },
+      ],
+    },
+    options: {
+      heading: "Common AC Problems We Diagnose",
+      intro: "Most cooling failures fall into a few categories. Testing pinpoints which one applies to your system.",
+      items: [
+        { title: "Capacitors & Contactors", description: "Electrical parts that start the compressor and fan motor can fail and stop the outdoor unit." },
+        { title: "Refrigerant Leaks", description: "Low refrigerant means there’s a leak; locating and repairing it is more effective than repeatedly adding refrigerant." },
+        { title: "Airflow Restrictions", description: "Dirty filters, blocked returns, blower problems, or a dirty coil can freeze the coil and reduce cooling." },
+        { title: "Drainage & Controls", description: "Clogged condensate lines, float switches, and thermostat problems can shut the system down." },
+      ],
+    },
+    process: [
+      { title: "Initial Inspection", description: "We review the symptoms, thermostat settings, the filter, and the condition of the indoor and outdoor equipment." },
+      { title: "Diagnostic Testing", description: "We test electrical components, airflow, and the cooling cycle, and check refrigerant pressures when needed to isolate the fault." },
+      { title: "Findings & Repair Recommendations", description: "We explain the cause, the repair options, and parts availability, and discuss replacement if the system’s age or condition warrants it." },
+      { title: "Repair Verification", description: "After approved repairs, we run the system through a full cooling cycle and confirm normal operation." },
     ],
-    "process": [
-      {
-        "title": "Describe the problem",
-        "description": "Note when it started, where cooling is weak and whether the thermostat shows an error."
-      },
-      {
-        "title": "Test equipment and airflow",
-        "description": "Inspect the cooling sequence and identify the conditions causing the symptom."
-      },
-      {
-        "title": "Repair & Verify Operation",
-        "description": "Complete approved repairs and test the system to confirm normal cooling operation."
-      }
+    cta: { title: "Need help with your air conditioner?", description: "Contact us to describe the problem and schedule a diagnostic visit, or call our San Jose office." },
+    faqs: [
+      { question: "Why is my AC running but not cooling?", answer: "Possible causes include restricted airflow, a frozen indoor coil, an outdoor unit fault, or a refrigerant problem. A diagnosis can distinguish between them." },
+      { question: "Why is my coil icing up?", answer: "Restricted airflow or a refrigerant fault can both contribute. Turn cooling off and arrange a diagnosis." },
+      { question: "Why is water leaking from my AC?", answer: "The indoor coil produces condensation that drains away through a line. A clogged drain, a failed condensate pump, or a frozen coil can cause leaks. Turn the system off and schedule service." },
+      { question: "Can you just add refrigerant?", answer: "Refrigerant isn’t used up during normal operation, so a low charge means there’s a leak. Adding refrigerant without finding the leak is only a temporary fix, so we discuss leak repair options." },
+      { question: "Why does my AC keep turning on and off?", answer: "Short cycling can be caused by thermostat or control problems, restricted airflow, or equipment that is too large for the cooling load. Diagnosis can identify the cause." },
+      { question: "What if only one room is hot?", answer: "Room-specific issues may involve airflow, ducts or solar gain. Describe the pattern when you request service." },
+      { question: "Should I repair or replace my AC?", answer: "Compare the repair scope with the system’s age, condition, repair history, and parts availability. A replacement estimate can help when a major repair is needed." },
+      { question: "How much does AC repair cost?", answer: "Cost depends on the fault, required parts, and labor. If the problem is airflow or equipment compatibility, the scope may differ from a component repair." },
     ],
-    "faqs": [
-      {
-        "question": "Why is my coil icing up?",
-        "answer": "Restricted airflow or a refrigerant fault can both contribute. Turn cooling off and arrange a diagnosis."
-      },
-      {
-        "question": "What if only one room is hot?",
-        "answer": "Room-specific issues may involve airflow, ducts or solar gain. Describe the pattern when you request service."
-      },
-      {
-        "question": "Why is my AC running but not cooling?",
-        "answer": "Possible causes include restricted airflow, a frozen indoor coil, an outdoor unit fault, or a refrigerant problem. A diagnosis can distinguish between them."
-      },
-      {
-        "question": "How much does AC repair cost?",
-        "answer": "Cost depends on the fault, required parts, and labor. If the problem is airflow or equipment compatibility, the scope may differ from a component repair."
-      },
-      {
-        "question": "Should I repair or replace my AC?",
-        "answer": "Compare the repair scope with the system’s age, condition, repair history, and parts availability. A replacement estimate can help when a major repair is needed."
-      },
-      {
-        "question": "Why does my AC keep turning on and off?",
-        "answer": "Short cycling can be caused by thermostat or control problems, restricted airflow, or equipment that is too large for the cooling load. Diagnosis can identify the cause."
-      }
-    ],
-    "related": [
-      "ac",
-      "ductwork",
-      "mini-split"
-    ]
+    related: ["ac", "ductwork", "mini-split"],
   },
   {
-    "id": "ductwork",
-    "name": "Ductwork",
-    "path": "/duotwork-repair/",
-    "title": "Air Duct Repair & Replacement",
-    "seoTitle": "Air Duct Repair & Replacement San Jose",
-    "summary": "Improve how conditioned air reaches the rooms you use.",
-    "introduction": "Improve your home’s airflow and HVAC performance with professional air duct repair, replacement, and residential ductwork installation.",
-    "photo": {
-      "src": "/images/ductwork.webp",
-      "alt": "Installer fitting flexible HVAC ductwork to a ceiling opening"
+    id: "ductwork",
+    name: "Ductwork",
+    path: "/duotwork-repair/",
+    title: "Air Duct Repair & Replacement",
+    seoTitle: "Air Duct Repair & Replacement San Jose",
+    seoDescription: "Improve your home’s airflow and HVAC performance with professional air duct repair, replacement, and residential ductwork installation.",
+    summary: "Improve how conditioned air reaches the rooms you use.",
+    introduction: "Leaky, crushed, or undersized ducts can leave rooms uncomfortable and make your heating and cooling work harder. Cozy House inspects, repairs, and replaces residential ductwork so conditioned air reaches the rooms you use.",
+    photo: {
+      src: "/images/ductwork.webp",
+      alt: "Installer fitting flexible HVAC ductwork to a ceiling opening",
     },
-    "benefits": [
-      {
-        "title": "Proper Airflow",
-        "description": "Improve airflow distribution to help maintain consistent comfort throughout your home."
-      },
-      {
-        "title": "Duct Sealing & Insulation",
-        "description": "Identify air leaks, damaged insulation, and inefficient duct connections."
-      },
-      {
-        "title": "HVAC System Compatibility",
-        "description": "Ensure your ductwork is appropriately sized and configured for the heating and cooling system."
-      }
+    overview: {
+      heading: "Why Repair or Replace Your Ductwork?",
+      paragraphs: [
+        "Ducts carry heated and cooled air from the furnace, air handler, or heat pump to each room and bring air back to the system. In many Bay Area homes they run through attics and crawl spaces, where leaks, loose joints, and damaged insulation can lose conditioned air to unconditioned space.",
+        "Duct problems are often out of sight: a run crushed during attic work, a connection that came apart years ago, or insulation that has deteriorated. They show up as rooms that never get comfortable, weak airflow at certain registers, extra dust, or a system that runs longer than it should.",
+        "Ducts also need to match the equipment. When a home switches to a heat pump or a larger air conditioner, the existing ducts may need resizing or additional returns to deliver the airflow the new system requires. We evaluate what can be kept and what should be repaired or replaced.",
+      ],
+      link: { label: "Heat pump installation", href: "/heating-heat-pump-installation/" },
+    },
+    benefits: {
+      heading: "Ductwork Repair Benefits",
+      items: [
+        { title: "More Even Room Temperatures", description: "Properly sized and connected ducts deliver the intended airflow to each room." },
+        { title: "Less Wasted Energy", description: "Sealing leaks and insulating ducts in unconditioned spaces keeps more heated and cooled air in the system." },
+        { title: "Better System Performance", description: "Correct airflow helps heating and cooling equipment operate as designed and can reduce strain on the blower." },
+        { title: "Ready for New Equipment", description: "Duct changes can prepare the home for a heat pump or a higher-capacity air conditioner." },
+        { title: "Less Attic Air and Dust", description: "Repairing disconnected or damaged return ducts can reduce the attic dust and air drawn into the system." },
+        { title: "Quieter Airflow", description: "Correctly sized ducts and registers can reduce whistling and rushing air noise." },
+      ],
+    },
+    fit: {
+      heading: "Is Duct Repair or Replacement Right for Your Home?",
+      intro: "These signs suggest your ducts should be inspected. An inspection determines whether sealing, repairs, or replacement is the appropriate solution.",
+      items: [
+        { title: "Rooms that are too hot or too cold", description: "Comfort varies noticeably from room to room." },
+        { title: "Weak airflow from some vents", description: "Certain registers deliver little air while the system runs." },
+        { title: "Visible damage in the attic or crawl space", description: "Crushed, torn, or disconnected ducts, or missing insulation." },
+        { title: "New HVAC equipment planned", description: "A heat pump or AC installation that needs different airflow." },
+        { title: "Older duct systems", description: "Original ducts with deteriorated insulation or outdated materials." },
+      ],
+    },
+    options: {
+      heading: "Ductwork Services",
+      intro: "The scope depends on the condition and layout of your existing system.",
+      items: [
+        { title: "Duct Repair & Sealing", description: "Reconnecting loose sections, replacing damaged runs, and sealing joints and connections." },
+        { title: "Duct Insulation", description: "Replacing damaged or missing insulation on ducts in attics and crawl spaces." },
+        { title: "Partial Duct Replacement", description: "Replacing individual runs, plenums, or returns while keeping sections that are still sound." },
+        { title: "Full Duct System Replacement", description: "A new, properly sized layout when the existing system is damaged or no longer fits the equipment." },
+      ],
+    },
+    process: [
+      { title: "Inspect Existing Ductwork", description: "We inspect accessible ducts, connections, insulation, registers, and returns, and note airflow problems in the rooms you’re concerned about." },
+      { title: "Repair or Replacement Plan", description: "We recommend sealing, repairs, insulation, or replacement, explain what can be kept, and confirm the scope, schedule, and any permit requirements." },
+      { title: "Professional Installation", description: "We complete the approved work, sealing and supporting the ducts and insulating sections in unconditioned spaces." },
+      { title: "Airflow Verification & Inspection", description: "We check connections and airflow at the registers and coordinate applicable inspections and duct testing." },
     ],
-    "process": [
-      {
-        "title": "Inspect Existing Ductwork",
-        "description": "Evaluate accessible ductwork, airflow restrictions, insulation, and damaged connections."
-      },
-      {
-        "title": "Repair or Replacement Plan",
-        "description": "Recommend appropriate repairs, sealing, insulation improvements, or replacement."
-      },
-      {
-        "title": "Installation & Airflow Verification",
-        "description": "Complete the approved work, check duct connections, and verify airflow."
-      }
+    cta: { title: "Concerned about your ductwork?", description: "Book an inspection and we’ll check your ducts and explain whether repairs, sealing, or replacement makes sense." },
+    faqs: [
+      { question: "How do I know if my air ducts need replacement?", answer: "An inspection can check for crushed or disconnected ducts, failing insulation, or duct sizes that restrict airflow. Uneven comfort alone does not identify which work is needed." },
+      { question: "Can you repair ducts without replacing the entire system?", answer: "Yes, when damage is limited and the remaining ducts are sound and sized for the equipment. The repair may involve sealing, reconnecting, or replacing individual sections." },
+      { question: "Can you keep part of my existing ductwork?", answer: "Yes, when those sections are sound and sized for the planned system." },
+      { question: "Will new ductwork improve HVAC efficiency?", answer: "It can when the existing ducts leak, lack insulation, or restrict airflow. The result depends on the condition of the original ducts and how well the new layout is sized, sealed, and insulated." },
+      { question: "Do duct replacements require a permit?", answer: "Many duct replacement projects require a permit, and California’s energy code can require duct leakage testing when ducts are replaced or extended. Requirements depend on the scope and the city." },
+      { question: "What if my home may have asbestos-containing material?", answer: "Tell us before the visit. Leave suspected asbestos-containing materials undisturbed until a qualified asbestos professional has evaluated them." },
+      { question: "How much does air duct replacement cost?", answer: "Cost depends on the number and length of runs, access, materials, and any changes to the duct layout. An inspection defines the work for an estimate." },
     ],
-    "faqs": [
-      {
-        "question": "Can you keep part of my existing ductwork?",
-        "answer": "Yes, when those sections are sound and sized for the planned system."
-      },
-      {
-        "question": "What if my home may have asbestos-containing material?",
-        "answer": "Tell us before the visit. Leave suspected asbestos-containing materials undisturbed until a qualified asbestos professional has evaluated them."
-      },
-      {
-        "question": "How do I know if my air ducts need replacement?",
-        "answer": "An inspection can check for crushed or disconnected ducts, failing insulation, or duct sizes that restrict airflow. Uneven comfort alone does not identify which work is needed."
-      },
-      {
-        "question": "Can you repair ducts without replacing the entire system?",
-        "answer": "Yes, when damage is limited and the remaining ducts are sound and sized for the equipment. The repair may involve sealing, reconnecting, or replacing individual sections."
-      },
-      {
-        "question": "How much does air duct replacement cost?",
-        "answer": "Cost depends on the number and length of runs, access, materials, and any changes to the duct layout. An inspection defines the work for an estimate."
-      },
-      {
-        "question": "Will new ductwork improve HVAC efficiency?",
-        "answer": "It can when the existing ducts leak, lack insulation, or restrict airflow. The result depends on the condition of the original ducts and how well the new layout is sized, sealed, and insulated."
-      }
-    ],
-    "related": [
-      "heat-pump",
-      "ac",
-      "furnace"
-    ]
+    related: ["heat-pump", "ac", "furnace"],
   },
   {
-    "id": "water-heater",
-    "name": "Heat Pump Water Heater Installation",
-    "path": "/water-heater/",
-    "title": "Heat Pump Water Heater Installation",
-    "seoTitle": "Heat Pump Water Heater Installation San Jose",
-    "seoDescription": "Upgrade to an energy-efficient heat pump water heater with professional installation by Cozy House. We specialize in installation and replacement, including Rheem systems, and help homeowners understand available rebates.",
-    "summary": "Electric hot water with equipment sized for your household.",
-    "introduction": "Upgrade to an energy-efficient heat pump water heater with professional installation by Cozy House. We install and replace qualifying systems, evaluate electrical and plumbing requirements, and help homeowners explore available rebates.",
-    "photo": {
-      "src": "/images/water-heater.webp",
-      "alt": "Heat pump water heater tank with top-mounted heat pump assembly"
+    id: "water-heater",
+    name: "Heat Pump Water Heater Installation",
+    path: "/water-heater/",
+    title: "Heat Pump Water Heater Installation",
+    seoTitle: "Heat Pump Water Heater Installation San Jose",
+    seoDescription: "Upgrade to an energy-efficient heat pump water heater with professional installation by Cozy House. We specialize in installation and replacement, including Rheem systems, and help homeowners understand available rebates.",
+    summary: "Electric hot water with equipment sized for your household.",
+    introduction: "A heat pump water heater moves heat from the surrounding air into the water, using much less electricity than a standard electric tank. Cozy House replaces gas and electric water heaters with heat pump models, reviews electrical, plumbing, and space requirements, and helps you explore available rebates.",
+    photo: {
+      src: "/images/water-heater.webp",
+      alt: "Heat pump water heater tank with top-mounted heat pump assembly",
     },
-    "benefits": [
-      {
-        "title": "Proper Water Heater Sizing",
-        "description": "Select the appropriate tank capacity based on your household's hot water needs."
-      },
-      {
-        "title": "Electrical Requirements",
-        "description": "Evaluate the existing electrical supply and determine whether a dedicated circuit or panel upgrade may be needed."
-      },
-      {
-        "title": "Installation Requirements",
-        "description": "Review available space, airflow, condensate drainage, and plumbing connections."
-      }
-    ],
-    "process": [
-      {
-        "title": "In-Home Assessment",
-        "description": "Evaluate your existing water heater, household hot water needs, electrical capacity, and installation space."
-      },
-      {
-        "title": "Equipment Selection & Rebate Review",
-        "description": "Recommend appropriate equipment and review potentially available rebates and financing programs."
-      },
-      {
-        "title": "Installation & Final Inspection",
-        "description": "Install the system, verify operation, and coordinate required permits and inspections."
-      }
-    ],
-    "promotion": {
-      "title": "Rebates & Financing May Be Available",
-      "description": "Explore local incentives and financing options for qualifying heat pump water heater installations.",
-      "href": "/financing-rebates/#zip-lookup",
-      "label": "Check Available Programs by ZIP Code"
+    overview: {
+      heading: "Why Choose a Heat Pump Water Heater?",
+      paragraphs: [
+        "A heat pump water heater works like a refrigerator in reverse. A heat pump on top of the tank pulls heat from the surrounding air and transfers it into the water, with backup electric elements for periods of high demand. Because it moves heat rather than generating it directly, it uses significantly less electricity than a conventional electric resistance water heater.",
+        "In homes with a gas water heater, switching to a heat pump model removes a gas appliance and its flue, a common early step toward home electrification. Energy savings depend on your hot water use, the model, its operating mode, and utility rates, so we review those factors with you rather than promise a specific result.",
+        "Installation takes more planning than a like-for-like swap. The unit needs enough surrounding air or ducting, clearance for service, a condensate drain, and the right electrical supply. Many models need a dedicated 240-volt circuit, while some 120-volt models are designed to make gas replacements simpler.",
+      ],
+      link: { label: "Electrical panel upgrades", href: "/services/electrical-panels/" },
     },
-    "faqs": [
-      {
-        "question": "Can I replace my gas water heater with a heat pump water heater?",
-        "answer": "Yes, if the site can support the chosen equipment. An assessment checks the electrical supply, plumbing, air space, and how to retire the old gas connection."
-      },
-      {
-        "question": "Does a heat pump water heater need a dedicated electrical circuit?",
-        "answer": "It depends on the model. Many 240-volt models require a dedicated circuit, while 120-volt models vary. An assessment checks the manufacturer’s requirements against the existing supply."
-      },
-      {
-        "question": "How much space does a heat pump water heater require?",
-        "answer": "The equipment needs enough surrounding air, service clearance, and room for drainage. Requirements vary by model and may differ for a vented or ducted installation."
-      },
-      {
-        "question": "Are rebates available for heat pump water heater installation?",
-        "answer": "Some programs may cover eligible models and installations. Check available programs by ZIP code and confirm current terms with the administrator before purchasing."
-      },
-      {
-        "question": "How long does installation take?",
-        "answer": "Timing depends on access, equipment availability, electrical or plumbing changes, and permits or inspections. An assessment can identify which steps your project needs."
-      },
-      {
-        "question": "Will a heat pump water heater provide enough hot water for my family?",
-        "answer": "A properly sized model can meet household demand. Compare the first-hour rating and recovery with your busiest period of hot water use, such as back-to-back showers."
-      }
+    benefits: {
+      heading: "Heat Pump Water Heater Benefits",
+      items: [
+        { title: "Efficient Water Heating", description: "Heat pump models use much less electricity than standard electric tanks to deliver the same hot water." },
+        { title: "One Less Gas Appliance", description: "Converting from gas removes combustion and flue venting from the water heater location." },
+        { title: "Cooler, Drier Exhaust Air", description: "The unit exhausts cooler air and removes some moisture, which can be welcome in a garage or utility area." },
+        { title: "Selectable Operating Modes", description: "Efficiency, hybrid, and high-demand modes, available on many models, let you balance energy use and recovery time." },
+        { title: "Sized for Your Household", description: "Tank capacity and first-hour rating are matched to your household’s busiest hot water periods." },
+        { title: "Possible Rebate Eligibility", description: "Qualifying installations may be eligible for local programs, depending on your utility and equipment." },
+      ],
+    },
+    fit: {
+      heading: "Is a Heat Pump Water Heater Right for Your Home?",
+      intro: "A heat pump water heater may be a good fit in these situations. A site assessment confirms whether the location, electrical supply, and plumbing can support the equipment.",
+      items: [
+        { title: "An aging gas or electric water heater", description: "Planning ahead avoids an emergency like-for-like replacement." },
+        { title: "An existing electric resistance tank", description: "Upgrading can reduce the electricity used to heat water." },
+        { title: "Plans to electrify your home", description: "Moving gas appliances to electric over time." },
+        { title: "A garage, basement, or utility room location", description: "Spaces with enough air volume and room for drainage." },
+        { title: "Upcoming electrical work", description: "Coordinating the water heater with a panel upgrade or solar project." },
+      ],
+    },
+    options: {
+      heading: "Installation Requirements",
+      intro: "Requirements vary by model and location. We confirm each one during the assessment.",
+      items: [
+        { title: "Electrical Supply", description: "240-volt models usually need a dedicated circuit; some 120-volt models are designed for simpler gas replacements." },
+        { title: "Space & Airflow", description: "The unit needs adequate surrounding air or ducted intake and exhaust, plus clearance for service." },
+        { title: "Condensate Drainage", description: "The heat pump produces condensate that must drain to an appropriate location or a condensate pump." },
+        { title: "Gas Line & Venting", description: "When a gas unit is replaced, the gas connection is capped and the old flue is addressed according to local requirements." },
+      ],
+    },
+    process: [
+      { title: "In-Home Assessment", description: "We evaluate your existing water heater, household hot water use, installation space, and electrical capacity." },
+      { title: "Equipment Selection & Rebate Review", description: "We recommend a suitable model and tank size, plan electrical and plumbing changes, and review potentially available rebates and permit requirements." },
+      { title: "Professional Installation", description: "We remove the old water heater and install the new unit with its plumbing, condensate drainage, and electrical connections, capping the gas line where applicable." },
+      { title: "Testing, Setup & Inspection", description: "We fill and test the system, set the operating mode, show you the controls, and coordinate required permits and inspections." },
     ],
-    "related": [
-      "panel",
-      "heat-pump",
-      "mini-split"
-    ]
+    projectsHeading: "Our Heat Pump Water Heater Installations",
+    rebates: {
+      title: "Rebates & Financing May Be Available",
+      description: `${incentiveNote} Some heat pump water heater programs require a reservation before installation.`,
+      href: "/financing-rebates/#zip-lookup",
+      label: "Check Available Programs by ZIP Code",
+    },
+    cta: { title: "Ready to upgrade your water heater?", description: "Book an in-home estimate and we’ll check your space, plumbing, and electrical supply and recommend a heat pump model that fits." },
+    faqs: [
+      { question: "How does a heat pump water heater work?", answer: "A heat pump on top of the tank pulls heat from the surrounding air and transfers it into the water. Backup electric elements can help during periods of heavy use." },
+      { question: "Can I replace my gas water heater with a heat pump water heater?", answer: "Yes, if the site can support the chosen equipment. An assessment checks the electrical supply, plumbing, air space, and how to retire the old gas connection." },
+      { question: "Does a heat pump water heater need a dedicated electrical circuit?", answer: "It depends on the model. Many 240-volt models require a dedicated circuit, while 120-volt models vary. An assessment checks the manufacturer’s requirements against the existing supply." },
+      { question: "How much space does a heat pump water heater require?", answer: "The equipment needs enough surrounding air, service clearance, and room for drainage. Requirements vary by model and may differ for a vented or ducted installation." },
+      { question: "Will a heat pump water heater provide enough hot water for my family?", answer: "A properly sized model can meet household demand. Compare the first-hour rating and recovery with your busiest period of hot water use, such as back-to-back showers." },
+      { question: "Are heat pump water heaters noisy?", answer: "The compressor and fan make a steady hum while running, so they are usually installed in a garage, basement, or utility area rather than next to bedrooms." },
+      { question: "Are rebates available for heat pump water heater installation?", answer: "Some programs may cover eligible models and installations. Check available programs by ZIP code and confirm current terms with the administrator before purchasing." },
+      { question: "How long does installation take?", answer: "Timing depends on access, equipment availability, electrical or plumbing changes, and permits or inspections. An assessment can identify which steps your project needs." },
+    ],
+    related: ["panel", "heat-pump", "mini-split"],
   },
   {
-    "id": "panel",
-    "name": "Electrical Panel Upgrades",
-    "path": "/services/electrical-panels/",
-    "title": "Electrical Panel Upgrades & Replacement",
-    "seoTitle": "Electrical Panel Upgrades San Jose, CA",
-    "seoDescription": "Professional electrical panel upgrades, replacements, and subpanel installation. Cozy House provides 100A to 200A service upgrades, electrical capacity improvements, and permit coordination.",
-    "summary": "Make room for HVAC, hot water and other planned electric loads.",
-    "introduction": "Cozy House specializes in residential electrical panel upgrades, replacements, and subpanel installations. From 100A to 200A service upgrades to permit and utility coordination, we help prepare your home for modern electrical needs.",
-    "photo": {
-      "src": "/images/panel.webp",
-      "alt": "Close-up of circuit breakers inside an electrical distribution panel"
+    id: "panel",
+    name: "Electrical Panel Upgrades",
+    path: "/services/electrical-panels/",
+    title: "Electrical Panel Upgrades & Replacement",
+    seoTitle: "Electrical Panel Upgrades San Jose, CA",
+    seoDescription: "Professional electrical panel upgrades, replacements, and subpanel installation. Cozy House provides 100A to 200A service upgrades, electrical capacity improvements, and permit coordination.",
+    summary: "Make room for HVAC, hot water and other planned electric loads.",
+    introduction: "A panel upgrade adds the capacity and circuit space your home needs for heat pumps, water heaters, EV chargers, and other electric equipment. Cozy House handles residential panel upgrades, replacements, and subpanels, from 100A to 200A service upgrades to permits and utility coordination.",
+    photo: {
+      src: "/images/panel.webp",
+      alt: "Close-up of circuit breakers inside an electrical distribution panel",
     },
-    "benefits": [
-      {
-        "title": "Electrical Load Assessment",
-        "description": "Evaluate your home's electrical capacity and requirements for HVAC, EV chargers, and future upgrades."
-      },
-      {
-        "title": "Panel & Service Upgrade Options",
-        "description": "Determine whether your home needs a panel replacement, subpanel, or electrical service upgrade."
-      },
-      {
-        "title": "Permits & Utility Coordination",
-        "description": "Review city permit requirements, inspections, and PG&E coordination when applicable."
-      }
-    ],
-    "process": [
-      {
-        "title": "Electrical Assessment",
-        "description": "Inspect the existing electrical panel, service capacity, and planned electrical loads."
-      },
-      {
-        "title": "Upgrade Planning & Permits",
-        "description": "Determine the appropriate panel or subpanel configuration and coordinate permit and utility requirements."
-      },
-      {
-        "title": "Installation & Final Inspection",
-        "description": "Complete the approved electrical work, verify operation, and coordinate required inspections and utility connection when applicable."
-      }
-    ],
-    "promotion": {
-      "title": "Rebates & Financing for Electrical Upgrades",
-      "description": "Some electrical panel upgrades may qualify for local incentives or financing when completed as part of an eligible home electrification project.",
-      "href": "/financing-rebates/",
-      "label": "Explore Rebates & Financing"
+    overview: {
+      heading: "Why Upgrade Your Electrical Panel?",
+      paragraphs: [
+        "The main panel distributes power from the utility to every circuit in the home, and its rating limits how much electrical load the home can support. Many older Bay Area homes have 100-amp or smaller service, sized long before heat pumps, induction ranges, and EV chargers.",
+        "Adding major electric equipment can require more capacity, more breaker spaces, or both. A load calculation shows whether the existing service can support what you’re planning. Sometimes the answer is a 200-amp service upgrade; in other cases a subpanel, load management, or lower-amperage equipment can avoid a larger project.",
+        "Panel replacements also address equipment that is damaged, overheating, or out of space for new circuits. Upgrades involve permits, inspections, and coordination with PG&E or the serving utility when the service is changed.",
+      ],
+      link: { label: "Heat pump water heater installation", href: "/water-heater/" },
     },
-    "faqs": [
-      {
-        "question": "Do I need to upgrade my electrical panel from 100A to 200A?",
-        "answer": "A load assessment can show whether the existing service can support planned equipment. The condition of the panel, available circuits, and load management options also affect the decision."
-      },
-      {
-        "question": "What's the difference between a panel replacement and a service upgrade?",
-        "answer": "A panel replacement changes the equipment that distributes power to your circuits. A service upgrade changes the capacity the utility supplies and can involve the meter or service conductors."
-      },
-      {
-        "question": "Can I install a heat pump without upgrading my electrical panel?",
-        "answer": "Often, yes. It depends on the heat pump’s electrical requirements, available capacity, and circuit space. Equipment selection or load management may avoid a larger upgrade."
-      },
-      {
-        "question": "How long does an electrical panel upgrade take?",
-        "answer": "Timing depends on the scope, permits, inspections, and any utility disconnect or service change. Utility scheduling can affect the overall timeline."
-      },
-      {
-        "question": "Do electrical panel upgrades require permits and PG&E approval?",
-        "answer": "Panel upgrades generally require a local electrical permit and inspection. Projects involving service changes or utility disconnects also require coordination with the serving utility, including PG&E where applicable."
-      },
-      {
-        "question": "Are rebates or financing available for electrical panel upgrades?",
-        "answer": "Some programs may support panel work as part of a qualifying electrification project. Check local requirements and financing terms before starting work."
-      }
+    benefits: {
+      heading: "Electrical Panel Upgrade Benefits",
+      items: [
+        { title: "Capacity for New Equipment", description: "Additional amperage can support heat pumps, heat pump water heaters, induction cooking, and EV charging." },
+        { title: "More Circuit Space", description: "A larger panel or a subpanel provides room for dedicated circuits without overcrowding." },
+        { title: "Replaces Worn Equipment", description: "A new panel addresses damaged breakers, corrosion, or signs of overheating in the old one." },
+        { title: "Planned Electrification", description: "Sizing for future upgrades now can avoid repeat electrical work later." },
+        { title: "Permits & Inspections", description: "Work is permitted and inspected according to local requirements." },
+        { title: "Utility Coordination", description: "Service changes are scheduled with PG&E or your utility when a disconnect or reconnection is needed." },
+      ],
+    },
+    fit: {
+      heading: "Is an Electrical Panel Upgrade Right for Your Home?",
+      intro: "These situations often call for an electrical evaluation. Not every project needs a panel upgrade; a load calculation determines whether an upgrade, a subpanel, or an alternative is appropriate.",
+      items: [
+        { title: "Insufficient electrical capacity", description: "A full panel with no space for new breakers, or 100-amp or smaller service." },
+        { title: "Adding new HVAC equipment", description: "Heat pumps, mini splits, and central AC need dedicated circuits." },
+        { title: "Installing a heat pump water heater", description: "Many models require a dedicated 240-volt circuit." },
+        { title: "Existing panel limitations", description: "Outdated or damaged equipment, or panel brands with known reliability concerns." },
+        { title: "Planned home electrification", description: "EV charging, induction cooking, or solar and battery plans." },
+      ],
+    },
+    options: {
+      heading: "Electrical Upgrade Options",
+      intro: "The right option depends on your existing service, planned loads, and utility requirements.",
+      items: [
+        { title: "Main Panel Upgrades", description: "Replacing the main panel and increasing service capacity, such as from 100A to 200A." },
+        { title: "Panel Replacements", description: "Replacing the panel at the same rating to address damaged or outdated equipment or to add circuit space." },
+        { title: "Subpanel Installation", description: "A secondary panel adds circuit space near new equipment, such as in a garage or addition." },
+        { title: "Electrical Capacity Evaluation", description: "A load calculation shows how much capacity the home has and what planned equipment will need." },
+        { title: "Load Management Alternatives", description: "In some homes, load management devices can allow new equipment without increasing the service size." },
+        { title: "Utility Coordination", description: "Scheduling disconnects, reconnections, and service changes with PG&E or your utility when required." },
+      ],
+    },
+    process: [
+      { title: "Electrical Assessment", description: "We inspect the existing panel, service equipment, and circuits, and calculate the load of the equipment you’re planning." },
+      { title: "Upgrade Planning & Permits", description: "We determine the appropriate panel, subpanel, or alternative and coordinate permit and utility requirements." },
+      { title: "Professional Installation", description: "We install the new panel or subpanel, transfer existing circuits, and complete grounding and bonding." },
+      { title: "Inspection & Reconnection", description: "We test the circuits, coordinate the required inspection, and schedule utility reconnection when the service was changed." },
     ],
-    "related": [
-      "heat-pump",
-      "water-heater",
-      "mini-split"
-    ]
+    rebates: {
+      title: "Rebates & Financing for Electrical Upgrades",
+      description: "Depending on your location, equipment, and program requirements, your panel upgrade may qualify for available incentives or financing options, often when it’s part of an eligible home electrification project.",
+      href: rebatesPath,
+      label: "Explore Rebates & Financing",
+    },
+    cta: { title: "Planning new electric equipment?", description: "Book an electrical assessment and we’ll check your panel’s capacity and explain your upgrade options." },
+    faqs: [
+      { question: "Do I need to upgrade my electrical panel from 100A to 200A?", answer: "A load assessment can show whether the existing service can support planned equipment. The condition of the panel, available circuits, and load management options also affect the decision." },
+      { question: "What is a load calculation?", answer: "A load calculation adds up the home’s existing and planned electrical demand to determine whether the current service is large enough. It guides whether an upgrade, a subpanel, or another option is appropriate." },
+      { question: "What's the difference between a panel replacement and a service upgrade?", answer: "A panel replacement changes the equipment that distributes power to your circuits. A service upgrade changes the capacity the utility supplies and can involve the meter or service conductors." },
+      { question: "Can I install a heat pump without upgrading my electrical panel?", answer: "Often, yes. It depends on the heat pump’s electrical requirements, available capacity, and circuit space. Equipment selection or load management may avoid a larger upgrade." },
+      { question: "Will my power be off during the upgrade?", answer: "For part of the work, yes. Power is typically off while the panel is replaced and is restored once the work is complete and, where required, inspected and reconnected by the utility. We discuss the expected timing in advance." },
+      { question: "Do electrical panel upgrades require permits and PG&E approval?", answer: "Panel upgrades generally require a local electrical permit and inspection. Projects involving service changes or utility disconnects also require coordination with the serving utility, including PG&E where applicable." },
+      { question: "How long does an electrical panel upgrade take?", answer: "Timing depends on the scope, permits, inspections, and any utility disconnect or service change. Utility scheduling can affect the overall timeline." },
+      { question: "Are rebates or financing available for electrical panel upgrades?", answer: "Some programs may support panel work as part of a qualifying electrification project. Check local requirements and financing terms before starting work." },
+    ],
+    related: ["heat-pump", "water-heater", "mini-split"],
   },
   {
     id: "indoor-air-quality",
@@ -683,7 +730,42 @@ export const services: Service[] = [
     seoTitle: "Indoor Air Quality & Ventilation Installation",
     seoDescription: "Cozy House installs whole house fans, bathroom exhaust fans, ERV ventilation systems, and high-efficiency HVAC air filtration in Santa Clara and San Mateo counties.",
     summary: "Plan whole house fans, bathroom exhaust fans, ERV ventilation, and HVAC air filtration.",
-    introduction: "Improve your home's ventilation and indoor air quality with professionally installed whole house fans, bathroom exhaust fans, energy recovery ventilators, and high-efficiency HVAC air filtration systems.",
+    introduction: "Ventilation and filtration help control moisture, odors, and airborne particles in your home. Cozy House installs whole house fans, bathroom exhaust fans, energy recovery ventilators, and high-efficiency HVAC air filtration in Santa Clara and San Mateo counties.",
+    overview: {
+      heading: "Why Improve Ventilation and Air Quality?",
+      paragraphs: [
+        "Cooking, showering, and cleaning add moisture and pollutants to indoor air, and well-sealed homes exchange less air with the outdoors. Without adequate ventilation, humidity, odors, and particles can build up inside.",
+        "Different problems call for different solutions. Bathroom exhaust fans remove moisture where it’s produced. A whole house fan cools the home with outdoor air on mild evenings. An energy recovery ventilator provides steady fresh air with the windows closed, and high-efficiency filtration captures more fine particles in a ducted HVAC system.",
+        "Wildfire smoke seasons have made filtration a priority for many Bay Area homeowners. We evaluate your home’s layout, existing HVAC equipment, attic, and electrical access to recommend the improvements that fit.",
+      ],
+      link: { label: "Ductwork repair & replacement", href: "/duotwork-repair/" },
+    },
+    benefits: {
+      heading: "Ventilation and Filtration Benefits",
+      items: [
+        { title: "Moisture Control", description: "Properly vented bathroom fans remove humidity that can contribute to mold and mildew." },
+        { title: "Fresh Air With Windows Closed", description: "An ERV exchanges indoor and outdoor air while recovering some of the heat and moisture." },
+        { title: "Lower-Energy Cooling", description: "When outdoor air is cooler, a whole house fan can flush heat from the home and reduce air conditioner use." },
+        { title: "Finer Particle Filtration", description: "High-efficiency filters capture more small particles, such as dust, pollen, and smoke, than basic filters." },
+        { title: "Odor Removal", description: "Ventilation carries cooking and household odors outside instead of recirculating them." },
+        { title: "Works With Your HVAC", description: "Filtration and some ventilation equipment can integrate with compatible ducted systems." },
+      ],
+    },
+    fit: {
+      heading: "Is Ventilation or Filtration Right for Your Home?",
+      intro: "These situations often point to ventilation or filtration improvements. An evaluation determines which solution, if any, fits your home and HVAC system.",
+      items: [
+        { title: "Bathrooms that stay humid", description: "Foggy mirrors, peeling paint, or mildew after showers." },
+        { title: "Warm rooms on summer evenings", description: "Heat that lingers indoors after the outdoor air has cooled." },
+        { title: "Stuffy or stale air", description: "Lingering odors or a closed-up feeling, especially in tightly sealed homes." },
+        { title: "Wildfire smoke or dust concerns", description: "Interest in better filtration through your existing ducted system." },
+        { title: "Remodeling or air sealing", description: "A tighter home may need planned ventilation." },
+      ],
+    },
+    options: {
+      heading: "Ventilation & Air Quality Options",
+      intro: "Each solution serves a different purpose. Not every option is compatible with every home or HVAC system.",
+    },
     offerings: [
       {
         id: "whole-house-fan",
@@ -711,34 +793,25 @@ export const services: Service[] = [
         details: ["System compatibility", "Airflow and static pressure evaluation", "Filter accessibility", "Maintenance requirements"],
       },
     ],
+    process: [
+      { title: "Home Evaluation", description: "We review the rooms and concerns involved, your existing HVAC system, attic and venting access, and the electrical supply." },
+      { title: "Equipment Selection & Planning", description: "We recommend suitable fans, ventilators, or filtration, plan duct routes and exterior terminations, and confirm the scope and any permit requirements." },
+      { title: "Professional Installation", description: "We install the equipment, ducting, exterior terminations, and electrical connections." },
+      { title: "Testing & Walkthrough", description: "We verify airflow and operation, explain the controls and filter maintenance, and coordinate applicable inspections." },
+    ],
+    cta: { title: "Ready to improve your home’s air?", description: "Book an in-home estimate and we’ll recommend the ventilation or filtration options that fit your home and HVAC system." },
     faqs: [
-      {
-        question: "What is the difference between a whole house fan and an ERV?",
-        answer: "A whole house fan pulls cooler outdoor air through open windows to help cool the house. An energy recovery ventilator brings in outdoor air and exhausts indoor air while transferring some heat and moisture between the air streams.",
-      },
-      {
-        question: "Can a whole house fan work with my existing HVAC system?",
-        answer: "It can complement an existing system when outdoor air is cooler and suitable for ventilation. An assessment checks attic venting and combustion safety before recommending a fan.",
-      },
-      {
-        question: "Does an ERV provide fresh air without opening windows?",
-        answer: "Yes. A properly designed ERV uses dedicated outdoor intake and exhaust connections, so it can exchange indoor and outdoor air with windows closed.",
-      },
-      {
-        question: "Can Ultra 99 filtration be added to my existing ducted HVAC system?",
-        answer: "It depends on equipment compatibility, available space, airflow, and static pressure. Filter access and maintenance also matter when selecting a location.",
-      },
-      {
-        question: "How often do high-efficiency HVAC filters need to be replaced?",
-        answer: "Follow the filter manufacturer’s guidance. Runtime, pets, dust, and smoke can affect how quickly a filter loads, so check it more often when conditions change.",
-      },
-      {
-        question: "Do bathroom exhaust fans need to vent outside?",
-        answer: "Yes. Bathroom exhaust ducts should terminate outdoors so moisture is carried out of the home. The duct route and exterior termination should meet local requirements.",
-      },
+      { question: "What is the difference between a whole house fan and an ERV?", answer: "A whole house fan pulls cooler outdoor air through open windows to help cool the house. An energy recovery ventilator brings in outdoor air and exhausts indoor air while transferring some heat and moisture between the air streams." },
+      { question: "Can a whole house fan work with my existing HVAC system?", answer: "It can complement an existing system when outdoor air is cooler and suitable for ventilation. An assessment checks attic venting and combustion safety before recommending a fan." },
+      { question: "Do whole house fans require attic venting?", answer: "Yes. The air the fan pushes into the attic needs enough vent area to leave, so we check existing attic ventilation and recommend additions if needed." },
+      { question: "Should I run a whole house fan during wildfire smoke?", answer: "No. A whole house fan pulls outdoor air into the home, so keep it off when outdoor air quality is poor. Filtration through a ducted HVAC system is the better tool during smoke events." },
+      { question: "Does an ERV provide fresh air without opening windows?", answer: "Yes. A properly designed ERV uses dedicated outdoor intake and exhaust connections, so it can exchange indoor and outdoor air with windows closed." },
+      { question: "Can Ultra 99 filtration be added to my existing ducted HVAC system?", answer: "It depends on equipment compatibility, available space, airflow, and static pressure. Filter access and maintenance also matter when selecting a location." },
+      { question: "How often do high-efficiency HVAC filters need to be replaced?", answer: "Follow the filter manufacturer’s guidance. Runtime, pets, dust, and smoke can affect how quickly a filter loads, so check it more often when conditions change." },
+      { question: "Do bathroom exhaust fans need to vent outside?", answer: "Yes. Bathroom exhaust ducts should terminate outdoors so moisture is carried out of the home. The duct route and exterior termination should meet local requirements." },
     ],
     related: ["ductwork", "heat-pump", "ac"],
-  }
+  },
 ];
 
 export const inquiryServices = services.map(({ id, name }) => ({ id, name }));
@@ -752,3 +825,6 @@ export function getService(id: Service["id"]) {
 export function estimatePath(service: Service) {
   return `/contact/?service=${service.id}`;
 }
+
+/** Repair and diagnostic pages: no installation warranty or permit claims, and contact rather than online estimates. */
+export const repairServices = new Set<Service["id"]>(["furnace-repair", "ac-repair"]);
