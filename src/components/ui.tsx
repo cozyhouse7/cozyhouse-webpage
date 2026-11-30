@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ChevronRight, Phone } from "lucide-react";
 import { business, routes } from "@/content/site";
-import { ReviewsTrustBar } from "./reviews-trust-bar";
+import { ReviewRatings } from "./review-ratings";
 import type { Detail, FAQ, Photo } from "@/content/types";
 
 export function JsonLd({ data }: { data: object }) {
@@ -53,7 +53,7 @@ export function PageHero({ title, description, items, children, photo, photoLayo
   return <section className={className ? `page-hero ${className}` : "page-hero"}><div className="container-page">
     <Trail items={items} />
     <div className={photo ? "page-hero-grid" : "page-hero-copy"}>
-      <div><h1>{title}</h1><p className="hero-description">{description}</p>{children && <div className="action-row">{children}</div>}{reviews && <ReviewsTrustBar />}</div>
+      <div><h1>{title}</h1><p className="hero-description">{description}</p>{children && <div className="action-row">{children}</div>}{reviews && <ReviewRatings />}</div>
       {photo && <PhotoFrame photo={photo} className="inner-photo" priority layoutSizes={photoLayoutSizes} />}
     </div>
   </div></section>;

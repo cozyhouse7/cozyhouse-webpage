@@ -1,6 +1,6 @@
 import { business } from "./site";
 
-/* Public review ratings shown by ReviewsTrustBar. Only enter numbers read from the live profile page,
+/* Public review ratings shown by ReviewRatings (counts are kept for reference, not displayed). Only enter numbers read from the live profile page,
    and update `checked` whenever they change. A null rating hides the number and stars for that platform. */
 export type ReviewPlatform = {
   name: "Google" | "Yelp";
