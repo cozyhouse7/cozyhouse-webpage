@@ -100,8 +100,8 @@ export function ServicePage({ service }: { service: Service }) {
       <ul className="fit-list">{fit.items.map(item => <li key={item.title}><h3>{item.title}</h3><p>{item.description}</p></li>)}</ul>
     </div></section>
 
-    <section className="section"><div className="container-page">
-      <SectionHeading title={options.heading}>{options.intro}</SectionHeading>
+    <section className="section" aria-labelledby="service-options-heading"><div className="container-page">
+      <SectionHeading id="service-options-heading" title={options.heading}>{options.intro}</SectionHeading>
       {service.offerings
         ? <div className="mt-8"><ServiceOfferingCards items={service.offerings} href={business.booking} label={bookingLabel} /></div>
         : options.items && <DetailsGrid items={options.items} className={options.items.length === 4 ? "details-grid--pairs" : undefined} />}

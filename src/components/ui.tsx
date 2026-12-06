@@ -29,8 +29,8 @@ export function PhotoFrame({ photo, className = "", priority = false, layoutSize
 }
 
 // `label` is kept for existing callers but no longer rendered: the heading carries the section on its own.
-export function SectionHeading({ title, children }: { label?: string; title: string; children?: ReactNode }) {
-  return <div className="section-heading"><h2>{title}</h2>{children && <p className="section-intro">{children}</p>}</div>;
+export function SectionHeading({ title, children, id }: { label?: string; title: string; children?: ReactNode; id?: string }) {
+  return <div className="section-heading"><h2 id={id}>{title}</h2>{children && <p className="section-intro">{children}</p>}</div>;
 }
 
 export function Trail({ items }: { items: { title: string; href?: string }[] }) {

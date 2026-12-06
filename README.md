@@ -64,6 +64,8 @@ npm run build
 npm run test:browser
 ```
 
+`npm run test:inquiry` checks the inquiry API without a build: it loads the route handler directly (Node.js 22.18 or later), posts synthetic requests to a loopback webhook receiver and stores them in a temporary SQLite file. It covers delivery, retries, duplicates, concurrent submissions, origin and input checks, rate limits, webhook timeouts and missing configuration.
+
 The browser script starts its own loopback-only Next.js server and uses Microsoft Edge by default. Inquiry delivery uses a loopback receiver and a temporary SQLite database. Analytics scripts are intercepted in the browser. Set `BROWSER_CHANNEL` or `BROWSER_PATH` to use another Chromium browser. Set `TEST_BASE_URL` for read-only coverage of an already running localhost server, or `TEST_SCREENSHOTS` to save screenshots.
 
 The script covers 360, 375, 390, 768, 1024 and 1440 px, sitemap pages and metadata, the legacy heat-pump redirect, internal links, keyboard navigation, fixed regional copy, city-page routing, inquiry delivery and failure, optional SMS evidence, privacy and tracking choices, ZIP lookup, and automated WCAG A/AA checks.
