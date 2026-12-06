@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { business } from "@/content/site";
 import { inquiryServices } from "@/content/services";
 import { inquirySources, normalizePhone, validateInquiry, type InquirySource } from "@/lib/inquiry";
-import { inquiryConfig, type InquiryConfig } from "@/lib/server/inquiry-config";
+import { configuredSiteOrigin, inquiryConfig, type InquiryConfig } from "@/lib/server/inquiry-config";
 import { finishInquiry, reserveInquiry } from "@/lib/server/inquiry-store";
 
 export const runtime = "nodejs";
@@ -49,6 +49,8 @@ async function notify(config: InquiryConfig, id: string, inquiry: Omit<ReturnTyp
     cache: "no-store",
   });
   await response.body?.cancel();
+  // Operator diagnostics: the submission ID and HTTP status only, never contact details.
+  if (!response.ok) console.error(`Cozy House inquiry ${id} was not accepted by the webhook: HTTP ${response.status}.`);
   return response.ok;
 }
 
@@ -64,10 +66,7 @@ function expectedOrigin(request: NextRequest) {
   const configured = process.env.COZY_SITE_ORIGIN;
   const host = request.headers.get("host");
   try {
-    if (configured) {
-      const url = new URL(configured);
-      return ["http:", "https:"].includes(url.protocol) && url.origin === configured ? url.origin : null;
-    }
+    if (configured) return configuredSiteOrigin(configured);
     if (host && !/[\s/\\@?#]/.test(host)) return new URL(`${request.nextUrl.protocol}//${host}`).origin;
     return request.nextUrl.origin;
   } catch { return null; }
@@ -114,12 +113,15 @@ export async function POST(request: NextRequest) {
 
     const { id } = reservation;
     const details = { name: inquiry.name, phone: inquiry.phone, email: inquiry.email, zip: inquiry.zip, service: inquiry.service, message: inquiry.message };
-    const delivered = await notify(config, id, details, source).catch(() => false);
+    const delivered = await notify(config, id, details, source).catch((error: unknown) => {
+      console.error(`Cozy House inquiry ${id} could not reach the webhook: ${error instanceof Error ? error.name : "unknown error"}.`);
+      return false;
+    });
     finishInquiry(config, id, delivered);
     if (!delivered) return json({ error: "Your request could not be delivered. Please try again or call us." }, 502);
     return json({ id, fresh: true }, 201);
-  } catch {
-    console.error("Cozy House inquiry processing failed.");
+  } catch (error) {
+    console.error(`Cozy House inquiry processing failed: ${error instanceof Error ? error.name + ": " + error.message : "unknown error"}.`);
     return json({ error: "Your request could not be completed. Please try again or call us." }, 503);
   }
 }
