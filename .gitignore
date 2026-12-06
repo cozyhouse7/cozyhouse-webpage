@@ -6,3 +6,6 @@
 *.tsbuildinfo
 .env*
 !.env.example
+
+# Local check output
+*.log
