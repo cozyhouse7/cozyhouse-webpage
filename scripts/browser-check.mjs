@@ -433,7 +433,7 @@ async function airQualityChecks(page, bookingHref) {
     }));
     assert(positions.every(card => card.x >= 0 && card.right <= width));
     assert(positions.every(card => Math.abs(card.bottomGap - positions[0].bottomGap) < 1), `Air quality CTA alignment at ${width}px`);
-    assert.equal(positions[0].y === positions[1].y, width >= 651, `Air quality card columns at ${width}px`);
+    assert.equal(Math.abs(positions[0].y - positions[1].y) < 0.5, width >= 651, `Air quality card columns at ${width}px`);
     if (width >= 651) {
       // Sub-pixel rounding can differ by a tiny fraction between cards in the same row.
       assert(Math.abs(positions[0].height - positions[1].height) < 0.5, `Air quality first row height at ${width}px`);
