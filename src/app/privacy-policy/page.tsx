@@ -6,7 +6,7 @@ import { business, routes } from "@/content/site";
 import { metadata as pageMetadata } from "@/lib/seo";
 
 const title = "Privacy Policy";
-const description = "How Cozy House handles inquiries, customer and project records, SMS consent, location, cookies, and your privacy choices.";
+const description = "How Cozy House handles inquiries, customer and project records, SMS consent, cookies, and your privacy choices.";
 export const metadata = pageMetadata(title, description, routes.privacy);
 
 export default function PrivacyPage() {

@@ -3,7 +3,7 @@ import { ContactBand, JsonLd, PageHero, SectionHeading } from "@/components/ui";
 import { breadcrumbs, metadata as pageMetadata } from "@/lib/seo";
 
 const path = "/projects/";
-export const metadata = pageMetadata("Completed HVAC Projects", "Explore completed Cozy House heat pump and mini split projects documented in homeowner reviews from the Bay Area.", path);
+export const metadata = pageMetadata("Completed HVAC Projects", "Photos of completed Cozy House heat pump, mini split, furnace, air conditioning and heat pump water heater installations in the Bay Area.", path);
 
 export default function ProjectsPage() {
   return <>
