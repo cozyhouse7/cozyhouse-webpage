@@ -238,6 +238,7 @@ async function navigation(page) {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(target + "/projects/");
   await lightbox(page, page.locator(".projects-grid .project-card-open").first(), { steps: true });
+  await page.goto(target + "/services/");
 
   await page.locator("#services .service-card").first().click();
   await page.waitForURL("**/heating-heat-pump-installation/");
