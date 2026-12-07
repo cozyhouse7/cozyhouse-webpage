@@ -892,12 +892,15 @@ async function seo(page, paths) {
 
 async function accessibility(page) {
   await page.setViewportSize({ width: 375, height: 812 });
+  const failures = [];
   for (const path of samples) {
     await page.goto(target + path);
     await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
     const results = await page.evaluate(() => window.axe.run({ runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } }));
-    assert.deepEqual(results.violations.map(issue => ({ id: issue.id, elements: issue.nodes.map(node => node.target) })), [], `Accessibility on ${path}`);
+    // Collect every page's violations, then fail once, so a single run reports everything that needs fixing.
+    if (results.violations.length) failures.push({ path, violations: results.violations.map(issue => ({ id: issue.id, elements: issue.nodes.map(node => node.target) })) });
   }
+  assert.deepEqual(failures, [], `Accessibility violations:\n${JSON.stringify(failures, null, 2)}`);
   console.log(`Automated axe WCAG A/AA checks passed on ${samples.length} primary pages.`);
 }
 
