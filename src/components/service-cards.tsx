@@ -49,13 +49,14 @@ export function ServiceCardArrow() {
  * live in the shared `.service-card` styles in globals.css, so any new service card gets them automatically.
  * Pass `media` for cards that lead with a photo (the arrow then sits on a small white chip).
  */
-export function ServiceCard({ href, title, description, media, thumb, titleId }: { href: string; title: string; description?: ReactNode; media?: ReactNode; thumb?: { src: string; alt: string }; titleId?: string }) {
+export function ServiceCard({ href, title, description, media, thumb, titleId }: { href: string; title: string; description?: ReactNode; media?: ReactNode; thumb?: { src: string }; titleId?: string }) {
   const descriptionId = titleId && description ? `${titleId}-description` : undefined;
   const className = media ? "service-card service-card--media" : thumb ? "service-card service-card--thumb" : "service-card";
   // Named by the visible title and description together, so the accessible name matches what's on the card.
   return <Link href={href} className={className} aria-labelledby={titleId && (descriptionId ? `${titleId} ${descriptionId}` : titleId)}>
     {media && <div className="service-card-media">{media}</div>}
-    {thumb && <div className="service-card-thumb"><Image src={thumb.src} alt={thumb.alt} width={355} height={444} sizes="88px" loading="lazy" /></div>}
+    {/* Decorative: the card title already names the service, and the link's name must match its visible text. */}
+    {thumb && <div className="service-card-thumb"><Image src={thumb.src} alt="" width={355} height={444} sizes="88px" loading="lazy" /></div>}
     <div className="service-card-body"><h3 id={titleId}>{title}</h3>{description && <p id={descriptionId}>{description}</p>}</div>
     <ServiceCardArrow />
   </Link>;
@@ -65,7 +66,7 @@ export function ServiceCard({ href, title, description, media, thumb, titleId }:
 export function ServiceCards({ items = services, idPrefix = "service" }: { items?: Service[]; idPrefix?: string }) {
   return <ul className="services-grid">{items.map(service => <li key={service.id}>
     <ServiceCard href={service.path} title={service.name} description={service.summary} titleId={`${idPrefix}-${service.id}`}
-      thumb={{ src: `/images/services/${serviceImages[service.id].file}`, alt: serviceImages[service.id].alt }} />
+      thumb={{ src: `/images/services/${serviceImages[service.id].file}` }} />
   </li>)}</ul>;
 }
 
