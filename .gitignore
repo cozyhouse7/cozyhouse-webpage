@@ -9,3 +9,6 @@
 
 # Local check output
 *.log
+.check-request
+.check-done
+check-loop.sh
