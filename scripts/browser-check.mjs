@@ -427,6 +427,9 @@ async function airQualityChecks(page, bookingHref) {
   assert.deepEqual(await region.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("href"))), Array(4).fill(bookingHref));
   for (const width of serviceWidths) {
     await page.setViewportSize({ width, height: 900 });
+    // Cards lift on hover, so park the pointer away from them and let the transition finish before measuring.
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(300);
     const positions = await cards.evaluateAll(elements => elements.map(card => {
       const { x, y, right, bottom, height } = card.getBoundingClientRect();
       return { x, y, right, height, bottomGap: bottom - card.querySelector("a").getBoundingClientRect().bottom };
