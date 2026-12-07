@@ -52,7 +52,8 @@ export function ServiceCardArrow() {
 export function ServiceCard({ href, title, description, media, thumb, titleId }: { href: string; title: string; description?: ReactNode; media?: ReactNode; thumb?: { src: string; alt: string }; titleId?: string }) {
   const descriptionId = titleId && description ? `${titleId}-description` : undefined;
   const className = media ? "service-card service-card--media" : thumb ? "service-card service-card--thumb" : "service-card";
-  return <Link href={href} className={className} aria-labelledby={titleId} aria-describedby={descriptionId}>
+  // Named by the visible title and description together, so the accessible name matches what's on the card.
+  return <Link href={href} className={className} aria-labelledby={titleId && (descriptionId ? `${titleId} ${descriptionId}` : titleId)}>
     {media && <div className="service-card-media">{media}</div>}
     {thumb && <div className="service-card-thumb"><Image src={thumb.src} alt={thumb.alt} width={355} height={444} sizes="88px" loading="lazy" /></div>}
     <div className="service-card-body"><h3 id={titleId}>{title}</h3>{description && <p id={descriptionId}>{description}</p>}</div>

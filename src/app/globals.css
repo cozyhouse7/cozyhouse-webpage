@@ -315,6 +315,8 @@ a.tag:hover { text-decoration: underline; }
 .section-feature .heading-row .button-outline { color: var(--blue); border-color: var(--blue); background: transparent; transition: background-color 220ms ease-out, border-color 220ms ease-out, color 220ms ease-out, transform .1s ease-out; }
 .section-feature .heading-row .button-outline:hover { color: var(--blue-hover); border-color: var(--blue-hover); background: #eff6ff; }
 .section-feature .heading-row .button-outline:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+/* On the light-gray band the brand blue is just under 4.5:1, so use the darker hover blue for text contrast. */
+.section-tint.section-feature .heading-row .button-outline { color: var(--blue-hover); border-color: var(--blue-hover); }
 @media (max-width: 1023px) { .section.section-band { padding-block: 72px; } }
 @media (max-width: 767px) { .section.section-band { padding-block: 56px; } .section-feature .heading-row { margin-bottom: 1.75rem; } }
 /* Equipment line-up (Mitsubishi page): service cards that lead with a product photo. */
@@ -676,7 +678,7 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .project-card--photo .project-copy { flex: none; }
 .project-card--photo .project-copy .eyebrow { color: rgba(255, 255, 255, .85); }
 /* Service label: links to its service page; light blue on the dark gradient. */
-.project-service-link { color: #93c5fd; font-size: .875rem; font-weight: 600; text-shadow: 0 1px 3px rgba(15, 23, 42, .75); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .2em; cursor: pointer; transition: color 200ms ease-out, text-decoration-color 200ms ease-out; }
+.project-service-link { display: inline-flex; align-items: center; min-height: 24px; color: #93c5fd; font-size: .875rem; font-weight: 600; text-shadow: 0 1px 3px rgba(15, 23, 42, .75); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .2em; cursor: pointer; transition: color 200ms ease-out, text-decoration-color 200ms ease-out; }
 .project-service-link:hover { color: #bfdbfe; text-decoration-color: currentColor; }
 .project-service-link:focus-visible { color: #bfdbfe; outline: 2px solid #93c5fd; outline-offset: 3px; border-radius: 2px; }
 .project-card--photo .project-copy h3 { color: #ffffff; }

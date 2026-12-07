@@ -15,13 +15,13 @@ function Stars({ rating }: { rating: number }) {
 
 function RatingGroup({ platform }: { platform: ReviewPlatform }) {
   const { name, href, rating } = platform;
-  const label = rating === null ? `Read ${name} reviews of Cozy House` : `Rated ${rating.toFixed(1)} out of 5 on ${name}. Read ${name} reviews`;
-  return <SiteLink className={`rating-group rating-group--${name.toLowerCase()}`} href={href} aria-label={label}>
+  // The link's name comes from its visible text plus a screen-reader note, so it always includes what sighted users see.
+  return <SiteLink className={`rating-group rating-group--${name.toLowerCase()}`} href={href}>
     {name === "Google"
       ? <Image className="rating-logo" src="/images/google.svg" width={22} height={22} alt="" />
       : <span className="rating-logo rating-wordmark" aria-hidden="true">{name}</span>}
     <span className="rating-body">
-      {rating !== null && <span className="rating-score"><strong>{rating.toFixed(1)}</strong><Stars rating={rating} /></span>}
+      {rating !== null && <span className="rating-score"><strong>{rating.toFixed(1)}</strong><Stars rating={rating} /><span className="sr-only"> out of 5 on {name}.</span></span>}
       <span className="rating-link">Read {name} Reviews</span>
     </span>
   </SiteLink>;
