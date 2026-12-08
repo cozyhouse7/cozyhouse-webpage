@@ -94,6 +94,7 @@ async function startFixture() {
       COZY_SITE_ORIGIN: target,
       COZY_CLIENT_IP_HEADER: "x-cozy-test-ip",
       COZY_INQUIRY_DB: database, COZY_INQUIRY_HMAC_KEY: "11".repeat(32), COZY_INQUIRY_RETENTION_DAYS: "90",
+      COZY_RESEND_API_KEY: "", COZY_RESEND_FROM: "",
       COZY_INQUIRY_WEBHOOK_URL: `http://127.0.0.1:${port}/inquiry`, COZY_INQUIRY_WEBHOOK_TOKEN: token,
       COZY_GA_ID: "G-TEST12345", COZY_ADS_CONVERSION: "AW-123456789/TestConversion", COZY_META_PIXEL: "123456789012345",
     }, stdio: "inherit", windowsHide: true,

@@ -44,6 +44,11 @@ function store(file: string) {
   return db;
 }
 
+export function closeInquiryStore(file: string) {
+  stores.get(file)?.close();
+  stores.delete(file);
+}
+
 export function reserveInquiry(config: InquiryConfig, inquiry: Inquiry, source: InquirySource, requestKey: string, clientIp: string | null) {
   const db = store(config.database);
   const digestOf = (scope: string, value: string) => createHmac("sha256", config.key).update(scope + "\0" + value).digest("hex");

@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { business } from "@/content/site";
 import { inquiryServices } from "@/content/services";
 import { inquirySources, normalizePhone, validateInquiry, type InquirySource } from "@/lib/inquiry";
-import { configuredSiteOrigin, inquiryConfig, type InquiryConfig } from "@/lib/server/inquiry-config";
+import { configuredSiteOrigin, inquiryConfig, singleEmailAddress, type InquiryConfig } from "@/lib/server/inquiry-config";
 import { finishInquiry, reserveInquiry } from "@/lib/server/inquiry-store";
 
 export const runtime = "nodejs";
@@ -39,18 +39,38 @@ async function readBody(request: Request) {
   } finally { reader.releaseLock(); }
 }
 
-async function notify(config: InquiryConfig, id: string, inquiry: Omit<ReturnType<typeof parseInquiry>, "sms">, source: InquirySource) {
-  const response = await fetch(config.endpoint, {
+async function notify(delivery: InquiryConfig["delivery"], id: string, inquiry: Omit<ReturnType<typeof parseInquiry>, "sms">, source: InquirySource) {
+  const sourcePath = inquirySources[source];
+  const endpoint = delivery.kind === "resend" ? "https://api.resend.com/emails" : delivery.endpoint;
+  const body = delivery.kind === "resend" ? {
+    from: `Cozy House Website <${delivery.from}>`,
+    to: [business.email],
+    subject: "New estimate request from the Cozy House website",
+    reply_to: singleEmailAddress.test(inquiry.email) ? inquiry.email : undefined,
+    text: [
+      `Request ID: ${id}`,
+      `Source page: ${sourcePath}`,
+      `Name: ${inquiry.name}`,
+      `Phone: ${inquiry.phone}`,
+      `Email: ${inquiry.email}`,
+      `ZIP code: ${inquiry.zip}`,
+      `Service: ${inquiryServices.find(service => service.id === inquiry.service)?.name ?? "Other / I’m not sure"}`,
+      "",
+      "Project details",
+      inquiry.message || "None provided.",
+    ].join("\n"),
+  } : { id, notificationTo: business.email, source: sourcePath, inquiry };
+  const response = await fetch(endpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.token}`, "Idempotency-Key": id },
-    body: JSON.stringify({ id, notificationTo: business.email, source: inquirySources[source], inquiry }),
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${delivery.token}`, "Idempotency-Key": id },
+    body: JSON.stringify(body),
     signal: AbortSignal.timeout(8_000),
     redirect: "error",
     cache: "no-store",
   });
   await response.body?.cancel();
   // Operator diagnostics: the submission ID and HTTP status only, never contact details.
-  if (!response.ok) console.error(`Cozy House inquiry ${id} was not accepted by the webhook: HTTP ${response.status}.`);
+  if (!response.ok) console.error(`Cozy House inquiry ${id} was not accepted by ${delivery.kind}: HTTP ${response.status}.`);
   return response.ok;
 }
 
@@ -113,8 +133,8 @@ export async function POST(request: NextRequest) {
 
     const { id } = reservation;
     const details = { name: inquiry.name, phone: inquiry.phone, email: inquiry.email, zip: inquiry.zip, service: inquiry.service, message: inquiry.message };
-    const delivered = await notify(config, id, details, source).catch((error: unknown) => {
-      console.error(`Cozy House inquiry ${id} could not reach the webhook: ${error instanceof Error ? error.name : "unknown error"}.`);
+    const delivered = await notify(config.delivery, id, details, source).catch((error: unknown) => {
+      console.error(`Cozy House inquiry ${id} could not reach ${config.delivery.kind}: ${error instanceof Error ? error.name : "unknown error"}.`);
       return false;
     });
     finishInquiry(config, id, delivered);

@@ -53,7 +53,7 @@ Copy [the environment template](.env.example) to `.env.local` when configuring t
 - **Cities and ZIPs** live in `src/content/cities.ts`. Keep slugs stable. A city entry sets its county, nearby-location coordinates, likely provider, ZIP hints and editorial content. Rebuild after edits to generate routes and metadata.
 - **Incentives** live in `src/content/rebates.ts`. Use administrator URLs and review the program and ZIP data when requirements or coverage change. ZIP results are provider leads, with overlapping providers shown where the local dataset contains shared ZIPs.
 - **Projects and reviews** live in `src/content/projects.ts`. Add permission-cleared photos and a verified location to an individual project when available. Use short, accurately attributed review excerpts and only add ratings that can be confirmed.
-- **Inquiry handling** uses shared validation in `src/lib/inquiry.ts`, `/api/inquiries/`, and a private SQLite record. The configured webhook must accept the inquiry before the form shows success. The external booking link, phone and email provide separate contact paths.
+- **Inquiry handling** uses shared validation in `src/lib/inquiry.ts`, `/api/inquiries/`, and a private SQLite record. Resend or the configured webhook must accept the inquiry before the form shows success. The external booking link, phone and email provide separate contact paths.
 - **Service areas** use fixed regional copy on the homepage and service pages. The header city chooser opens an existing city page, and each city page gets its content from its URL.
 - **SEO** uses the production domain as the public canonical origin. See [the migration guide](docs/seo-migration.md) and [the exact WordPress URL mapping](docs/wordpress-url-map.csv) before a future cutover.
 
@@ -64,7 +64,7 @@ npm run build
 npm run test:browser
 ```
 
-`npm run test:inquiry` checks the inquiry API without a build: it loads the route handler directly (Node.js 22.18 or later), posts synthetic requests to a loopback webhook receiver and stores them in a temporary SQLite file. It covers delivery, retries, duplicates, concurrent submissions, origin and input checks, rate limits, webhook timeouts and missing configuration.
+`npm run test:inquiry` checks the inquiry API without a build: it loads the route handler directly (Node.js 22.18 or later), exercises a loopback webhook and a mocked Resend API, and stores synthetic receipts in a temporary SQLite file. It covers delivery, retries, duplicates, concurrent submissions, origin and input checks, rate limits, webhook timeouts and missing configuration.
 
 The browser script starts its own loopback-only Next.js server and uses Microsoft Edge by default. Inquiry delivery uses a loopback receiver and a temporary SQLite database. Analytics scripts are intercepted in the browser. Set `BROWSER_CHANNEL` or `BROWSER_PATH` to use another Chromium browser. Set `TEST_BASE_URL` for read-only coverage of an already running localhost server, or `TEST_SCREENSHOTS` to save screenshots.
 

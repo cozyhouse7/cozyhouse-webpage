@@ -25,10 +25,12 @@ const db = join(dir, "inquiries.sqlite");
 const origin = "http://127.0.0.1:3199";
 Object.assign(process.env, {
   COZY_SITE_ORIGIN: origin, COZY_INQUIRY_DB: db, COZY_INQUIRY_HMAC_KEY: "ab".repeat(32), COZY_INQUIRY_RETENTION_DAYS: "90",
+  COZY_RESEND_API_KEY: "", COZY_RESEND_FROM: "",
   COZY_INQUIRY_WEBHOOK_URL: `http://127.0.0.1:${receiver.address().port}/hook`, COZY_INQUIRY_WEBHOOK_TOKEN: "synthetic-token-for-local-test-only",
   COZY_CLIENT_IP_HEADER: "x-test-ip",
 });
 const { POST } = await import(new URL("../src/app/api/inquiries/route.ts", import.meta.url).href);
+const { closeInquiryStore } = await import(new URL("../src/lib/server/inquiry-store.ts", import.meta.url).href);
 const payload = (o = {}) => ({ name: "Sample Homeowner", phone: "(408) 555-0140", email: "sample@example.test", zip: "95136", service: "heat-pump", message: "Synthetic test.", source: "contact", requestKey: randomUUID(), website: "", sms: true, ...o });
 function req(body, { headers = {}, raw } = {}) {
   const r = new Request(origin + "/api/inquiries/", { method: "POST", headers: { "content-type": "application/json", origin, ...headers }, body: raw ?? JSON.stringify(body) });
@@ -94,10 +96,13 @@ await check("rate limit by phone after 4 attempts", async () => {
   assert.deepEqual(statuses, [201, 201, 201, 201, 429]);
 });
 await check("stored record holds no raw contact data", async () => {
-  const rows = new DatabaseSync(db, { readOnly: true }).prepare("SELECT * FROM inquiries").all();
-  const dump = JSON.stringify(rows);
-  assert(!dump.includes("example.test") && !dump.includes("555-0140") && !dump.includes("Synthetic test"));
-  assert(rows.some(r => r.sms_consent === 1 && r.state === "accepted"));
+  const reader = new DatabaseSync(db, { readOnly: true });
+  try {
+    const rows = reader.prepare("SELECT * FROM inquiries").all();
+    const dump = JSON.stringify(rows);
+    assert(!dump.includes("example.test") && !dump.includes("555-0140") && !dump.includes("Synthetic test"));
+    assert(rows.some(r => r.sms_consent === 1 && r.state === "accepted"));
+  } finally { reader.close(); }
 });
 await check("webhook timeout -> 502 within ~8s", async () => {
   mode = "hang"; const t = Date.now(); const r = await call(payload({ email: "slow@example.test", phone: "4085550180" })); mode = "accept";
@@ -112,7 +117,49 @@ await check("COZY_SITE_ORIGIN with trailing slash still accepts same-origin post
   process.env.COZY_SITE_ORIGIN = origin + "/"; const r = await call(payload({ email: "slash@example.test", phone: "4085550182" })); process.env.COZY_SITE_ORIGIN = origin;
   assert.equal(r.status, 201, `got ${r.status}`);
 });
+
+await check("incomplete Resend settings keep email delivery unavailable", async () => {
+  process.env.COZY_RESEND_API_KEY = "re_synthetic_only";
+  try {
+    const r = await call(payload({ email: "missing-sender@example.test", phone: "4085550183" }));
+    assert.equal(r.status, 503);
+  } finally { delete process.env.COZY_RESEND_API_KEY; }
+});
+
+await check("Resend sends to the operator and retries with the same request ID", async () => {
+  process.env.COZY_RESEND_API_KEY = "re_synthetic_only";
+  process.env.COZY_RESEND_FROM = "website@notifications.example.test";
+  const deliveries = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    deliveries.push({ url, options, body: JSON.parse(options.body) });
+    return new Response(null, { status: deliveries.length === 1 ? 503 : 200 });
+  };
+  try {
+    const inquiry = payload({ email: "resend@example.test", phone: "4085550184" });
+    assert.equal((await call(inquiry)).status, 502);
+    const accepted = await call(inquiry);
+    assert.equal(accepted.status, 201);
+    assert.equal((await call(inquiry)).status, 200);
+    assert.equal(deliveries.length, 2);
+    const [firstDelivery, retry] = deliveries;
+    assert.deepEqual(firstDelivery.body, retry.body);
+    assert.equal(firstDelivery.options.headers["Idempotency-Key"], accepted.body.id);
+    assert.equal(retry.options.headers["Idempotency-Key"], accepted.body.id);
+    assert.equal(retry.url, "https://api.resend.com/emails");
+    assert.equal(retry.options.headers.Authorization, "Bearer re_synthetic_only");
+    assert.deepEqual(retry.body.to, ["operator@cozyhouseforever.com"]);
+    assert.equal(retry.body.from, "Cozy House Website <website@notifications.example.test>");
+    assert.equal(retry.body.reply_to, inquiry.email);
+    assert.match(retry.body.text, /Source page: \/contact\/.*Sample Homeowner.*\+14085550184.*95136.*Heat Pump Installation.*Synthetic test\./s);
+    assert(!JSON.stringify(retry.body).includes("sms"));
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.COZY_RESEND_API_KEY;
+    delete process.env.COZY_RESEND_FROM;
+  }
+});
 for (const r of results) console.log(r.join(" | "));
 console.log(`${results.filter(r => r[0] === "PASS").length}/${results.length} inquiry API checks passed.`);
-receiver.closeAllConnections?.(); receiver.close(); rmSync(dir, { recursive: true, force: true });
+receiver.closeAllConnections?.(); receiver.close(); closeInquiryStore(db); rmSync(dir, { recursive: true, force: true });
 process.exit(results.some(r => r[0] === "FAIL") ? 1 : 0);
