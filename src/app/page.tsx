@@ -32,6 +32,7 @@ export default function Home() {
     <section className="home-hero" aria-labelledby="home-hero-title">
       <PhotoFrame photo={technicianPhoto} className="hero-photo" priority layoutSizes="100vw" />
       <div className="hero-inner"><div className="hero-copy">
+        <p className="hero-eyebrow">San Jose HVAC &amp; electrification contractor</p>
         <h1 id="home-hero-title">Heating, Cooling &amp; Electrical Services in San Jose</h1>
         <p className="hero-description">Cozy House provides professional heating, cooling, heat pump, mini split, and electrical services throughout Santa Clara County and San Mateo County.</p>
         <div className="action-row">
@@ -44,7 +45,7 @@ export default function Home() {
     <div className="container-page">
       <ul className="hero-facts" aria-label="About Cozy House">
         <li><SiteLink href={business.licenseUrl}><strong>Licensed & insured</strong><span>CSLB #{business.license}</span></SiteLink></li>
-        <li><strong>Residential HVAC specialists</strong>Based in San Jose, CA</li>
+        <li><span><strong>Residential HVAC specialists</strong>Based in San Jose, CA</span></li>
         <li><Link href="/financing-rebates/"><strong>Rebate & financing guidance</strong><span>Check programs by ZIP</span></Link></li>
       </ul>
     </div>
@@ -64,7 +65,7 @@ export default function Home() {
       <h2 id="partner-heading"><Link href={routes.mitsubishiDiamondContractor}>Mitsubishi Electric Diamond Contractor</Link></h2>
       <MitsubishiLogos />
     </div></section>
-    <section className="section"><div className="container-page"><SectionHeading title="From first visit to final walkthrough" /><Process items={installationProcess} /></div></section>
+    <section className="section section-tint"><div className="container-page"><SectionHeading title="From first visit to final walkthrough" /><Process items={installationProcess} /></div></section>
     <section className="rebate-home"><div className="container-page rebate-panel">
       <div><h2>See what may help pay for your upgrade.</h2><p>Look up regional programs for heat pumps, water heaters and qualifying electrical work before you buy.</p></div>
       <Link href="/financing-rebates/#zip-lookup" className="button button-primary">Check your ZIP code</Link>
