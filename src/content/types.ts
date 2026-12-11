@@ -11,6 +11,9 @@ export type ServiceOffering = Detail & {
   photo?: Photo;
 };
 
+/** A titled group of short cards or list items on a service page. */
+export type ServiceSection = { heading: string; intro?: string; items: Detail[] };
+
 export type Service = {
   id: ServiceIcon;
   name: string;
@@ -20,18 +23,22 @@ export type Service = {
   summary: string;
   seoTitle: string;
   seoDescription?: string;
+  /** Hero description: what the service is, the problem it solves and why a homeowner might need it. */
   introduction: string;
   photo?: Photo;
   related: ServiceIcon[];
-  faqs: FAQ[];
-} & ({
-  offerings?: never;
-  benefits: Detail[];
+  /** "Why choose …?" explanation with an optional related internal link. */
+  overview: { heading: string; paragraphs: string[]; link?: { label: string; href: string } };
+  benefits: ServiceSection;
+  /** "Is this right for your home?" signs; the intro says a professional evaluation decides. */
+  fit: ServiceSection & { intro: string };
+  /** Equipment, configurations or common problems. Uses `offerings` cards instead of items when present. */
+  options: { heading: string; intro?: string; items?: Detail[] };
+  offerings?: ServiceOffering[];
   process: Detail[];
-  promotion?: ServicePromotion;
-} | {
-  offerings: ServiceOffering[];
-  benefits?: never;
-  process?: never;
-  promotion?: never;
-});
+  /** Heading for the filtered project gallery; the gallery only renders when matching projects exist. */
+  projectsHeading?: string;
+  rebates?: ServicePromotion;
+  cta: { title: string; description: string };
+  faqs: FAQ[];
+};

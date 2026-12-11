@@ -6,7 +6,7 @@ import { business, routes } from "@/content/site";
 import { metadata as pageMetadata } from "@/lib/seo";
 
 const title = "Privacy Policy";
-const description = "How Cozy House handles inquiries, customer and project records, SMS consent, location, cookies, and your privacy choices.";
+const description = "How Cozy House handles inquiries, customer and project records, SMS consent, cookies, and your privacy choices.";
 export const metadata = pageMetadata(title, description, routes.privacy);
 
 export default function PrivacyPage() {
@@ -35,6 +35,6 @@ export default function PrivacyPage() {
     <PrivacyChoices />
     <h2>Privacy rights and contact</h2>
     <p>Depending on the law that applies, you may have rights to know or access information, correct it, request deletion, opt out of sale or sharing, or exercise other applicable rights. We recognize Global Privacy Control for optional advertising measurement on this website. You may contact us to submit a privacy request or ask about information held in our service systems. We may need to verify your identity and an agent’s authority, where applicable.</p>
-    <p>Email <a href={`mailto:${business.email}`}>{business.email}</a>, call <a href={`tel:${business.telephone}`}>{business.phone}</a>, or write to Cozy House Forever Corporation at {business.address}, {business.locality}, {business.region} {business.postalCode}.</p>
+    <p>Email <a href={`mailto:${business.email}`}>{business.email}</a> or call <a href={`tel:${business.telephone}`}>{business.phone}</a>.</p>
   </LegalPage>;
 }

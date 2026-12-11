@@ -14,7 +14,7 @@ The homepage and service headings are fixed in the rendered HTML. The header cit
 
 ## Inquiry delivery and SMS evidence
 
-The form posts JSON to `/api/inquiries/` using a request UUID. It checks the origin, body size, required fields, phone, email, ZIP code, service, and a honeypot. SQLite guards idempotency and rate limits. The handler returns success only after the configured webhook returns a successful HTTP response and the receipt is recorded. Unconfigured delivery returns an availability error and offers the published phone and email.
+The form posts JSON to `/api/inquiries/` using a request UUID. It checks the origin, body size, required fields, phone, email, ZIP code, service, and a honeypot. SQLite guards idempotency and rate limits. The handler returns success after Resend or the configured webhook accepts the request and the receipt is recorded. Unconfigured delivery returns an availability error and offers the published phone and email.
 
 Copy [the environment template](../.env.example) to `.env.local`. Configure:
 
@@ -24,11 +24,15 @@ Copy [the environment template](../.env.example) to `.env.local`. Configure:
 | `COZY_INQUIRY_DB` | Absolute, private, persistent SQLite file path. Keep it outside web-served directories. Restrict its directory, database, journal and backups to the server account and authorized operators. |
 | `COZY_INQUIRY_HMAC_KEY` | A private 32-byte key encoded as 64 hex characters. Store it in the server’s secret store. Keep it stable while existing records are needed for duplicate detection and consent correlation. |
 | `COZY_INQUIRY_RETENTION_DAYS` | Owner-approved retention window in days. Stale records are purged on inquiry processing. Schedule separate maintenance if the server must purge when idle. |
+| `COZY_RESEND_API_KEY` | Send-only Resend API key scoped to the verified sending domain. |
+| `COZY_RESEND_FROM` | Sender email on the domain verified in Resend. Set with the Resend API key. |
 | `COZY_INQUIRY_WEBHOOK_URL` | Owner-approved HTTPS CRM or notification workflow. The loopback address may use HTTP for local verification. |
 | `COZY_INQUIRY_WEBHOOK_TOKEN` | Bearer credential for the configured receiver. Keep it server-only. |
 | `COZY_CLIENT_IP_HEADER` | Optional trusted edge header containing one client IP for rate limiting. Strip inbound copies at the edge. |
 
-The receiver must accept Bearer-authenticated JSON with `id`, `notificationTo`, `source`, and `inquiry` containing name, normalized phone, email, ZIP, service ID, and optional project details. Store the submitted `id` with the CRM record and route the notification to **operator@cozyhouseforever.com**. Use the same ID from `Idempotency-Key` to recognize retries. Return 2xx for a durably accepted request and its retries. This prevents duplicate delivery if the first response is lost. Local tests use a loopback receiver. The live CRM and inbox were never contacted.
+Set both Resend variables to send plain-text notifications to **operator@cozyhouseforever.com**. Resend's test sender `onboarding@resend.dev` works for a preview test when the Resend account uses the destination email address. For production, use a verified sending subdomain and keep the current inbox's DNS records in place. The API uses the receipt ID as the Resend idempotency key. Before cutover, submit a synthetic inquiry on the temporary site and confirm it arrives in the operator inbox.
+
+To use a webhook instead, omit both Resend variables. The receiver must accept Bearer-authenticated JSON with `id`, `notificationTo`, `source`, and `inquiry` containing name, normalized phone, email, ZIP, service ID, and optional project details. Store the submitted `id` with the CRM record and route the notification to **operator@cozyhouseforever.com**. Use the same ID from `Idempotency-Key` to recognize retries. Return 2xx for a durably accepted request and its retries.
 
 The SQLite record contains the optional SMS choice even when it is declined, the server timestamp, wording and version, source page, submission ID, status, and a keyed phone digest. It holds no raw contact details or project text. Inquiry delivery and measurement payloads exclude SMS consent. The website sends no SMS. Configure Phone.com’s approved informational campaign, STOP and HELP handling, and the team’s suppression workflow before sending messages. Staff should honor opt-outs through Phone.com and check the latest applicable consent before texting. [Phone.com registration guide](https://support.phone.com/text-messaging-registration-field-by-field-guide)
 

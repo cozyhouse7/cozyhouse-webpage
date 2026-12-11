@@ -13,6 +13,47 @@ type Project = {
   sourceLabel: string;
 };
 
+/* Completed Projects on /projects/: the owner's own installation photos as card backgrounds, with the
+   owner-supplied service, title and scope of work. Newest first: the homepage shows the first three.
+   Add a project by adding an entry at the top. */
+export const projectGallery: { service: string; serviceId: ServiceIcon; title: string; scope: string; photo: Photo }[] = [
+  {
+    service: "Heat Pump Water Heater Installation",
+    serviceId: "water-heater",
+    title: "Gas to Heat Pump Water Heater Conversion",
+    scope: "Replaced an existing gas water heater with a new electric heat pump water heater for energy-efficient hot water.",
+    photo: { src: "/images/heat-pump-water-heater-project-960.webp", alt: "Completed Rheem heat pump water heater installation in a utility room", position: "30% 30%", sizes: [640, 960, 1280] },
+  },
+  {
+    service: "AC Installation & Replacement",
+    serviceId: "ac",
+    title: "Central AC Installation",
+    scope: "Installed a new central air conditioning system for reliable and efficient home cooling.",
+    photo: { src: "/images/ac-installation-project-960.webp", alt: "Completed Bryant central air conditioner condenser installed on a pad beside a home", position: "45% 100%", sizes: [640, 960, 1280] },
+  },
+  {
+    service: "Heat Pump Installation",
+    serviceId: "heat-pump",
+    title: "Mitsubishi Heat Pump Installation",
+    scope: "Replaced an existing gas furnace with a Mitsubishi electric heat pump system.",
+    photo: { src: "/images/heat-pump-installation-hero-960.webp", alt: "Completed Mitsubishi Electric outdoor heat pump installation beside a home", position: "45% 40%", sizes: [640, 960, 1280] },
+  },
+  {
+    service: "Ductless Mini Split Installation",
+    serviceId: "mini-split",
+    title: "Multi-Room Mini Split Installation",
+    scope: "Installed a Mitsubishi ductless mini split system for efficient heating and cooling.",
+    photo: { src: "/images/mini-split-installation-960.webp", alt: "Completed ductless mini split indoor unit mounted high on a finished room wall", position: "50% 12%", sizes: [640, 960, 1280] },
+  },
+  {
+    service: "Furnace Installation & Replacement",
+    serviceId: "furnace",
+    title: "Bryant Gas Furnace Installation",
+    scope: "Installed a new Bryant gas furnace with connections to the existing ductwork.",
+    photo: { src: "/images/furnace-installation-hero-960.webp", alt: "Completed Bryant gas furnace installation in a hallway utility closet", position: "48% 40%", sizes: [640, 960, 1280] },
+  },
+];
+
 export const projects: Project[] = [
   {
     slug: "gas-furnace-to-heat-pump",

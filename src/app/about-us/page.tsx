@@ -1,7 +1,6 @@
 import { SiteLink } from "@/components/site-link";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ClipboardCheck, MapPin, MessagesSquare, ShieldCheck, Zap } from "lucide-react";
 import { BayAreaLink } from "@/components/area-links";
 import { ContactBand, JsonLd, PageHero, PhotoFrame, Process, SectionHeading } from "@/components/ui";
 import { approachPhoto, crewPhoto } from "@/content/home";
@@ -28,11 +27,11 @@ const steps = [
 ];
 
 const benefits = [
-  { title: "Licensed & Insured", description: `California CSLB #${business.license}`, icon: ShieldCheck },
-  { title: "Permits & Inspections", description: "We coordinate permits and inspections for applicable installation projects.", icon: ClipboardCheck },
-  { title: "Clear Communication", description: "Transparent estimates and updates throughout your project.", icon: MessagesSquare },
-  { title: "Local Bay Area Service", description: "Serving Santa Clara County and San Mateo County.", icon: MapPin },
-  { title: "Home Electrification", description: "Plan heat pump, electric water heating, and panel upgrades together.", icon: Zap },
+  { title: "Licensed & Insured", description: `California CSLB #${business.license}` },
+  { title: "Permits & Inspections", description: "We coordinate permits and inspections for applicable installation projects." },
+  { title: "Clear Communication", description: "Transparent estimates and updates throughout your project." },
+  { title: "Local Bay Area Service", description: "Serving Santa Clara County and San Mateo County." },
+  { title: "Home Electrification", description: "Plan heat pump, electric water heating, and panel upgrades together." },
 ];
 
 const featuredServices = [getService("heat-pump"), getService("ac"), getService("panel")];
@@ -60,7 +59,6 @@ export default function AboutPage() {
       <div className={`container-page split ${styles.approach}`}>
         <PhotoFrame photo={approachPhoto} className="about-photo" />
         <div className="about-copy">
-          <p className="eyebrow">OUR APPROACH</p>
           <h2>Start with the house you have.</h2>
           <p>Every home is different. We take the time to understand your needs, evaluate your existing equipment, and recommend solutions that make sense for your home.</p>
           <p>From system selection and installation to permits and final inspections, we help manage the entire process.</p>
@@ -79,8 +77,7 @@ export default function AboutPage() {
       <div className="container-page">
         <SectionHeading title="Why Choose Cozy House?" />
         <div className={`details-grid ${styles.benefits}`}>
-          {benefits.map(({ title, description, icon: Icon }) => <article className="detail-card" key={title}>
-            <Icon size={24} strokeWidth={1.75} aria-hidden="true" />
+          {benefits.map(({ title, description }) => <article className="detail-card" key={title}>
             <h3>{title}</h3>
             <p>{description}</p>
           </article>)}
@@ -113,7 +110,7 @@ export default function AboutPage() {
             return <figure className="review-card" key={review.name}>
               <div className="review-top"><span>Yelp</span><time dateTime={review.date}>{review.dateLabel}</time></div>
               <blockquote cite={source}><p>“{review.excerpt}…”</p></blockquote>
-              <figcaption>{review.name} · <SiteLink className="text-link" href={source} aria-label={`Read original review by ${review.name} on Yelp`}>Read original review</SiteLink></figcaption>
+              <figcaption className="review-author">{review.name} <SiteLink className="text-link" href={source} aria-label={`Read original review by ${review.name} on Yelp`}>Read original review</SiteLink></figcaption>
             </figure>;
           })}
         </div>}

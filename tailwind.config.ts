@@ -1,20 +1,27 @@
 import type { Config } from "tailwindcss";
 
+// Mirrors the DESIGN.md tokens defined as CSS variables in src/app/globals.css.
 export default {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        ink: "#2b211c",
-        paper: "#f8f3ed",
-        cream: "#f2e8dd",
-        accent: "#963f2a",
-        muted: "#685b52",
-        line: "#e8ddd3",
+        ink: "#171a20",
+        onyx: "#171a20",
+        charcoal: "#393c41",
+        steel: "#5c5e62",
+        muted: "#5c5e62",
+        "off-white": "#eeeeee",
+        card: "#f4f4f4",
+        parchment: "#e5e3df",
+        line: "#cccccc",
+        blue: "#3e6ae1",
+        accent: "#3e6ae1",
       },
+      borderRadius: { DEFAULT: "4px", card: "8px" },
       fontFamily: {
-        sans: ["DM Sans", "Arial", "sans-serif"],
-        display: ["Manrope", "Arial", "sans-serif"],
+        sans: ["var(--font-body)", "Segoe UI", "system-ui", "sans-serif"],
+        display: ["var(--font-body)", "Segoe UI", "system-ui", "sans-serif"],
       },
     },
   },

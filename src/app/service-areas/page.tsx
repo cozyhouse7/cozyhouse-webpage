@@ -11,7 +11,7 @@ export default function ServiceAreas() {
   return <>
     <JsonLd data={breadcrumbs([{ name: "Service Areas", path }])} />
     <PageHero
-      className={styles.hero}
+      className="area-band"
       label="LOCAL HVAC & ELECTRICAL SERVICES"
       title="Serving Santa Clara & San Mateo Counties"
       description="Based in San Jose, Cozy House serves homeowners across the South Bay and Peninsula. Find your community below for local service information."

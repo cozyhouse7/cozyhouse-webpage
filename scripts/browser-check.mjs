@@ -35,9 +35,23 @@ const serviceHeadings = {
 const servicePaths = Object.keys(serviceHeadings);
 const repairServices = new Set(["/services/furnace-repair/", "/services/ac-repair/"]);
 const warrantyServices = new Set(["/heating-heat-pump-installation/", "/services/mini-splits/", "/furnace-replacement/", "/air-conditioner-installations/"]);
+const rebatesLink = { label: "Explore Rebates & Financing", href: "/financing-rebates/" };
 const servicePromotions = {
+  "/heating-heat-pump-installation/": rebatesLink,
+  "/services/mini-splits/": rebatesLink,
+  "/furnace-replacement/": rebatesLink,
+  "/air-conditioner-installations/": rebatesLink,
   "/water-heater/": { label: "Check Available Programs by ZIP Code", href: "/financing-rebates/#zip-lookup" },
-  "/services/electrical-panels/": { label: "Explore Rebates & Financing", href: "/financing-rebates/" },
+  "/services/electrical-panels/": rebatesLink,
+};
+const faqCounts = { "/services/furnace-repair/": 7, "/duotwork-repair/": 7 };
+// Service pages with real completed projects: the gallery shows only that service's projects.
+const serviceGalleries = {
+  "/heating-heat-pump-installation/": "Heat Pump Installation",
+  "/services/mini-splits/": "Ductless Mini Split Installation",
+  "/furnace-replacement/": "Furnace Installation & Replacement",
+  "/air-conditioner-installations/": "AC Installation & Replacement",
+  "/water-heater/": "Heat Pump Water Heater Installation",
 };
 const samples = ["/", "/services/", ...servicePaths, "/service-areas/", "/service-areas/portola-valley/",
   "/financing-rebates/", "/projects/", "/projects/multi-room-ductless-retrofit/", "/contact/", "/about-us/", mitsubishiPath,
@@ -80,6 +94,7 @@ async function startFixture() {
       COZY_SITE_ORIGIN: target,
       COZY_CLIENT_IP_HEADER: "x-cozy-test-ip",
       COZY_INQUIRY_DB: database, COZY_INQUIRY_HMAC_KEY: "11".repeat(32), COZY_INQUIRY_RETENTION_DAYS: "90",
+      COZY_RESEND_API_KEY: "", COZY_RESEND_FROM: "",
       COZY_INQUIRY_WEBHOOK_URL: `http://127.0.0.1:${port}/inquiry`, COZY_INQUIRY_WEBHOOK_TOKEN: token,
       COZY_GA_ID: "G-TEST12345", COZY_ADS_CONVERSION: "AW-123456789/TestConversion", COZY_META_PIXEL: "123456789012345",
     }, stdio: "inherit", windowsHide: true,
@@ -142,7 +157,7 @@ async function serviceActions(page, bookingHref) {
     const heading = page.getByRole("heading", { level: 1, name: `${serviceHeadings[path]} in ${serviceRegion}`, exact: true });
     await heading.waitFor();
     const faqs = page.locator(".faq-list details");
-    assert.equal(await faqs.count(), 6, `${path} FAQ count`);
+    assert.equal(await faqs.count(), faqCounts[path] ?? 8, `${path} FAQ count`);
     for (const faq of await faqs.all()) {
       const question = faq.locator("summary");
       await question.press("Enter");
@@ -155,11 +170,19 @@ async function serviceActions(page, bookingHref) {
     if (warrantyServices.has(path)) assert.equal(await warranty.getAttribute("href"), "/contact/");
     const promotion = servicePromotions[path];
     if (promotion) assert.equal(await page.getByRole("link", { name: promotion.label, exact: true }).getAttribute("href"), promotion.href);
-    assert.equal(await page.locator(".service-callout").count(), Number(Boolean(promotion || warrantyServices.has(path))));
+    assert.equal(await page.locator(".service-callout").count(), Number(Boolean(promotion)) + Number(warrantyServices.has(path)), `${path} callouts`);
+    const galleryService = serviceGalleries[path];
+    const projectCards = page.locator(".projects-grid .project-card");
+    if (galleryService) {
+      assert((await projectCards.count()) >= 1, `${path} project gallery`);
+      assert.deepEqual([...new Set(await projectCards.locator(".project-service-link").allTextContents())], [galleryService], `${path} gallery shows only its own projects`);
+      await lightbox(page, projectCards.first().locator(".project-card-open"));
+    } else {
+      assert.equal(await projectCards.count(), 0, `${path} has no project photos, so no gallery`);
+    }
     const repairService = repairServices.has(path);
-    const label = repairService ? "Contact Us" : "Book for a Free Estimate";
     const href = repairService ? "/contact/" : bookingHref;
-    for (const section of [".page-hero", ".contact-band"]) {
+    for (const [section, label] of [[".page-hero", repairService ? "Contact Us" : "Book for a Free Estimate"], [".contact-band", repairService ? "Contact Us" : "Book Online"]]) {
       const actions = page.locator(`${section} .action-row`);
       const primary = actions.getByRole("link", { name: label, exact: true });
       assert.equal(await primary.getAttribute("href"), href, `${path} ${section} primary destination`);
@@ -209,8 +232,14 @@ async function navigation(page) {
     const cards = page.locator("#services .service-card");
     assert.deepEqual(await cards.evaluateAll(links => links.map(link => new URL(link.href).pathname)), servicePaths);
     const hero = page.locator(".home-hero, .page-hero").first();
-    assert.equal(await hero.getByRole("link", { name: "Get a Free Estimate" }).getAttribute("href"), "/contact/");
+    if (path === "/") assert.equal(new URL(await hero.getByRole("link", { name: "Book Online" }).getAttribute("href")).hostname, "book.housecallpro.com");
+    else assert.equal(await hero.getByRole("link", { name: "Get a Free Estimate" }).getAttribute("href"), "/contact/");
   }
+  await contactModal(page);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(target + "/projects/");
+  await lightbox(page, page.locator(".projects-grid .project-card-open").first(), { steps: true });
+  await page.goto(target + "/services/");
 
   await page.locator("#services .service-card").first().click();
   await page.waitForURL("**/heating-heat-pump-installation/");
@@ -265,6 +294,55 @@ async function navigation(page) {
   await rebatesMenuChecks(page);
   await aboutMenuChecks(page);
   await mitsubishiChecks(page, bookingHref);
+}
+
+// Project photo lightbox: opens the full photo in a modal, locks page scroll, optional arrow-key stepping,
+// Escape closes it and focus returns to the photo that opened it.
+async function lightbox(page, opener, { steps = false } = {}) {
+  const dialog = page.getByRole("dialog", { name: "Project photo viewer", exact: true });
+  const caption = dialog.locator("figcaption");
+  await opener.scrollIntoViewIfNeeded();
+  await opener.click({ position: { x: 24, y: 24 } }); // the photo area, away from the service link in the caption
+  await dialog.waitFor();
+  assert(await page.evaluate(() => document.documentElement.classList.contains("modal-open")), "Page scroll locked behind the lightbox");
+  assert(await dialog.locator("img").evaluate(async image => { await image.decode(); return image.naturalWidth > 0 && /-1280\.webp$/.test(new URL(image.currentSrc).pathname); }), "Lightbox loads the large photo");
+  if (steps) {
+    const first = await caption.textContent();
+    await page.keyboard.press("ArrowRight");
+    assert.notEqual(await caption.textContent(), first, "ArrowRight shows the next photo");
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await caption.textContent(), first, "ArrowLeft returns to the previous photo");
+  }
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert(!(await page.evaluate(() => document.documentElement.classList.contains("modal-open"))), "Lightbox unlocks page scroll");
+  assert(await opener.evaluate(element => element === document.activeElement), "Focus returns to the photo");
+}
+
+// Header "Get a Free Estimate" opens the shared contact form in a modal (desktop button and mobile menu link).
+async function contactModal(page) {
+  const viewport = page.viewportSize();
+  const dialog = page.getByRole("dialog", { name: "Tell Us About Your Project", exact: true });
+  for (const width of [1440, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(target + "/water-heater/");
+    let opener;
+    if (width < 700) {
+      await page.locator(".mobile-menu > summary").click();
+      opener = page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Get a free estimate" });
+    } else {
+      opener = page.locator(".header-estimate");
+    }
+    await opener.click();
+    await dialog.waitFor();
+    assert.equal(page.url(), target + "/water-heater/", "The modal opens without leaving the page");
+    assert.equal(await dialog.getByRole("form", { name: "Contact Cozy House" }).count(), 1);
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert(!(await page.evaluate(() => document.documentElement.classList.contains("modal-open"))), "Modal unlocks page scroll");
+  }
+  await page.setViewportSize(viewport);
+  console.log("Header estimate modal opens from the desktop button and mobile menu and closes with Escape.");
 }
 
 async function airQualityChecks(page, bookingHref) {
@@ -341,25 +419,29 @@ async function airQualityChecks(page, bookingHref) {
   assert.equal(await page.title(), "Indoor Air Quality & Ventilation Installation | Cozy House");
   assert.equal(await page.locator('meta[name="description"]').getAttribute("content"), "Cozy House installs whole house fans, bathroom exhaust fans, ERV ventilation systems, and high-efficiency HVAC air filtration in Santa Clara and San Mateo counties.");
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://cozyhouseforever.com" + airQualityPath);
-  const region = page.getByRole("region", { name: "Indoor air quality services" });
+  const region = page.getByRole("region", { name: "Ventilation & Air Quality Options" });
   assert.deepEqual(await region.getByRole("heading", { level: 3 }).allTextContents(), [
     "Whole House Fan Installation", "Bathroom Exhaust Fan Installation", "ERV Installation", "Ultra 99 HVAC Air Filtration",
   ]);
-  const cards = region.locator(".detail-card");
+  const cards = region.locator(".service-card");
   assert.equal(await region.locator("img").count(), 0, "Equipment photos are pending");
   assert.deepEqual(await region.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("href"))), Array(4).fill(bookingHref));
   for (const width of serviceWidths) {
     await page.setViewportSize({ width, height: 900 });
+    // Cards lift on hover, so park the pointer away from them and let the transition finish before measuring.
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(300);
     const positions = await cards.evaluateAll(elements => elements.map(card => {
       const { x, y, right, bottom, height } = card.getBoundingClientRect();
       return { x, y, right, height, bottomGap: bottom - card.querySelector("a").getBoundingClientRect().bottom };
     }));
     assert(positions.every(card => card.x >= 0 && card.right <= width));
     assert(positions.every(card => Math.abs(card.bottomGap - positions[0].bottomGap) < 1), `Air quality CTA alignment at ${width}px`);
-    assert.equal(positions[0].y === positions[1].y, width >= 651, `Air quality card columns at ${width}px`);
+    assert.equal(Math.abs(positions[0].y - positions[1].y) < 0.5, width >= 651, `Air quality card columns at ${width}px`);
     if (width >= 651) {
-      assert.equal(positions[0].height, positions[1].height, `Air quality first row height at ${width}px`);
-      assert.equal(positions[2].height, positions[3].height, `Air quality second row height at ${width}px`);
+      // Sub-pixel rounding can differ by a tiny fraction between cards in the same row.
+      assert(Math.abs(positions[0].height - positions[1].height) < 0.5, `Air quality first row height at ${width}px`);
+      assert(Math.abs(positions[2].height - positions[3].height) < 0.5, `Air quality second row height at ${width}px`);
     }
   }
   await page.setViewportSize(viewport);
@@ -654,6 +736,15 @@ async function forms(page, database) {
   await form.getByText(success).waitFor();
   assert.equal(await form.getByRole("checkbox").isChecked(), false);
 
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(target + "/water-heater/");
+  await page.locator(".header-estimate").click();
+  form = page.getByRole("dialog", { name: "Tell Us About Your Project" }).getByRole("form", { name: "Contact Cozy House" });
+  await fillContact(form, "modal@example.test", "4085550139");
+  await form.getByRole("button", { name: "Send Request" }).click();
+  await form.getByText(success).waitFor();
+  assert.equal(webhookEvents.filter(event => event.body.inquiry.email === "modal@example.test" && event.accepted).length, 1, "Header modal delivers the inquiry");
+
   await page.goto(target + "/contact/");
   form = page.getByRole("form", { name: "Contact Cozy House" });
   await fillContact(form, "failure@example.test", "4085550138");
@@ -805,12 +896,15 @@ async function seo(page, paths) {
 
 async function accessibility(page) {
   await page.setViewportSize({ width: 375, height: 812 });
+  const failures = [];
   for (const path of samples) {
     await page.goto(target + path);
     await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
     const results = await page.evaluate(() => window.axe.run({ runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } }));
-    assert.deepEqual(results.violations.map(issue => ({ id: issue.id, elements: issue.nodes.map(node => node.target) })), [], `Accessibility on ${path}`);
+    // Collect every page's violations, then fail once, so a single run reports everything that needs fixing.
+    if (results.violations.length) failures.push({ path, violations: results.violations.map(issue => ({ id: issue.id, elements: issue.nodes.map(node => node.target) })) });
   }
+  assert.deepEqual(failures, [], `Accessibility violations:\n${JSON.stringify(failures, null, 2)}`);
   console.log(`Automated axe WCAG A/AA checks passed on ${samples.length} primary pages.`);
 }
 

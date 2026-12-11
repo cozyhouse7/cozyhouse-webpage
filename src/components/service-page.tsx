@@ -1,12 +1,14 @@
 import { SiteLink } from "@/components/site-link";
 import Link from "next/link";
-import { ShieldCheck, Zap, type LucideIcon } from "lucide-react";
+import { ShieldCheck, type LucideIcon } from "lucide-react";
 import { cities } from "@/content/cities";
-import { estimatePath, getService } from "@/content/services";
+import { companyReasons } from "@/content/home";
+import { estimatePath, getService, repairServices } from "@/content/services";
 import { business, routes, serviceRegion } from "@/content/site";
-import type { Service, ServicePromotion } from "@/content/types";
+import type { Detail, Service, ServicePromotion } from "@/content/types";
 import { breadcrumbs, metadata } from "@/lib/seo";
-import { AreaLinks } from "./area-links";
+import { AreaLinks, ServiceAreaSection } from "./area-links";
+import { ProjectGallery, projectsFor } from "./projects";
 import { ServiceCards, ServiceOfferingCards } from "./service-cards";
 import { ContactBand, DetailsGrid, EstimateLink, JsonLd, PageHero, PhoneLink, Process, Questions, SectionHeading } from "./ui";
 
@@ -22,9 +24,9 @@ const laborWarranty: ServicePromotion = {
   label: "Ask About Warranty Options",
 };
 
-function ServiceCallout({ content, icon: Icon, id }: { content: ServicePromotion; icon: LucideIcon; id: string }) {
-  return <section className="service-callout" aria-labelledby={id}>
-    <Icon size={22} aria-hidden="true" />
+function ServiceCallout({ content, icon: Icon, id }: { content: ServicePromotion; icon?: LucideIcon; id: string }) {
+  return <section className={Icon ? "service-callout" : "service-callout service-callout--plain"} aria-labelledby={id}>
+    {Icon && <Icon size={22} aria-hidden="true" />}
     <div>
       <h2 id={id}>{content.title}</h2>
       <p>{content.description}</p>
@@ -34,7 +36,7 @@ function ServiceCallout({ content, icon: Icon, id }: { content: ServicePromotion
 }
 
 function serviceAction(service: Service) {
-  if (service.id === "furnace-repair" || service.id === "ac-repair") {
+  if (repairServices.has(service.id)) {
     // Keep the original estimate button width with the shorter label.
     return { href: routes.contact, label: "Contact Us", className: "min-w-[13.125rem]" };
   }
@@ -44,13 +46,30 @@ function serviceAction(service: Service) {
   return { href: estimatePath(service) };
 }
 
+/** Company advantages that apply to this kind of work: no installation warranty or permit points on repair pages. */
+function reasonsFor(service: Service): Detail[] {
+  const { clear, equipment, licensed, permits, warranty } = companyReasons;
+  if (repairServices.has(service.id)) return [
+    licensed,
+    clear,
+    { title: "Diagnosis Before Repairs", description: "We identify the cause and explain the findings before you approve any work." },
+    { title: "Repair and Replacement Experience", description: "We also install heating and cooling systems, so we can price a replacement when a repair isn’t the practical choice." },
+  ];
+  if (laborWarrantyServices.has(service.id)) return [licensed, clear, equipment, permits, warranty];
+  return [licensed, clear, { title: "Equipment Selected for Your Home", description: "Options chosen for your home’s layout, existing systems, and future plans." }, permits];
+}
+
 export function serviceMetadata(service: Service) {
   return metadata(service.seoTitle, service.seoDescription ?? service.introduction, service.path, service.photo);
 }
 
 export function ServicePage({ service }: { service: Service }) {
   const { href, label, className } = serviceAction(service);
+  const repair = repairServices.has(service.id);
+  const finalAction = repair ? { href, label, className } : { href: business.booking, label: "Book Online", className: undefined };
   const title = `${service.heading ?? service.title} in ${serviceRegion}`;
+  const projects = service.projectsHeading ? projectsFor(service.id) : [];
+  const { overview, benefits, fit, options } = service;
   return <>
     <JsonLd data={breadcrumbs([{ name: "Services", path: "/services/" }, { name: service.name, path: service.path }])} />
     <JsonLd data={{
@@ -59,30 +78,73 @@ export function ServicePage({ service }: { service: Service }) {
       provider: { "@id": `${business.origin}/#business` },
       areaServed: ["Santa Clara County", "San Mateo County"].map(name => ({ "@type": "AdministrativeArea", name })),
     }} />
-    <PageHero label="RESIDENTIAL SERVICES" title={title} description={service.introduction} photo={service.photo} items={[{ title: "Services", href: "/services/" }, { title: service.name }]}>
+    <PageHero reviews label="RESIDENTIAL SERVICES" title={title} description={service.introduction} photo={service.photo} items={[{ title: "Services", href: "/services/" }, { title: service.name }]}>
       <EstimateLink href={href} className={className}>{label}</EstimateLink><PhoneLink />
     </PageHero>
-    {service.offerings ? <section className="section section-tint" aria-labelledby="indoor-air-quality-services"><div className="container-page">
-      <h2 className="sr-only" id="indoor-air-quality-services">Indoor air quality services</h2>
-      <ServiceOfferingCards items={service.offerings} href={business.booking} label={bookingLabel} />
-    </div></section> : <>
-      <section className="section"><div className="container-page"><SectionHeading title="What we look at" /><DetailsGrid items={service.benefits} /></div></section>
-      <section className="section section-tint"><div className="container-page">
-        <SectionHeading title="How the service works" />
-        <Process items={service.process} />
-        {laborWarrantyServices.has(service.id) && <ServiceCallout content={laborWarranty} icon={ShieldCheck} id="labor-warranty-heading" />}
-        {service.promotion && <ServiceCallout content={service.promotion} icon={Zap} id="service-promotion-heading" />}
-      </div></section>
-    </>}
-    <section className="section"><div className="container-page"><SectionHeading title="Common questions" /><Questions items={service.faqs} /></div></section>
-    <section className="section section-tint"><div className="container-page split">
+
+    <section className="section section-tint service-tint"><div className="container-page service-overview">
+      <div>
+        <SectionHeading title={overview.heading} />
+        {overview.link && <Link className="text-link mt-4" href={overview.link.href}>{overview.link.label}</Link>}
+      </div>
+      <div className="content-copy">{overview.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
+    </div></section>
+
+    <section className="section"><div className="container-page">
+      <SectionHeading title={benefits.heading} />
+      <DetailsGrid items={benefits.items} className={benefits.items.length === 4 ? "details-grid--pairs" : undefined} />
+    </div></section>
+
+    <section className="section section-tint service-tint"><div className="container-page split service-fit">
+      <SectionHeading title={fit.heading}>{fit.intro}</SectionHeading>
+      <ul className="fit-list">{fit.items.map(item => <li key={item.title}><h3>{item.title}</h3><p>{item.description}</p></li>)}</ul>
+    </div></section>
+
+    <section className="section" aria-labelledby="service-options-heading"><div className="container-page">
+      <SectionHeading id="service-options-heading" title={options.heading}>{options.intro}</SectionHeading>
+      {service.offerings
+        ? <div className="mt-8"><ServiceOfferingCards items={service.offerings} href={business.booking} label={bookingLabel} /></div>
+        : options.items && <DetailsGrid items={options.items} className={options.items.length === 4 ? "details-grid--pairs" : undefined} />}
+    </div></section>
+
+    <section className="section section-tint service-tint"><div className="container-page">
+      <SectionHeading title="How the service works" />
+      <Process items={service.process} className={service.process.length === 4 ? "process-list--four" : undefined} />
+    </div></section>
+
+    {projects.length > 0 && <section className="section"><div className="container-page">
+      <div className="heading-row">
+        <SectionHeading title={service.projectsHeading!}>Completed Cozy House projects. Select a photo to view it full size.</SectionHeading>
+        <Link className="text-link" href="/projects/">View all projects</Link>
+      </div>
+      <ProjectGallery service={service.id} />
+      {service.rebates && <ServiceCallout content={service.rebates} id="service-rebates-heading" />}
+    </div></section>}
+
+    {service.rebates && projects.length === 0 && <section className="compact-section"><div className="container-page">
+      <ServiceCallout content={service.rebates} id="service-rebates-heading" />
+    </div></section>}
+
+    <section className="section section-tint service-tint"><div className="container-page">
+      <div className="split service-fit">
+        <div>
+          <SectionHeading title="Why Choose Cozy House?">A licensed San Jose contractor serving homeowners across Santa Clara County and San Mateo County.</SectionHeading>
+          <Link className="text-link mt-4" href={routes.license}>License & insurance details</Link>
+        </div>
+        <DetailsGrid items={reasonsFor(service)} className="benefit-grid" />
+      </div>
+      {laborWarrantyServices.has(service.id) && <ServiceCallout content={laborWarranty} icon={ShieldCheck} id="labor-warranty-heading" />}
+    </div></section>
+
+    <section className="section"><div className="container-page"><SectionHeading title={`Questions About ${service.name}`} /><Questions items={service.faqs} /></div></section>
+    <ServiceAreaSection><div className="container-page split">
       <div>
         <SectionHeading title="Service near you">Cozy House serves homeowners in San Jose, across Santa Clara County and on the Peninsula.</SectionHeading>
         <Link className="text-link mt-4" href={routes.serviceAreas}>View All Service Areas</Link>
       </div>
       <AreaLinks items={cities.filter(city => city.major && ["san-jose", "santa-clara", "sunnyvale", "palo-alto", "redwood-city", "san-mateo"].includes(city.slug))} />
-    </div></section>
+    </div></ServiceAreaSection>
     <section className="section"><div className="container-page"><SectionHeading title="Related services" /><ServiceCards items={service.related.map(getService)} /></div></section>
-    <ContactBand title={`Ask us about ${service.name.toLowerCase()}.`} href={href} estimateLabel={label} estimateClassName={className} />
+    <ContactBand title={service.cta.title} description={service.cta.description} href={finalAction.href} estimateLabel={finalAction.label} estimateClassName={finalAction.className} />
   </>;
 }

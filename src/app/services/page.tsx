@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { serviceCities } from "@/content/cities";
 import { routes, serviceRegion } from "@/content/site";
-import { AreaLinks } from "@/components/area-links";
-import { Reviews } from "@/components/projects";
+import { AreaLinks, ServiceAreaSection } from "@/components/area-links";
+import { CustomerReviews } from "@/components/projects";
 import { ServiceCards } from "@/components/service-cards";
 import { ContactBand, DetailsGrid, EstimateLink, JsonLd, PageHero, SectionHeading } from "@/components/ui";
 import { breadcrumbs, metadata as pageMetadata } from "@/lib/seo";
@@ -17,7 +17,7 @@ export default function ServicesPage() {
     <section className="section" id="services"><div className="container-page"><SectionHeading title="Find the service you need" /><ServiceCards />
       <Link className="text-link mt-4" href={routes.repairGuide}>Help me choose an HVAC repair service</Link>
     </div></section>
-    <section className="section section-tint service-advantages"><div className="container-page">
+    <section className="section service-advantages"><div className="container-page">
       <SectionHeading title="Why Choose Cozy House?" />
       <DetailsGrid items={[
         { title: "Licensed & insured", description: "Cozy House Forever Corporation holds California contractor license #1119224. See our license page for verification and insurance contact details." },
@@ -27,11 +27,11 @@ export default function ServicesPage() {
       ]} />
       <Link className="text-link mt-4" href="/fully-insured-and-licensed/">License & insurance details</Link>
     </div></section>
-    <Reviews />
-    <section className="section"><div className="container-page split">
+    <CustomerReviews />
+    <ServiceAreaSection><div className="container-page split">
       <div><SectionHeading title="Service Areas">Explore heating, cooling, and electrical services in your Santa Clara County or San Mateo County community.</SectionHeading><Link className="text-link mt-4" href="/service-areas/">See all service areas</Link></div>
       <AreaLinks items={serviceCities} />
-    </div></section>
+    </div></ServiceAreaSection>
     <ContactBand title="Let’s Talk About Your Home" description="Planning a new HVAC installation, replacing an older system, or upgrading your electrical panel? Contact Cozy House for a free estimate." />
   </>;
 }

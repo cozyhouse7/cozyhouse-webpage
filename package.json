@@ -11,7 +11,8 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "preview": "next start --hostname 127.0.0.1 --port 3100",
-    "test:browser": "node scripts/browser-check.mjs"
+    "test:browser": "node scripts/browser-check.mjs",
+    "test:inquiry": "node --no-warnings --import ./scripts/support/register-ts.mjs scripts/inquiry-api-check.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

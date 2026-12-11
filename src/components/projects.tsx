@@ -1,45 +1,58 @@
 import { SiteLink } from "@/components/site-link";
 import Image from "next/image";
-import Link from "next/link";
 import { MessageSquareText, Star } from "lucide-react";
-import { projects, reviews } from "@/content/projects";
+import Link from "next/link";
+import { projectGallery, reviews } from "@/content/projects";
 import { getService } from "@/content/services";
 import { business } from "@/content/site";
 import { PhotoFrame, SectionHeading } from "./ui";
-import { ServiceSymbol } from "./service-cards";
+import { ReviewRatings } from "./review-ratings";
+import { ProjectLightboxGrid } from "./project-lightbox";
+import type { Photo, ServiceIcon } from "@/content/types";
 
 const reviewDateFormatter = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
 
-export function ProjectCards({ fullCardLink = false }: { fullCardLink?: boolean }) {
-  return <div className="projects-grid">{projects.map(project => {
-    const service = getService(project.category);
-    return <article className={fullCardLink ? "project-card project-card-linked" : "project-card"} key={project.slug}>
-      {project.photos[0] ? <PhotoFrame className="project-photo" photo={project.photos[0]} layoutSizes="(min-width: 1024px) 32vw, 100vw" /> : <div className="project-icon"><ServiceSymbol id={project.category} size={26} /></div>}
-      <div className="project-copy">
-        <p className="eyebrow">{service.name}{project.location && ` · ${project.location}`}</p>
-        <h3><Link href={`/projects/${project.slug}/`}>{project.title}</Link></h3>
-        <p>{project.description}</p>
-        <SiteLink href={project.source} className="source-link">{project.sourceLabel}</SiteLink>
-      </div>
-    </article>;
-  })}</div>;
+// Completed Projects: the standard project card with the installation photo as its background and white text over a dark gradient.
+// `limit` shows only the newest projects (the homepage uses 3); the Our Work page shows them all.
+// Largest prepared version of a project photo for the lightbox (the 1280px WebP when one exists).
+const largePhoto = (photo: Photo) => photo.sizes?.includes(1280) ? photo.src.replace(/-\d+\.webp$/, "-1280.webp") : photo.src;
+
+/** Completed projects for one service, from the same shared gallery data. */
+export const projectsFor = (service: ServiceIcon) => projectGallery.filter(item => item.serviceId === service);
+
+export function ProjectGallery({ limit, service }: { limit?: number; service?: ServiceIcon }) {
+  const items = (service ? projectsFor(service) : projectGallery).slice(0, limit);
+  return <ProjectLightboxGrid photos={items.map(item => ({ src: largePhoto(item.photo), alt: item.photo.alt, title: item.title }))}>{items.map((item, index) => <article key={item.title} className="project-card project-card--photo">
+    <PhotoFrame photo={item.photo} className="project-card-bg" layoutSizes="(min-width: 850px) 400px, (min-width: 651px) 50vw, 100vw" />
+    {/* The photo is the button: it covers the card under the text; the service link stays clickable above it. */}
+    <button type="button" className="project-card-open" data-lightbox-index={index} aria-haspopup="dialog" aria-label={`View larger photo: ${item.title}`} />
+    <div className="project-copy">
+      <p className="eyebrow"><Link className="project-service-link" href={getService(item.serviceId).path}>{item.service}</Link></p>
+      <h3>{item.title}</h3>
+      <p>{item.scope}</p>
+    </div>
+  </article>)}</ProjectLightboxGrid>;
 }
 
-export function Reviews({ detailed = false }: { detailed?: boolean }) {
+/**
+ * Customer Reviews: one section, one review list (`reviews` in content/projects.ts), used on every page that shows
+ * reviews (homepage, Our Work, All Services). Light-blue band, Google logo, date, excerpt, name and stars per card.
+ */
+export function CustomerReviews() {
   const reviewUrl = directReviewUrl();
-  return <section className="section reviews-section" id="reviews"><div className="container-page">
-    <div className="heading-row"><SectionHeading label="GOOGLE REVIEWS" title="Customer Reviews" /><SiteLink className="button button-outline" href={reviewUrl}><MessageSquareText size={18} aria-hidden="true" /> Leave a Google Review</SiteLink></div>
+  return <section className="section reviews-section section-feature section-band" id="reviews"><div className="container-page">
+    <div className="heading-row reviews-heading-row"><div><SectionHeading title="Customer Reviews" /><ReviewRatings /></div><SiteLink className="button button-outline" href={reviewUrl}><MessageSquareText size={18} aria-hidden="true" /> Leave a Google Review</SiteLink></div>
     <div className="projects-grid">{reviews.map(review => <figure className="review-card" key={review.name}>
       <div className="review-top">
         <Image src="/images/google.svg" width={22} height={22} alt="Google" />
-        <time dateTime={review.date}>{detailed ? reviewDateFormatter.format(new Date(review.date)) : review.displayDate}</time>
+        <time dateTime={review.date}>{reviewDateFormatter.format(new Date(review.date))}</time>
       </div>
-      <blockquote><p>“{detailed ? review.excerpt : review.text}”</p></blockquote>
-      <figcaption className={detailed ? "review-author" : undefined}>
+      <blockquote><p>“{review.excerpt}”</p></blockquote>
+      <figcaption className="review-author">
         {review.name}
-        {detailed && <span className="review-stars" role="img" aria-label={`${review.rating} out of 5 stars`}>
+        <span className="review-stars" role="img" aria-label={`${review.rating} out of 5 stars`}>
           {Array.from({ length: review.rating }, (_, index) => <Star key={index} size={14} fill="currentColor" aria-hidden="true" />)}
-        </span>}
+        </span>
       </figcaption>
     </figure>)}</div>
     <SiteLink href={business.review} className="text-link review-all">Read More Google Reviews</SiteLink>
