@@ -35,8 +35,8 @@ function lightboxSet(items: GalleryProject[]) {
 }
 const openLabel = (item: GalleryProject) => `View larger photo: ${item.photo.alt}${item.more?.length ? ` (${item.more.length + 1} photos)` : ""}`;
 
-export function ProjectGallery({ limit, service }: { limit?: number; service?: ServiceIcon }) {
-  const items = (service ? projectsFor(service) : projectGallery).slice(0, limit);
+export function ProjectGallery({ limit, service, brand }: { limit?: number; service?: ServiceIcon; brand?: GalleryProject["brand"] }) {
+  const items = (service ? projectsFor(service) : projectGallery).filter(item => !brand || item.brand === brand).slice(0, limit);
   const { photos, first } = lightboxSet(items);
   return <ProjectLightboxGrid photos={photos}>{items.map((item, index) => <article key={item.photo.src} className="project-card project-card--photo">
     <PhotoFrame photo={item.photo} className="project-card-bg" layoutSizes="(min-width: 850px) 400px, (min-width: 651px) 50vw, 100vw" />

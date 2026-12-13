@@ -15,8 +15,9 @@ type Project = {
 
 /* Completed Projects on /projects/: the owner's own installation photos as card backgrounds, with the
    owner-supplied service, title and scope of work. Newest first: the homepage shows the first three.
-   Add a project by adding an entry at the top. `more` holds further photos of the same installation for the viewer. */
-export type GalleryProject = { service: string; serviceId: ServiceIcon; title: string; scope: string; photo: Photo; more?: Photo[] };
+   Add a project by adding an entry at the top. `more` holds further photos of the same installation for the viewer.
+   `brand` marks installations whose photos show the manufacturer's equipment (the Mitsubishi Diamond Contractor page lists them). */
+export type GalleryProject = { service: string; serviceId: ServiceIcon; title: string; scope: string; photo: Photo; more?: Photo[]; brand?: "mitsubishi" };
 export const projectGallery: GalleryProject[] = [
   {
     service: "Heat Pump Water Heater Installation",
@@ -39,6 +40,7 @@ export const projectGallery: GalleryProject[] = [
     title: "Heat Pump Installation",
     scope: "Professional installation of a residential electric heat pump heating and cooling system.",
     photo: { src: "/images/project-heat-pump-sided-wall-960.webp", alt: "Completed heat pump outdoor unit on a stone pad beside a sided wall, with the electrical disconnect and covered line set", position: "30% 100%", sizes: [640, 960, 1280] },
+    brand: "mitsubishi",
   },
   {
     service: "Heat Pump Installation",
@@ -46,6 +48,7 @@ export const projectGallery: GalleryProject[] = [
     title: "Heat Pump Installation",
     scope: "Professional installation of a residential electric heat pump heating and cooling system.",
     photo: { src: "/images/project-heat-pump-patio-960.webp", alt: "Completed heat pump outdoor unit on a concrete pad on a tiled side patio", position: "45% 100%", sizes: [640, 960, 1280] },
+    brand: "mitsubishi",
   },
   {
     service: "Heat Pump Installation",
@@ -53,6 +56,7 @@ export const projectGallery: GalleryProject[] = [
     title: "Heat Pump Installation",
     scope: "Professional installation of a residential electric heat pump heating and cooling system.",
     photo: { src: "/images/project-heat-pump-air-handler-960.webp", alt: "New heat pump air handler in an attic, set on a drain pan and connected to insulated ductwork and refrigerant lines", position: "50% 50%", sizes: [640, 960, 1280] },
+    brand: "mitsubishi",
   },
   {
     service: "Heat Pump Water Heater Installation",
@@ -74,6 +78,7 @@ export const projectGallery: GalleryProject[] = [
     title: "Mitsubishi Heat Pump Installation",
     scope: "Replaced an existing gas furnace with a Mitsubishi electric heat pump system.",
     photo: { src: "/images/heat-pump-installation-hero-960.webp", alt: "Completed Mitsubishi Electric outdoor heat pump installation beside a home", position: "45% 40%", sizes: [640, 960, 1280] },
+    brand: "mitsubishi",
   },
   {
     service: "Ductless Mini Split Installation",
@@ -81,6 +86,7 @@ export const projectGallery: GalleryProject[] = [
     title: "Multi-Room Mini Split Installation",
     scope: "Installed a Mitsubishi ductless mini split system for efficient heating and cooling.",
     photo: { src: "/images/mini-split-installation-960.webp", alt: "Completed ductless mini split indoor unit mounted high on a finished room wall", position: "50% 12%", sizes: [640, 960, 1280] },
+    brand: "mitsubishi",
   },
   {
     service: "Furnace Installation & Replacement",

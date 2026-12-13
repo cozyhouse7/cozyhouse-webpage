@@ -1,6 +1,7 @@
 import { SiteLink } from "@/components/site-link";
 import Image from "next/image";
 import { MitsubishiLogos } from "@/components/mitsubishi-logos";
+import { ProjectGallery } from "@/components/projects";
 import { ServiceCard } from "@/components/service-cards";
 import { ContactBand, DetailsGrid, JsonLd, PageHero, SectionHeading } from "@/components/ui";
 import { getService } from "@/content/services";
@@ -91,6 +92,15 @@ export default function MitsubishiDiamondContractorPage() {
       </SectionHeading>
       <p className="section-intro">Cozy House also offers extended labor warranty options on qualifying installations. Manufacturer parts warranties and labor warranties are separate, and coverage terms may vary.</p>
       <SiteLink className="text-link mt-4" href="https://www.mitsubishicomfort.com/register-your-product">Mitsubishi Electric warranty and registration information</SiteLink>
+    </div></section>
+
+    <section className="section" aria-labelledby="mitsubishi-installations-heading"><div className="container-page">
+      <div className="heading-row">
+        <SectionHeading id="mitsubishi-installations-heading" title="Our Mitsubishi Electric Installations">
+          Explore real Mitsubishi Electric heating and cooling systems professionally installed by Cozy House throughout the Bay Area.
+        </SectionHeading>
+      </div>
+      <ProjectGallery brand="mitsubishi" limit={6} />
     </div></section>
 
     <ContactBand

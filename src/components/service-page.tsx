@@ -11,7 +11,7 @@ import { breadcrumbs, metadata } from "@/lib/seo";
 import { AreaLinks, ServiceAreaSection } from "./area-links";
 import { ServiceProjects, projectsFor } from "./projects";
 import { ServiceCards, ServiceOfferingCards } from "./service-cards";
-import { ContactBand, DetailsGrid, EstimateLink, JsonLd, PageHero, PhoneLink, Process, Questions, SectionHeading } from "./ui";
+import { ContactBand, DetailsGrid, EstimateLink, JsonLd, PageHero, PhoneLink, PhotoFrame, Process, Questions, SectionHeading } from "./ui";
 import { ActionBar, CitySearch, FaqTools, FitChecklist, RebateZipCheck, SectionNav } from "./service-interactions";
 import type { ReactNode } from "react";
 
@@ -125,12 +125,18 @@ export function ServicePage({ service }: { service: Service }) {
     <ActionBar><EstimateLink href={href}>{label}</EstimateLink><PhoneLink className="button button-outline action-bar-call" ariaLabel={`Call ${business.phone}`} label={<span className="sr-only">Call</span>} /></ActionBar>
 
     {/* With project photos, the intro sits on white and the cream projects band follows it, so bands still alternate. */}
-    <section id="overview" className={projects.length ? "section" : "section section-tint service-tint"}><div className="container-page service-overview">
-      <div>
-        <SectionHeading title={overview.heading} />
-        {overview.link && <Link className="text-link mt-4" href={overview.link.href}>{overview.link.label}</Link>}
+    <section id="overview" className={projects.length ? "section" : "section section-tint service-tint"}><div className="container-page">
+      {service.featurePhoto && <figure className="service-feature-photo">
+        <PhotoFrame photo={service.featurePhoto.photo} layoutSizes="(min-width: 1240px) 1168px, 100vw" />
+        <figcaption>{service.featurePhoto.caption}</figcaption>
+      </figure>}
+      <div className="service-overview">
+        <div>
+          <SectionHeading title={overview.heading} />
+          {overview.link && <Link className="text-link mt-4" href={overview.link.href}>{overview.link.label}</Link>}
+        </div>
+        <div className="content-copy">{overview.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
       </div>
-      <div className="content-copy">{overview.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
     </div></section>
 
     {projects.length > 0 && <div id="projects"><ServiceProjects service={service.id} heading={service.projectsHeading!} /></div>}

@@ -40,6 +40,8 @@ export type Service = {
   process: Detail[];
   /** Heading for the filtered project gallery; the gallery only renders when matching projects exist. */
   projectsHeading?: string;
+  /** Large completed-installation photo shown at the top of the overview, uncropped, with a short caption. */
+  featurePhoto?: { photo: Photo; caption: string };
   rebates?: ServicePromotion;
   cta: { title: string; description: string };
   faqs: FAQ[];
