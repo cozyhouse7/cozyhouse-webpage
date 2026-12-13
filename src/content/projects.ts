@@ -15,8 +15,45 @@ type Project = {
 
 /* Completed Projects on /projects/: the owner's own installation photos as card backgrounds, with the
    owner-supplied service, title and scope of work. Newest first: the homepage shows the first three.
-   Add a project by adding an entry at the top. */
-export const projectGallery: { service: string; serviceId: ServiceIcon; title: string; scope: string; photo: Photo }[] = [
+   Add a project by adding an entry at the top. `more` holds further photos of the same installation for the viewer. */
+export type GalleryProject = { service: string; serviceId: ServiceIcon; title: string; scope: string; photo: Photo; more?: Photo[] };
+export const projectGallery: GalleryProject[] = [
+  {
+    service: "Heat Pump Water Heater Installation",
+    serviceId: "water-heater",
+    title: "Heat Pump Water Heater Installation",
+    scope: "Professional installation of an energy-efficient electric heat pump water heater.",
+    photo: { src: "/images/project-hpwh-utility-room-960.webp", alt: "Completed heat pump water heater installation in a utility room, with an expansion tank and copper water lines above the tank", position: "55% 40%", sizes: [640, 960, 1280] },
+  },
+  {
+    service: "Heat Pump Installation",
+    serviceId: "heat-pump",
+    title: "Heat Pump Installation",
+    scope: "Professional installation of a residential electric heat pump heating and cooling system.",
+    photo: { src: "/images/project-heat-pump-garden-side-960.webp", alt: "Completed heat pump outdoor unit on a concrete pad beside a stucco wall", position: "50% 55%", sizes: [640, 960, 1280] },
+    more: [{ src: "/images/project-heat-pump-garden-side-wide-960.webp", alt: "The same heat pump outdoor unit along the side of the house, with its electrical disconnect and line set on the wall", position: "50% 60%", sizes: [640, 960, 1280] }],
+  },
+  {
+    service: "Heat Pump Installation",
+    serviceId: "heat-pump",
+    title: "Heat Pump Installation",
+    scope: "Professional installation of a residential electric heat pump heating and cooling system.",
+    photo: { src: "/images/project-heat-pump-sided-wall-960.webp", alt: "Completed heat pump outdoor unit on a stone pad beside a sided wall, with the electrical disconnect and covered line set", position: "30% 100%", sizes: [640, 960, 1280] },
+  },
+  {
+    service: "Heat Pump Installation",
+    serviceId: "heat-pump",
+    title: "Heat Pump Installation",
+    scope: "Professional installation of a residential electric heat pump heating and cooling system.",
+    photo: { src: "/images/project-heat-pump-patio-960.webp", alt: "Completed heat pump outdoor unit on a concrete pad on a tiled side patio", position: "45% 100%", sizes: [640, 960, 1280] },
+  },
+  {
+    service: "Heat Pump Installation",
+    serviceId: "heat-pump",
+    title: "Heat Pump Installation",
+    scope: "Professional installation of a residential electric heat pump heating and cooling system.",
+    photo: { src: "/images/project-heat-pump-air-handler-960.webp", alt: "New heat pump air handler in an attic, set on a drain pan and connected to insulated ductwork and refrigerant lines", position: "50% 50%", sizes: [640, 960, 1280] },
+  },
   {
     service: "Heat Pump Water Heater Installation",
     serviceId: "water-heater",

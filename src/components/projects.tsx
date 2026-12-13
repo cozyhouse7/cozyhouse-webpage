@@ -2,7 +2,7 @@ import { SiteLink } from "@/components/site-link";
 import Image from "next/image";
 import { MessageSquareText, Star } from "lucide-react";
 import Link from "next/link";
-import { projectGallery, reviews } from "@/content/projects";
+import { projectGallery, reviews, type GalleryProject } from "@/content/projects";
 import { getService } from "@/content/services";
 import { business } from "@/content/site";
 import { PhotoFrame, SectionHeading } from "./ui";
@@ -20,12 +20,28 @@ const largePhoto = (photo: Photo) => photo.sizes?.includes(1280) ? photo.src.rep
 /** Completed projects for one service, from the same shared gallery data. */
 export const projectsFor = (service: ServiceIcon) => projectGallery.filter(item => item.serviceId === service);
 
+/**
+ * Every photo of the given projects in order, for one viewer, plus the index of each project's first photo.
+ * A project with several photos (`more`) opens on its card photo and the arrows continue through the rest.
+ */
+function lightboxSet(items: GalleryProject[]) {
+  const photos: { src: string; alt: string; title: string }[] = [];
+  const first = items.map(item => {
+    const start = photos.length;
+    for (const photo of [item.photo, ...(item.more ?? [])]) photos.push({ src: largePhoto(photo), alt: photo.alt, title: item.title });
+    return start;
+  });
+  return { photos, first };
+}
+const openLabel = (item: GalleryProject) => `View larger photo: ${item.photo.alt}${item.more?.length ? ` (${item.more.length + 1} photos)` : ""}`;
+
 export function ProjectGallery({ limit, service }: { limit?: number; service?: ServiceIcon }) {
   const items = (service ? projectsFor(service) : projectGallery).slice(0, limit);
-  return <ProjectLightboxGrid photos={items.map(item => ({ src: largePhoto(item.photo), alt: item.photo.alt, title: item.title }))}>{items.map((item, index) => <article key={item.title} className="project-card project-card--photo">
+  const { photos, first } = lightboxSet(items);
+  return <ProjectLightboxGrid photos={photos}>{items.map((item, index) => <article key={item.photo.src} className="project-card project-card--photo">
     <PhotoFrame photo={item.photo} className="project-card-bg" layoutSizes="(min-width: 850px) 400px, (min-width: 651px) 50vw, 100vw" />
     {/* The photo is the button: it covers the card under the text; the service link stays clickable above it. */}
-    <button type="button" className="project-card-open" data-lightbox-index={index} aria-haspopup="dialog" aria-label={`View larger photo: ${item.title}`} />
+    <button type="button" className="project-card-open" data-lightbox-index={first[index]} aria-haspopup="dialog" aria-label={openLabel(item)} />
     <div className="project-copy">
       <p className="eyebrow"><Link className="project-service-link" href={getService(item.serviceId).path}>{item.service}</Link></p>
       <h3>{item.title}</h3>
@@ -34,41 +50,42 @@ export function ProjectGallery({ limit, service }: { limit?: number; service?: S
   </article>)}</ProjectLightboxGrid>;
 }
 
-type GalleryItem = (typeof projectGallery)[number];
-const lightboxPhotos = (items: GalleryItem[]) => items.map(item => ({ src: largePhoto(item.photo), alt: item.photo.alt, title: item.title }));
-
 /**
- * Service pages: this service's completed project as a large feature (photo beside its details), then the other
- * recent projects as smaller cards so there are always several real examples. One viewer steps through all of them.
+ * Service pages: this service's newest completed project as a large feature (photo beside its details), then its
+ * other projects and the newest projects from other services as smaller cards, at least four, so there are always
+ * several real examples. One viewer steps through all of their photos.
  */
 export function ServiceProjects({ service, heading }: { service: ServiceIcon; heading: string }) {
-  const own = projectsFor(service);
-  const others = projectGallery.filter(item => item.serviceId !== service).slice(0, 4);
-  const opener = (item: GalleryItem, index: number) => <button type="button" className="project-card-open" data-lightbox-index={index} aria-haspopup="dialog" aria-label={`View larger photo: ${item.title}`} />;
-  const serviceLink = (item: GalleryItem) => <p className="eyebrow"><Link className="project-service-link" href={getService(item.serviceId).path}>{item.service}</Link></p>;
+  const [featured, ...moreOwn] = projectsFor(service);
+  // The newest project from each other service, so the tiles show a range of work.
+  const otherServices = projectGallery.filter((item, index) => item.serviceId !== service && projectGallery.findIndex(other => other.serviceId === item.serviceId) === index);
+  const tiles = [...moreOwn, ...otherServices].slice(0, Math.max(4, moreOwn.length));
+  const { photos, first } = lightboxSet([featured, ...tiles]);
+  const opener = (item: GalleryProject, index: number) => <button type="button" className="project-card-open" data-lightbox-index={first[index]} aria-haspopup="dialog" aria-label={openLabel(item)} />;
+  const serviceLink = (item: GalleryProject) => <p className="eyebrow"><Link className="project-service-link" href={getService(item.serviceId).path}>{item.service}</Link></p>;
   return <section className="section section-tint service-projects" aria-labelledby="service-projects-heading"><div className="container-page">
     <div className="heading-row">
       <SectionHeading id="service-projects-heading" title={heading}>Completed Cozy House projects. Select a photo to view it full size.</SectionHeading>
       <Link className="text-link" href="/projects/">View all projects</Link>
     </div>
-    <ProjectLightboxGrid photos={lightboxPhotos([...own, ...others])}>
-      {own.map((item, index) => <article key={item.title} className="project-card project-feature">
+    <ProjectLightboxGrid photos={photos}>
+      <article className="project-card project-feature">
         <div className="project-feature-media">
-          <PhotoFrame photo={item.photo} className="project-feature-photo" layoutSizes="(min-width: 1024px) 780px, 100vw" />
-          {opener(item, index)}
+          <PhotoFrame photo={featured.photo} className="project-feature-photo" layoutSizes="(min-width: 1024px) 780px, 100vw" />
+          {opener(featured, 0)}
         </div>
         <div className="project-copy">
-          {serviceLink(item)}
-          <h3>{item.title}</h3>
-          <p>{item.scope}</p>
+          {serviceLink(featured)}
+          <h3>{featured.title}</h3>
+          <p>{featured.scope}</p>
         </div>
-      </article>)}
-      {others.length > 0 && <div className="more-projects">
+      </article>
+      {tiles.length > 0 && <div className="more-projects">
         <h3>Recent Projects</h3>
-        <div className="more-projects-grid">{others.map((item, index) => <article key={item.title} className="project-tile">
+        <div className="more-projects-grid">{tiles.map((item, index) => <article key={item.photo.src} className="project-tile">
           <div className="project-tile-media">
             <PhotoFrame photo={item.photo} className="project-tile-photo" layoutSizes="(min-width: 1024px) 300px, 50vw" />
-            {opener(item, own.length + index)}
+            {opener(item, index + 1)}
           </div>
           {serviceLink(item)}
           <h4>{item.title}</h4>
