@@ -1,8 +1,8 @@
 import { SiteLink } from "@/components/site-link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ChevronRight, Phone } from "lucide-react";
+import { ChevronRight, Phone, type LucideIcon } from "lucide-react";
 import { business, routes } from "@/content/site";
 import { ReviewRatings } from "./review-ratings";
 import type { Detail, FAQ, Photo } from "@/content/types";
@@ -59,16 +59,29 @@ export function PageHero({ title, description, items, children, photo, photoLayo
   </div></section>;
 }
 
-export function DetailsGrid({ items, className }: { items: Detail[]; className?: string }) {
-  return <div className={className ? `details-grid ${className}` : "details-grid"}>{items.map(item => <article className="detail-card" key={item.title}><h3>{item.title}</h3><p>{item.description}</p></article>)}</div>;
+/** `icon` picks an optional decorative icon for each card (service pages use it for benefits and options). */
+export function DetailsGrid({ items, className, icon }: { items: Detail[]; className?: string; icon?: (item: Detail) => LucideIcon }) {
+  return <div className={className ? `details-grid ${className}` : "details-grid"}>{items.map(item => {
+    const Icon = icon?.(item);
+    return <article className="detail-card" key={item.title}>{Icon && <span className="detail-icon"><Icon size={22} aria-hidden="true" /></span>}<h3>{item.title}</h3><p>{item.description}</p></article>;
+  })}</div>;
 }
 
-export function Process({ items, className }: { items: Detail[]; className?: string }) {
-  return <ol className={className ? `process-list ${className}` : "process-list"}>{items.map((item, index) => <li key={item.title}><span className="process-step" aria-hidden="true">Step {index + 1}</span><h3>{item.title}</h3><p>{item.description}</p></li>)}</ol>;
+export function Process({ items, className, style }: { items: Detail[]; className?: string; style?: CSSProperties }) {
+  return <ol className={className ? `process-list ${className}` : "process-list"} style={style}>{items.map((item, index) => <li key={item.title}><span className="process-step" aria-hidden="true">Step {index + 1}</span><h3>{item.title}</h3><p>{item.description}</p></li>)}</ol>;
 }
 
-export function Questions({ items }: { items: FAQ[] }) {
-  return <div className="faq-list">{items.map(item => <details key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}</div>;
+/** Anchor id for one FAQ question, so a link can open its answer directly. */
+export const faqId = (question: string) => `faq-${question.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+
+/** `anchored` gives each question an id and a copy-link button; the buttons stay hidden until FaqTools (client) runs. */
+export function Questions({ items, anchored = false, id }: { items: FAQ[]; anchored?: boolean; id?: string }) {
+  return <div className="faq-list" id={id}>{items.map(item => {
+    const anchor = anchored ? faqId(item.question) : undefined;
+    return <details key={item.question} id={anchor}><summary>{item.question}</summary><p>{item.answer}</p>
+      {anchor && <div className="faq-tools" hidden><button type="button" className="faq-copy" data-faq-copy={anchor}>Copy link to this question</button></div>}
+    </details>;
+  })}</div>;
 }
 
 export function ContactBand({ title = "Let’s talk about your home.", description, href, estimateLabel, estimateClassName }: {

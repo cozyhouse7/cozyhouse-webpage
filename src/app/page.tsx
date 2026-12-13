@@ -29,10 +29,11 @@ export default function Home() {
       sameAs: [business.map, ...business.socials.map(item => item.href)],
       hasMap: business.map,
     }} />
+    {/* 1. What we do + the primary action (first mobile screen). */}
+    {/* One full-screen photo with the heading and actions over a dark shade, so the text keeps its contrast. */}
     <section className="home-hero" aria-labelledby="home-hero-title">
       <PhotoFrame photo={technicianPhoto} className="hero-photo" priority layoutSizes="100vw" />
-      <div className="hero-inner"><div className="hero-copy">
-        <p className="hero-eyebrow">San Jose HVAC &amp; electrification contractor</p>
+      <div className="container-page hero-inner"><div className="hero-copy">
         <h1 id="home-hero-title">Heating, Cooling &amp; Electrical Services in San Jose</h1>
         <p className="hero-description">Cozy House provides professional heating, cooling, heat pump, mini split, and electrical services throughout Santa Clara County and San Mateo County.</p>
         <div className="action-row">
@@ -49,12 +50,20 @@ export default function Home() {
         <li><Link href="/financing-rebates/"><strong>Rebate & financing guidance</strong><span>Check programs by ZIP</span></Link></li>
       </ul>
     </div>
-    <section className="section section-tint section-feature home-services" id="services"><div className="container-page">
+    {/* 2. Find a service. */}
+    <section className="section section-feature home-services" id="services"><div className="container-page">
       <div className="heading-row"><SectionHeading title="Our Services">Find the right repair, replacement, or upgrade for your home.</SectionHeading><Link className="button button-outline" href="/services/">All services</Link></div>
       <ServiceCards />
     </div></section>
+    {/* 3. Do you serve my city? Answered right after the service list. */}
+    <ServiceAreaSection className="service-area-home"><div className="container-page split">
+      <div><SectionHeading title="Local to the South Bay and Peninsula.">Based in San Jose and serving communities across Santa Clara and San Mateo counties.</SectionHeading><BayAreaLink /><Link className="button button-outline area-all" href="/service-areas/">See all service areas</Link></div>
+      <AreaLinks items={cities.filter(city => city.major)} />
+    </div></ServiceAreaSection>
+    {/* 4. Proof for visitors comparing providers: reviews, then company reasons and the partner credential. */}
+    <CustomerReviews />
     <section className="section section-feature about-section"><div className="container-page split">
-      <PhotoFrame photo={approachPhoto} className="about-photo" />
+      <PhotoFrame photo={crewPhoto} className="about-photo" layoutSizes="(min-width: 1024px) 46vw, 100vw" />
       <div className="about-copy">
         <SectionHeading title="Why Choose Cozy House?">Cozy House is a San Jose team that helps homeowners make practical decisions about heating, cooling and electrification. We start with the rooms you use and the equipment you already have.</SectionHeading>
         <DetailsGrid items={reasons} className="benefit-grid" />
@@ -65,20 +74,20 @@ export default function Home() {
       <h2 id="partner-heading"><Link href={routes.mitsubishiDiamondContractor}>Mitsubishi Electric Diamond Contractor</Link></h2>
       <MitsubishiLogos />
     </div></section>
-    <section className="section section-tint"><div className="container-page"><SectionHeading title="From first visit to final walkthrough" /><Process items={installationProcess} /></div></section>
-    <section className="rebate-home"><div className="container-page rebate-panel">
-      <div><h2>See what may help pay for your upgrade.</h2><p>Look up regional programs for heat pumps, water heaters and qualifying electrical work before you buy.</p></div>
-      <Link href="/financing-rebates/#zip-lookup" className="button button-primary">Check your ZIP code</Link>
-    </div></section>
     <section className="section section-feature home-projects"><div className="container-page">
       <div className="heading-row"><SectionHeading title="Recent Projects" /><Link className="button button-outline" href="/projects/">View projects</Link></div>
       <ProjectGallery limit={3} />
     </div></section>
-    <CustomerReviews />
-    <ServiceAreaSection className="service-area-home"><div className="container-page split">
-      <div><SectionHeading title="Local to the South Bay and Peninsula.">Based in San Jose and serving communities across Santa Clara and San Mateo counties.</SectionHeading><BayAreaLink /><Link className="button button-outline area-all" href="/service-areas/">See all service areas</Link></div>
-      <AreaLinks items={cities.filter(city => city.major)} />
-    </div></ServiceAreaSection>
+    {/* 5. What working with us looks like, beside the consultation photo it describes. */}
+    <section className="section section-tint home-process"><div className="container-page split process-split">
+      <PhotoFrame photo={approachPhoto} className="process-photo" layoutSizes="(min-width: 1024px) 46vw, 100vw" />
+      <div><SectionHeading title="From first visit to final walkthrough" /><Process items={installationProcess} className="process-list--stacked" /></div>
+    </div></section>
+    <section className="section rebate-home"><div className="container-page rebate-panel">
+      <div><h2>See what may help pay for your upgrade.</h2><p>Look up regional programs for heat pumps, water heaters and qualifying electrical work before you buy.</p></div>
+      <Link href="/financing-rebates/#zip-lookup" className="button button-outline">Check your ZIP code</Link>
+    </div></section>
+    {/* 6. Get in touch. */}
     <ContactSection><ContactForm source="home" services={inquiryServices} /></ContactSection>
   </div>;
 }

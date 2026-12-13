@@ -1,6 +1,7 @@
 import { SiteLink } from "@/components/site-link";
 import Image from "next/image";
 import { MitsubishiLogos } from "@/components/mitsubishi-logos";
+import { ProjectGallery } from "@/components/projects";
 import { ServiceCard } from "@/components/service-cards";
 import { ContactBand, DetailsGrid, JsonLd, PageHero, SectionHeading } from "@/components/ui";
 import { getService } from "@/content/services";
@@ -63,12 +64,21 @@ export default function MitsubishiDiamondContractorPage() {
       <MitsubishiLogos className="mt-8" />
     </div></section>
 
-    <section className="section section-tint service-advantages"><div className="container-page">
+    <section className="section section-tint" aria-labelledby="mitsubishi-installations-heading"><div className="container-page">
+      <div className="heading-row">
+        <SectionHeading id="mitsubishi-installations-heading" title="Our Mitsubishi Electric Installations">
+          Explore real Mitsubishi Electric heating and cooling systems professionally installed by Cozy House throughout the Bay Area.
+        </SectionHeading>
+      </div>
+      <ProjectGallery brand="mitsubishi" limit={6} />
+    </div></section>
+
+    <section className="section service-advantages"><div className="container-page">
       <SectionHeading title="Why Choose a Mitsubishi Diamond Contractor?" />
       <DetailsGrid items={benefits} />
     </div></section>
 
-    <section className="section"><div className="container-page">
+    <section className="section section-tint"><div className="container-page">
       <SectionHeading title="Mitsubishi Electric Systems We Install" />
       <ul className="product-grid">
         {systems.map(({ id, title, service, image, alt }) => <li key={id}>
@@ -85,7 +95,7 @@ export default function MitsubishiDiamondContractorPage() {
       </ul>
     </div></section>
 
-    <section className="section section-tint"><div className="container-page">
+    <section className="section"><div className="container-page">
       <SectionHeading title="Warranty Coverage – Up to 12 Years">
         Eligible Mitsubishi Electric systems may qualify for up to 12 years of manufacturer parts warranty coverage, subject to equipment eligibility, registration, and current manufacturer requirements.
       </SectionHeading>
