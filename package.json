@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "preview": "next start --hostname 127.0.0.1 --port 3100",
     "test:browser": "node scripts/browser-check.mjs",
+    "test:unit": "node --no-warnings --import ./scripts/support/register-ts.mjs --test scripts/assessment-check.mjs",
     "test:inquiry": "node --no-warnings --import ./scripts/support/register-ts.mjs scripts/inquiry-api-check.mjs"
   },
   "dependencies": {

@@ -17,6 +17,8 @@ export default {
         line: "#cccccc",
         blue: "#3e6ae1",
         accent: "#3e6ae1",
+        beige: "var(--beige)",
+        "brown-dark": "var(--brown-dark)",
       },
       borderRadius: { DEFAULT: "4px", card: "8px" },
       fontFamily: {

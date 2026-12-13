@@ -1,6 +1,7 @@
 import { SiteLink } from "@/components/site-link";
 import Link from "next/link";
 import { ArrowLeftRight, Droplets, Filter, Flame, House, LayoutGrid, Leaf, PiggyBank, RefreshCw, Ruler, Search, ShieldCheck, SlidersHorizontal, Snowflake, Thermometer, VolumeX, Wind, Wrench, Zap, type LucideIcon } from "lucide-react";
+import { assessments } from "@/content/assessments";
 import { cities, cityPath } from "@/content/cities";
 import { companyReasons } from "@/content/home";
 import { estimatePath, getService, repairServices } from "@/content/services";
@@ -12,7 +13,7 @@ import { ServiceProjects, projectsFor } from "./projects";
 import { ServiceCards, ServiceOfferingCards } from "./service-cards";
 import { ContactBand, DetailsGrid, EstimateLink, JsonLd, PageHero, PhoneLink, Process, Questions, SectionHeading } from "./ui";
 import { ActionBar, CitySearch, FaqTools, FitChecklist, RebateZipCheck, SectionNav } from "./service-interactions";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 /** Decorative icon for a benefit or option card, chosen from words in its title (first match wins). */
 const cardIcons: [RegExp, LucideIcon][] = [
@@ -139,9 +140,9 @@ export function ServicePage({ service }: { service: Service }) {
       <DetailsGrid items={benefits.items} icon={cardIcon} className={benefits.items.length === 4 ? "details-grid--pairs reveal-cards" : "reveal-cards"} />
     </div></section>
 
-    <section id="fit" className="section section-tint service-tint"><div className="container-page split service-fit">
+    <section id="fit" className="section section-tint service-tint"><div className="container-page split service-fit service-fit--assessment">
       <SectionHeading title={fit.heading}>{fit.intro}</SectionHeading>
-      <FitChecklist items={fit.items} intro={fit.intro}>{actions}</FitChecklist>
+      <FitChecklist items={fit.items} config={assessments[service.id]}>{actions}</FitChecklist>
     </div></section>
 
     <section id="options" className="section" aria-labelledby="service-options-heading"><div className="container-page">
@@ -153,7 +154,7 @@ export function ServicePage({ service }: { service: Service }) {
 
     <section id="process" className="section section-tint service-tint"><div className="container-page">
       <SectionHeading title="How the service works" />
-      <Process items={service.process} className={service.process.length === 4 ? "process-list--four process-list--timeline" : "process-list--timeline"} style={{ "--steps": service.process.length } as CSSProperties} />
+      <Process items={service.process} className={service.process.length === 4 ? "process-list--four process-list--timeline" : "process-list--timeline"} />
     </div></section>
 
     {service.rebates && <section id="rebates" className="compact-section"><div className="container-page">

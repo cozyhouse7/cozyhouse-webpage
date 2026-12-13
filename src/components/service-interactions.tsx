@@ -4,10 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
-import { Check, ChevronsDownUp, ChevronsUpDown, MapPin, Search } from "lucide-react";
+import { ArrowRight, Check, ChevronsDownUp, ChevronsUpDown, MapPin, RotateCcw, Search } from "lucide-react";
 import { SiteLink } from "@/components/site-link";
 import { lookupZip } from "@/content/rebates";
-import type { Detail } from "@/content/types";
+import type { FitItem } from "@/content/types";
+import { assess, defaultDisclaimer, emptyMessage, type AssessmentConfig } from "@/lib/assessment";
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** Height of the sticky site header plus the section bar, read from the page so it matches every breakpoint. */
@@ -89,7 +90,7 @@ export function ActionBar({ children }: { children: ReactNode }) {
       const heroGone = !heroActions || heroActions.getBoundingClientRect().bottom < stickyOffset();
       const endInView = [...document.querySelectorAll(".contact-band, .site-footer")].some(element => element.getBoundingClientRect().top < innerHeight);
       // The checklist summary already shows the same actions; a focused field means the visitor is typing.
-      const summaryInView = [...document.querySelectorAll(".fit-summary .action-row")].some(element => { const box = element.getBoundingClientRect(); return box.bottom > 0 && box.top < innerHeight; });
+      const summaryInView = [...document.querySelectorAll(".fit-result .action-row")].some(element => { const box = element.getBoundingClientRect(); return box.bottom > 0 && box.top < innerHeight; });
       const typing = Boolean(document.activeElement?.matches("input, select, textarea"));
       const blocked = document.documentElement.classList.contains("modal-open")
         || Boolean(document.querySelector(".mobile-menu[open], dialog[open], .privacy-banner"));
@@ -130,27 +131,49 @@ export function ActionBar({ children }: { children: ReactNode }) {
 /* ----------------------------------------------------------------------------------------------------------------
  * "Is it right for your home?" checklist: each situation is a toggle; picked ones are summarised with the actions.
  * ------------------------------------------------------------------------------------------------------------- */
-export function FitChecklist({ items, intro, children }: { items: Detail[]; intro?: string; children: ReactNode }) {
+export function FitChecklist({ items, config, children }: { items: FitItem[]; config: AssessmentConfig; children: ReactNode }) {
   const [picked, setPicked] = useState<string[]>([]);
   const base = useId();
-  const toggle = (title: string) => setPicked(current => current.includes(title) ? current.filter(item => item !== title) : [...current, title]);
-  const chosen = items.filter(item => picked.includes(item.title));
-  return <div className="fit-checklist">
-    <ul className="fit-list fit-list--interactive">{items.map((item, index) => {
-      const on = picked.includes(item.title);
-      return <li key={item.title} className={on ? "is-picked" : undefined}>
-        <h3><button type="button" aria-pressed={on} aria-describedby={`${base}-${index}`} onClick={() => toggle(item.title)}>
+  const list = useRef<HTMLUListElement>(null);
+  const toggle = (id: string) => setPicked(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
+  const reset = () => {
+    setPicked([]);
+    list.current?.querySelector("button")?.focus();
+  };
+  // Keep question order for the summary, whatever order the situations were picked in.
+  const chosen = items.filter(item => picked.includes(item.id));
+  const result = assess(config, chosen.map(item => item.id));
+  // Announce only the new heading, not the whole panel, each time the answers change.
+  const announcement = result.kind === "empty" ? (picked.length === 0 ? "" : emptyMessage) : `Recommendation: ${result.outcome.title}`;
+  return <div className="fit-assessment">
+    <ul ref={list} className="fit-list fit-list--interactive">{items.map((item, index) => {
+      const on = picked.includes(item.id);
+      return <li key={item.id} className={on ? "is-picked" : undefined}>
+        <h3><button type="button" aria-pressed={on} aria-describedby={`${base}-${index}`} data-fit={item.id} onClick={() => toggle(item.id)}>
           <span className="fit-check" aria-hidden="true">{on && <Check size={14} strokeWidth={3} />}</span>{item.title}
         </button></h3>
         <p id={`${base}-${index}`}>{item.description}</p>
       </li>;
     })}</ul>
-    <div className="fit-live" aria-live="polite">{chosen.length > 0 && <div className="fit-summary">
-      <p className="fit-summary-title">{chosen.length} of {items.length} match your home</p>
-      <ul>{chosen.map(item => <li key={item.title}><Check size={15} strokeWidth={3} aria-hidden="true" />{item.title}</li>)}</ul>
-      {intro && <p className="fit-summary-intro">{intro}</p>}
-      <div className="action-row">{children}</div>
-    </div>}</div>
+    <div className="fit-result" data-state={result.kind} data-rule={result.kind === "empty" ? undefined : result.rule}>
+      <p className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
+      {result.kind === "empty" ? <p className="fit-result-empty">{emptyMessage}</p> : <>
+        <p className="eyebrow">Preliminary recommendation</p>
+        <h3 className="fit-result-title">{result.outcome.title}</h3>
+        <p className="fit-result-body">{result.outcome.body}</p>
+        <p className="fit-result-next"><ArrowRight size={18} aria-hidden="true" /><span><strong>Recommended next step:</strong> {result.outcome.next}</span></p>
+        {result.also.length > 0 && <div className="fit-result-also">
+          <p>Also worth discussing at the visit:</p>
+          <ul>{result.also.map(title => <li key={title}>{title}</li>)}</ul>
+        </div>}
+        <p className="fit-result-basis"><span>Based on:</span> {chosen.map(item => item.title).join(" · ")}</p>
+        <div className="action-row">{children}</div>
+        <div className="fit-result-footer">
+          <p>{config.disclaimer ?? defaultDisclaimer}</p>
+          <button type="button" className="fit-reset" onClick={reset}><RotateCcw size={15} aria-hidden="true" />Reset</button>
+        </div>
+      </>}
+    </div>
   </div>;
 }
 

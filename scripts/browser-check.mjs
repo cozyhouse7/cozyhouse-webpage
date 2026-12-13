@@ -318,18 +318,40 @@ async function serviceInteractions(page, bookingHref) {
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "How the service works");
   await page.waitForFunction(() => document.querySelector("#process h2").getBoundingClientRect().top > document.querySelector(".section-nav").getBoundingClientRect().bottom);
 
+  // Assessment: the result depends on which situations are picked; keyboard toggles, deselect and Reset work.
   const fit = page.locator("#fit");
   const toggles = fit.locator(".fit-list button");
-  await toggles.nth(0).click();
-  await toggles.nth(1).press("Space");
-  assert.equal(await toggles.nth(1).getAttribute("aria-pressed"), "true");
-  const summary = fit.locator(".fit-summary");
-  assert.match(await summary.locator(".fit-summary-title").textContent(), /^2 of \d+ match your home$/);
-  assert.equal(await summary.getByRole("link", { name: "Book for a Free Estimate", exact: true }).getAttribute("href"), bookingHref);
-  assert.equal(await summary.locator("a[href^='tel:']").getAttribute("href"), "tel:+14088884959");
-  await toggles.nth(0).click();
-  await toggles.nth(1).click();
-  assert.equal(await summary.count(), 0, "Checklist summary clears with nothing picked");
+  const result = fit.locator(".fit-result");
+  const empty = "Select the situations that apply to your home to see a personalized recommendation.";
+  assert.equal(await result.locator(".fit-result-empty").textContent(), empty);
+  await fit.locator('[data-fit="aging"]').click();
+  assert.equal(await result.locator("h3").textContent(), "Consider a Heat Pump Replacement");
+  await fit.locator('[data-fit="reduce-gas"]').press("Space");
+  assert.equal(await fit.locator('[data-fit="reduce-gas"]').getAttribute("aria-pressed"), "true");
+  assert.equal(await result.locator("h3").textContent(), "Plan a Heat Pump Replacement and Gas-to-Electric Conversion");
+  assert.equal(await result.getByRole("link", { name: "Book for a Free Estimate", exact: true }).getAttribute("href"), bookingHref);
+  assert.equal(await result.locator("a[href^='tel:']").getAttribute("href"), "tel:+14088884959");
+  assert.match(await result.textContent(), /Recommendations are preliminary/);
+  await fit.locator('[data-fit="aging"]').press("Enter");
+  assert.equal(await result.locator("h3").textContent(), "Explore Electrification Options", "Deselecting updates the result");
+  await result.getByRole("button", { name: "Reset", exact: true }).click();
+  assert.equal(await result.locator(".fit-result-empty").textContent(), empty);
+  assert.equal(await toggles.evaluateAll(buttons => buttons.filter(button => button.getAttribute("aria-pressed") === "true").length), 0);
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.fit), "aging", "Reset returns focus to the first situation");
+  for (const servicePath of servicePaths) {
+    await page.goto(target + servicePath);
+    const buttons = page.locator("#fit .fit-list button");
+    const headings = [];
+    for (let index = 0; index < await buttons.count(); index++) {
+      await buttons.nth(index).click();
+      headings.push(await page.locator("#fit .fit-result h3").textContent());
+      await buttons.nth(index).click();
+    }
+    assert.equal(new Set(headings).size, headings.length, `${servicePath} gives a different recommendation for each situation`);
+    for (let index = 0; index < await buttons.count(); index++) await buttons.nth(index).click();
+    assert(await page.locator("#fit .fit-result h3").count(), `${servicePath} all situations selected`);
+  }
+  await page.goto(target + path);
 
   const faqs = page.locator("#service-faq-list details");
   await page.getByRole("button", { name: "Expand all", exact: true }).click();
@@ -383,7 +405,7 @@ async function serviceInteractions(page, bookingHref) {
   await page.evaluate(() => scrollTo(0, document.querySelector("#benefits").offsetTop));
   assert(!(await bar.isVisible()), "No action bar on desktop");
   await page.setViewportSize(viewport);
-  console.log("Service page section bar, phone action bar, fit checklist, FAQ tools, rebate ZIP check and city search passed.");
+  console.log("Service page section bar, phone action bar, assessments on every service page, FAQ tools, rebate ZIP check and city search passed.");
 }
 
 // Project photo lightbox: opens the full photo in a modal, locks page scroll, optional arrow-key stepping,
