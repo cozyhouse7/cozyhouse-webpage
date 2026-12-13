@@ -24,10 +24,6 @@ export const services: Service[] = [
       position: "45% 52%",
       sizes: [640, 960, 1280],
     },
-    featurePhoto: {
-      photo: { src: "/images/mitsubishi-heat-pump-feature-1280.webp", alt: "Completed Mitsubishi Electric outdoor heat pump on a concrete pad on a tiled side patio beside a home", sizes: [640, 960, 1280, 1600] },
-      caption: "Mitsubishi Electric Heat Pump Installation by Cozy House",
-    },
     overview: {
       heading: "Why Choose a Heat Pump?",
       paragraphs: [

@@ -646,12 +646,6 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .service-overview { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: start; }
 .service-overview .content-copy p:first-child { margin-top: 0; }
 .service-overview .content-copy p:last-child { margin-bottom: 0; }
-/* Featured installation photo (Heat Pump page): whole equipment visible, uncropped on a soft cream backdrop. */
-.service-feature-photo { margin: 0 0 clamp(2.5rem, 5vw, 4rem); }
-.service-feature-photo .photo-frame { aspect-ratio: 16 / 9; background: var(--cream-band); }
-.service-feature-photo .photo-frame img { object-fit: contain; }
-.service-feature-photo figcaption { margin-top: .75rem; color: var(--steel); font-size: .875rem; line-height: 1.5; }
-@media (max-width: 767px) { .service-feature-photo .photo-frame { aspect-ratio: 640 / 561; } }
 .split.service-fit { align-items: start; }
 .service-tint .detail-card, .service-tint .process-list li { background: #ffffff; }
 .fit-list { padding-inline: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--border); border-radius: 20px; background: #ffffff; box-shadow: var(--shadow-card); }
