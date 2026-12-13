@@ -29,7 +29,7 @@ export function ContactSection({ children, titled = true }: { children: ReactNod
       {titled ? <h2>Let’s talk about your home.</h2> : <h2>Talk to the Cozy House team</h2>}
       <p>Tell us about the rooms you can’t get comfortable, the equipment that needs attention or the upgrade you’re considering.</p>
       <ContactMethods />
-      {titled && <SiteLink className="button button-outline" href={business.booking}><CalendarDays size={17} aria-hidden="true" /> Book with Cozy House</SiteLink>}
+      {titled && <SiteLink className="button button-primary" href={business.booking}><CalendarDays size={17} aria-hidden="true" /> Book with Cozy House</SiteLink>}
       <BayAreaLink />
       <TrustList />
     </div>

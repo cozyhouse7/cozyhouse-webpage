@@ -34,6 +34,50 @@ export function ProjectGallery({ limit, service }: { limit?: number; service?: S
   </article>)}</ProjectLightboxGrid>;
 }
 
+type GalleryItem = (typeof projectGallery)[number];
+const lightboxPhotos = (items: GalleryItem[]) => items.map(item => ({ src: largePhoto(item.photo), alt: item.photo.alt, title: item.title }));
+
+/**
+ * Service pages: this service's completed project as a large feature (photo beside its details), then the other
+ * recent projects as smaller cards so there are always several real examples. One viewer steps through all of them.
+ */
+export function ServiceProjects({ service, heading }: { service: ServiceIcon; heading: string }) {
+  const own = projectsFor(service);
+  const others = projectGallery.filter(item => item.serviceId !== service).slice(0, 4);
+  const opener = (item: GalleryItem, index: number) => <button type="button" className="project-card-open" data-lightbox-index={index} aria-haspopup="dialog" aria-label={`View larger photo: ${item.title}`} />;
+  const serviceLink = (item: GalleryItem) => <p className="eyebrow"><Link className="project-service-link" href={getService(item.serviceId).path}>{item.service}</Link></p>;
+  return <section className="section section-tint service-projects" aria-labelledby="service-projects-heading"><div className="container-page">
+    <div className="heading-row">
+      <SectionHeading id="service-projects-heading" title={heading}>Completed Cozy House projects. Select a photo to view it full size.</SectionHeading>
+      <Link className="text-link" href="/projects/">View all projects</Link>
+    </div>
+    <ProjectLightboxGrid photos={lightboxPhotos([...own, ...others])}>
+      {own.map((item, index) => <article key={item.title} className="project-card project-feature">
+        <div className="project-feature-media">
+          <PhotoFrame photo={item.photo} className="project-feature-photo" layoutSizes="(min-width: 1024px) 780px, 100vw" />
+          {opener(item, index)}
+        </div>
+        <div className="project-copy">
+          {serviceLink(item)}
+          <h3>{item.title}</h3>
+          <p>{item.scope}</p>
+        </div>
+      </article>)}
+      {others.length > 0 && <div className="more-projects">
+        <h3>Recent Projects</h3>
+        <div className="more-projects-grid">{others.map((item, index) => <article key={item.title} className="project-tile">
+          <div className="project-tile-media">
+            <PhotoFrame photo={item.photo} className="project-tile-photo" layoutSizes="(min-width: 1024px) 300px, 50vw" />
+            {opener(item, own.length + index)}
+          </div>
+          {serviceLink(item)}
+          <h4>{item.title}</h4>
+        </article>)}</div>
+      </div>}
+    </ProjectLightboxGrid>
+  </div></section>;
+}
+
 /**
  * Customer Reviews: one section, one review list (`reviews` in content/projects.ts), used on every page that shows
  * reviews (homepage, Our Work, All Services). Light-blue band, Google logo, date, excerpt, name and stars per card.

@@ -290,10 +290,100 @@ async function navigation(page) {
   }
   console.log("Service links, primary CTAs, contact prefill, FAQ, footer contacts, keyboard navigation and rebate lookup passed.");
   await serviceActions(page, bookingHref);
+  await serviceInteractions(page, bookingHref);
   await airQualityChecks(page, bookingHref);
   await rebatesMenuChecks(page);
   await aboutMenuChecks(page);
   await mitsubishiChecks(page, bookingHref);
+}
+
+// Service page interactions: "On this page" bar, phone action bar, fit checklist, FAQ tools, rebate ZIP check, city search.
+async function serviceInteractions(page, bookingHref) {
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of servicePaths) {
+    await page.goto(target + path);
+    const nav = page.getByRole("navigation", { name: "On this page", exact: true });
+    const targets = await nav.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("href")));
+    assert(targets.length >= 7, `${path} section links`);
+    for (const hash of targets) assert.equal(await page.locator(`main ${hash}`).count(), 1, `${path} ${hash} target`);
+  }
+
+  const path = "/heating-heat-pump-installation/";
+  await page.goto(target + path);
+  const nav = page.getByRole("navigation", { name: "On this page", exact: true });
+  await nav.getByRole("link", { name: "Process", exact: true }).click();
+  await page.waitForFunction(() => document.querySelector(".section-nav a[aria-current]")?.textContent === "Process");
+  assert.equal(new URL(page.url()).hash, "#process");
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), "How the service works");
+  await page.waitForFunction(() => document.querySelector("#process h2").getBoundingClientRect().top > document.querySelector(".section-nav").getBoundingClientRect().bottom);
+
+  const fit = page.locator("#fit");
+  const toggles = fit.locator(".fit-list button");
+  await toggles.nth(0).click();
+  await toggles.nth(1).press("Space");
+  assert.equal(await toggles.nth(1).getAttribute("aria-pressed"), "true");
+  const summary = fit.locator(".fit-summary");
+  assert.match(await summary.locator(".fit-summary-title").textContent(), /^2 of \d+ match your home$/);
+  assert.equal(await summary.getByRole("link", { name: "Book for a Free Estimate", exact: true }).getAttribute("href"), bookingHref);
+  assert.equal(await summary.locator("a[href^='tel:']").getAttribute("href"), "tel:+14088884959");
+  await toggles.nth(0).click();
+  await toggles.nth(1).click();
+  assert.equal(await summary.count(), 0, "Checklist summary clears with nothing picked");
+
+  const faqs = page.locator("#service-faq-list details");
+  await page.getByRole("button", { name: "Expand all", exact: true }).click();
+  assert(await faqs.evaluateAll(items => items.every(item => item.open)), "Expand all opens every answer");
+  await page.getByRole("button", { name: "Collapse all", exact: true }).click();
+  assert(await faqs.evaluateAll(items => items.every(item => !item.open)), "Collapse all closes every answer");
+  const question = faqs.nth(3);
+  const anchor = await question.getAttribute("id");
+  await question.locator("summary").press("Enter");
+  await question.getByRole("button", { name: "Copy link to this question", exact: true }).click();
+  await question.getByRole("button", { name: "Link copied", exact: true }).waitFor();
+  await page.goto(target + path + "#" + anchor);
+  await page.waitForFunction(id => document.getElementById(id)?.open, anchor);
+
+  const rebates = page.locator("#rebates");
+  const zip = rebates.getByLabel("Service ZIP code");
+  await rebates.getByRole("button", { name: "Find programs", exact: true }).click();
+  assert.equal(await rebates.getByRole("alert").textContent(), "Enter a five-digit ZIP code.");
+  await zip.fill("94303");
+  await zip.press("Enter");
+  await rebates.getByRole("link", { name: /^City of Palo Alto Utilities View official programs/ }).waitFor();
+  assert.equal(await rebates.getByRole("link", { name: "Find rebates near you", exact: true }).getAttribute("href"), "/financing-rebates/#zip-lookup");
+  await checkLinkTargets(page);
+
+  const city = page.getByRole("combobox", { name: "Find your city or ZIP code", exact: true });
+  await city.fill("Fresno");
+  await city.press("Enter");
+  await page.getByText("That city or ZIP code isn’t on our service area list. See all service areas above.").waitFor();
+  await city.fill("sunn");
+  await city.press("ArrowDown");
+  assert.equal(await city.getAttribute("aria-expanded"), "true");
+  assert.match(await page.locator("[role=option][aria-selected=true]").textContent(), /^Sunnyvale/);
+  await city.press("Enter");
+  await page.waitForURL(target + "/service-areas/sunnyvale/");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(target + path);
+  const bar = page.locator(".action-bar");
+  assert.equal(await bar.getAttribute("data-visible"), "false", "Action bar waits for the hero buttons to leave");
+  await page.evaluate(() => scrollTo(0, document.querySelector("#benefits").offsetTop));
+  await page.waitForFunction(() => document.querySelector(".action-bar").dataset.visible === "true");
+  assert.equal(await bar.getByRole("link", { name: "Book for a Free Estimate", exact: true }).getAttribute("href"), bookingHref);
+  assert.equal(await bar.getByRole("link", { name: "Call (408) 888-4959", exact: true }).getAttribute("href"), "tel:+14088884959");
+  assert(await page.evaluate(() => getComputedStyle(document.body).paddingBottom !== "0px"), "Page makes room for the action bar");
+  await page.locator(".mobile-menu > summary").click();
+  await page.waitForFunction(() => document.querySelector(".action-bar").dataset.visible === "false");
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => document.querySelector(".contact-band").scrollIntoView());
+  await page.waitForFunction(() => document.querySelector(".action-bar").dataset.visible === "false");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.evaluate(() => scrollTo(0, document.querySelector("#benefits").offsetTop));
+  assert(!(await bar.isVisible()), "No action bar on desktop");
+  await page.setViewportSize(viewport);
+  console.log("Service page section bar, phone action bar, fit checklist, FAQ tools, rebate ZIP check and city search passed.");
 }
 
 // Project photo lightbox: opens the full photo in a modal, locks page scroll, optional arrow-key stepping,

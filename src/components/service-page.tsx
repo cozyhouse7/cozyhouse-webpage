@@ -1,16 +1,41 @@
 import { SiteLink } from "@/components/site-link";
 import Link from "next/link";
-import { ShieldCheck, type LucideIcon } from "lucide-react";
-import { cities } from "@/content/cities";
+import { ArrowLeftRight, Droplets, Filter, Flame, House, LayoutGrid, Leaf, PiggyBank, RefreshCw, Ruler, Search, ShieldCheck, SlidersHorizontal, Snowflake, Thermometer, VolumeX, Wind, Wrench, Zap, type LucideIcon } from "lucide-react";
+import { cities, cityPath } from "@/content/cities";
 import { companyReasons } from "@/content/home";
 import { estimatePath, getService, repairServices } from "@/content/services";
 import { business, routes, serviceRegion } from "@/content/site";
 import type { Detail, Service, ServicePromotion } from "@/content/types";
 import { breadcrumbs, metadata } from "@/lib/seo";
 import { AreaLinks, ServiceAreaSection } from "./area-links";
-import { ProjectGallery, projectsFor } from "./projects";
+import { ServiceProjects, projectsFor } from "./projects";
 import { ServiceCards, ServiceOfferingCards } from "./service-cards";
 import { ContactBand, DetailsGrid, EstimateLink, JsonLd, PageHero, PhoneLink, Process, Questions, SectionHeading } from "./ui";
+import { ActionBar, CitySearch, FaqTools, FitChecklist, RebateZipCheck, SectionNav } from "./service-interactions";
+import type { CSSProperties, ReactNode } from "react";
+
+/** Decorative icon for a benefit or option card, chosen from words in its title (first match wins). */
+const cardIcons: [RegExp, LucideIcon][] = [
+  [/quiet/i, VolumeX],
+  [/heating and cooling|one system|alternative/i, ArrowLeftRight],
+  [/filtration|particle|odor/i, Filter],
+  [/financ|rebate|incentive|cost|sav/i, PiggyBank],
+  [/conversion|replace/i, RefreshCw],
+  [/control|zone|individual|preference/i, SlidersHorizontal],
+  [/flexible|option|unit|configuration|cassette|floor|mixed/i, LayoutGrid],
+  [/water|moisture|condensate|humid|drain/i, Droplets],
+  [/electric|panel|circuit|load/i, Zap],
+  [/sizing|capacity|correct|matched/i, Ruler],
+  [/diagnos|inspect|cause|testing|find/i, Search],
+  [/repair|breakdown/i, Wrench],
+  [/efficien|energy|gas|wasted/i, Leaf],
+  [/air|duct|ventilat|exhaust|dust/i, Wind],
+  [/temperature|even|comfort/i, Thermometer],
+  [/cool|refrigerant|\bac\b/i, Snowflake],
+  [/heat|furnace|hybrid|flame|ignition/i, Flame],
+  [/safety|dependable|reliab|warranty|standard|performance/i, ShieldCheck],
+];
+const cardIcon = (item: Detail): LucideIcon => cardIcons.find(([pattern]) => pattern.test(item.title))?.[1] ?? House;
 
 const onlineEstimateServices = new Set<Service["id"]>([
   "heat-pump", "mini-split", "furnace", "ac", "water-heater", "panel", "ductwork", "indoor-air-quality",
@@ -24,7 +49,7 @@ const laborWarranty: ServicePromotion = {
   label: "Ask About Warranty Options",
 };
 
-function ServiceCallout({ content, icon: Icon, id }: { content: ServicePromotion; icon?: LucideIcon; id: string }) {
+function ServiceCallout({ content, icon: Icon, id, children }: { content: ServicePromotion; icon?: LucideIcon; id: string; children?: ReactNode }) {
   return <section className={Icon ? "service-callout" : "service-callout service-callout--plain"} aria-labelledby={id}>
     {Icon && <Icon size={22} aria-hidden="true" />}
     <div>
@@ -32,6 +57,7 @@ function ServiceCallout({ content, icon: Icon, id }: { content: ServicePromotion
       <p>{content.description}</p>
     </div>
     <SiteLink href={content.href} className="button button-outline">{content.label}</SiteLink>
+    {children}
   </section>;
 }
 
@@ -70,6 +96,19 @@ export function ServicePage({ service }: { service: Service }) {
   const title = `${service.heading ?? service.title} in ${serviceRegion}`;
   const projects = service.projectsHeading ? projectsFor(service.id) : [];
   const { overview, benefits, fit, options } = service;
+  // "On this page" links: short labels for the long section headings.
+  const sections = [
+    { id: "overview", label: "Overview" },
+    ...(projects.length ? [{ id: "projects", label: "Projects" }] : []),
+    { id: "benefits", label: "Benefits" },
+    { id: "fit", label: "Right for you?" },
+    { id: "options", label: "Options" },
+    { id: "process", label: "Process" },
+    { id: "why-cozy-house", label: "Why Cozy House" },
+    { id: "faq", label: "FAQ" },
+    { id: "service-areas", label: "Service areas" },
+  ];
+  const actions = <><EstimateLink href={href} className={className}>{label}</EstimateLink><PhoneLink /></>;
   return <>
     <JsonLd data={breadcrumbs([{ name: "Services", path: "/services/" }, { name: service.name, path: service.path }])} />
     <JsonLd data={{
@@ -81,8 +120,11 @@ export function ServicePage({ service }: { service: Service }) {
     <PageHero reviews label="RESIDENTIAL SERVICES" title={title} description={service.introduction} photo={service.photo} items={[{ title: "Services", href: "/services/" }, { title: service.name }]}>
       <EstimateLink href={href} className={className}>{label}</EstimateLink><PhoneLink />
     </PageHero>
+    <SectionNav items={sections} />
+    <ActionBar><EstimateLink href={href}>{label}</EstimateLink><PhoneLink className="button button-outline action-bar-call" ariaLabel={`Call ${business.phone}`} label={<span className="sr-only">Call</span>} /></ActionBar>
 
-    <section className="section section-tint service-tint"><div className="container-page service-overview">
+    {/* With project photos, the intro sits on white and the cream projects band follows it, so bands still alternate. */}
+    <section id="overview" className={projects.length ? "section" : "section section-tint service-tint"}><div className="container-page service-overview">
       <div>
         <SectionHeading title={overview.heading} />
         {overview.link && <Link className="text-link mt-4" href={overview.link.href}>{overview.link.label}</Link>}
@@ -90,42 +132,35 @@ export function ServicePage({ service }: { service: Service }) {
       <div className="content-copy">{overview.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
     </div></section>
 
-    <section className="section"><div className="container-page">
+    {projects.length > 0 && <div id="projects"><ServiceProjects service={service.id} heading={service.projectsHeading!} /></div>}
+
+    <section id="benefits" className="section"><div className="container-page">
       <SectionHeading title={benefits.heading} />
-      <DetailsGrid items={benefits.items} className={benefits.items.length === 4 ? "details-grid--pairs" : undefined} />
+      <DetailsGrid items={benefits.items} icon={cardIcon} className={benefits.items.length === 4 ? "details-grid--pairs reveal-cards" : "reveal-cards"} />
     </div></section>
 
-    <section className="section section-tint service-tint"><div className="container-page split service-fit">
+    <section id="fit" className="section section-tint service-tint"><div className="container-page split service-fit">
       <SectionHeading title={fit.heading}>{fit.intro}</SectionHeading>
-      <ul className="fit-list">{fit.items.map(item => <li key={item.title}><h3>{item.title}</h3><p>{item.description}</p></li>)}</ul>
+      <FitChecklist items={fit.items} intro={fit.intro}>{actions}</FitChecklist>
     </div></section>
 
-    <section className="section" aria-labelledby="service-options-heading"><div className="container-page">
+    <section id="options" className="section" aria-labelledby="service-options-heading"><div className="container-page">
       <SectionHeading id="service-options-heading" title={options.heading}>{options.intro}</SectionHeading>
       {service.offerings
         ? <div className="mt-8"><ServiceOfferingCards items={service.offerings} href={business.booking} label={bookingLabel} /></div>
-        : options.items && <DetailsGrid items={options.items} className={options.items.length === 4 ? "details-grid--pairs" : undefined} />}
+        : options.items && <DetailsGrid items={options.items} icon={cardIcon} className={options.items.length === 4 ? "details-grid--pairs reveal-cards" : "reveal-cards"} />}
     </div></section>
 
-    <section className="section section-tint service-tint"><div className="container-page">
+    <section id="process" className="section section-tint service-tint"><div className="container-page">
       <SectionHeading title="How the service works" />
-      <Process items={service.process} className={service.process.length === 4 ? "process-list--four" : undefined} />
+      <Process items={service.process} className={service.process.length === 4 ? "process-list--four process-list--timeline" : "process-list--timeline"} style={{ "--steps": service.process.length } as CSSProperties} />
     </div></section>
 
-    {projects.length > 0 && <section className="section"><div className="container-page">
-      <div className="heading-row">
-        <SectionHeading title={service.projectsHeading!}>Completed Cozy House projects. Select a photo to view it full size.</SectionHeading>
-        <Link className="text-link" href="/projects/">View all projects</Link>
-      </div>
-      <ProjectGallery service={service.id} />
-      {service.rebates && <ServiceCallout content={service.rebates} id="service-rebates-heading" />}
+    {service.rebates && <section id="rebates" className="compact-section"><div className="container-page">
+      <ServiceCallout content={service.rebates} id="service-rebates-heading"><RebateZipCheck /></ServiceCallout>
     </div></section>}
 
-    {service.rebates && projects.length === 0 && <section className="compact-section"><div className="container-page">
-      <ServiceCallout content={service.rebates} id="service-rebates-heading" />
-    </div></section>}
-
-    <section className="section section-tint service-tint"><div className="container-page">
+    <section id="why-cozy-house" className="section section-tint service-tint"><div className="container-page">
       <div className="split service-fit">
         <div>
           <SectionHeading title="Why Choose Cozy House?">A licensed San Jose contractor serving homeowners across Santa Clara County and San Mateo County.</SectionHeading>
@@ -136,15 +171,19 @@ export function ServicePage({ service }: { service: Service }) {
       {laborWarrantyServices.has(service.id) && <ServiceCallout content={laborWarranty} icon={ShieldCheck} id="labor-warranty-heading" />}
     </div></section>
 
-    <section className="section"><div className="container-page"><SectionHeading title={`Questions About ${service.name}`} /><Questions items={service.faqs} /></div></section>
-    <ServiceAreaSection><div className="container-page split">
+    <section id="faq" className="section"><div className="container-page">
+      <div className="faq-heading-row"><SectionHeading title={`Questions About ${service.name}`} /><FaqTools listId="service-faq-list" /></div>
+      <Questions items={service.faqs} anchored id="service-faq-list" />
+    </div></section>
+    <ServiceAreaSection id="service-areas"><div className="container-page split">
       <div>
         <SectionHeading title="Service near you">Cozy House serves homeowners in San Jose, across Santa Clara County and on the Peninsula.</SectionHeading>
         <Link className="text-link mt-4" href={routes.serviceAreas}>View All Service Areas</Link>
+        <CitySearch cities={cities.map(city => ({ name: city.name, href: cityPath(city), county: city.county, zipCodes: city.zipCodes }))} />
       </div>
       <AreaLinks items={cities.filter(city => city.major && ["san-jose", "santa-clara", "sunnyvale", "palo-alto", "redwood-city", "san-mateo"].includes(city.slug))} />
     </div></ServiceAreaSection>
-    <section className="section"><div className="container-page"><SectionHeading title="Related services" /><ServiceCards items={service.related.map(getService)} /></div></section>
+    <section id="related" className="section"><div className="container-page"><SectionHeading title="Related services" /><ServiceCards items={service.related.map(getService)} /></div></section>
     <ContactBand title={service.cta.title} description={service.cta.description} href={finalAction.href} estimateLabel={finalAction.label} estimateClassName={finalAction.className} />
   </>;
 }
