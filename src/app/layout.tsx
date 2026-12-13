@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   icons: { icon: "/images/icon.svg" },
 };
 
-export const viewport: Viewport = { themeColor: "#ffffff" };
+export const viewport: Viewport = { themeColor: "#241811" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en" className={`${bodyFont.variable}`}><body>
