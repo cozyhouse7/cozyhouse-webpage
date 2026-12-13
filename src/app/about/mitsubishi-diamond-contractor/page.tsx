@@ -64,12 +64,21 @@ export default function MitsubishiDiamondContractorPage() {
       <MitsubishiLogos className="mt-8" />
     </div></section>
 
-    <section className="section section-tint service-advantages"><div className="container-page">
+    <section className="section section-tint" aria-labelledby="mitsubishi-installations-heading"><div className="container-page">
+      <div className="heading-row">
+        <SectionHeading id="mitsubishi-installations-heading" title="Our Mitsubishi Electric Installations">
+          Explore real Mitsubishi Electric heating and cooling systems professionally installed by Cozy House throughout the Bay Area.
+        </SectionHeading>
+      </div>
+      <ProjectGallery brand="mitsubishi" limit={6} />
+    </div></section>
+
+    <section className="section service-advantages"><div className="container-page">
       <SectionHeading title="Why Choose a Mitsubishi Diamond Contractor?" />
       <DetailsGrid items={benefits} />
     </div></section>
 
-    <section className="section"><div className="container-page">
+    <section className="section section-tint"><div className="container-page">
       <SectionHeading title="Mitsubishi Electric Systems We Install" />
       <ul className="product-grid">
         {systems.map(({ id, title, service, image, alt }) => <li key={id}>
@@ -86,21 +95,12 @@ export default function MitsubishiDiamondContractorPage() {
       </ul>
     </div></section>
 
-    <section className="section section-tint"><div className="container-page">
+    <section className="section"><div className="container-page">
       <SectionHeading title="Warranty Coverage – Up to 12 Years">
         Eligible Mitsubishi Electric systems may qualify for up to 12 years of manufacturer parts warranty coverage, subject to equipment eligibility, registration, and current manufacturer requirements.
       </SectionHeading>
       <p className="section-intro">Cozy House also offers extended labor warranty options on qualifying installations. Manufacturer parts warranties and labor warranties are separate, and coverage terms may vary.</p>
       <SiteLink className="text-link mt-4" href="https://www.mitsubishicomfort.com/register-your-product">Mitsubishi Electric warranty and registration information</SiteLink>
-    </div></section>
-
-    <section className="section" aria-labelledby="mitsubishi-installations-heading"><div className="container-page">
-      <div className="heading-row">
-        <SectionHeading id="mitsubishi-installations-heading" title="Our Mitsubishi Electric Installations">
-          Explore real Mitsubishi Electric heating and cooling systems professionally installed by Cozy House throughout the Bay Area.
-        </SectionHeading>
-      </div>
-      <ProjectGallery brand="mitsubishi" limit={6} />
     </div></section>
 
     <ContactBand

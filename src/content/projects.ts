@@ -17,7 +17,9 @@ type Project = {
    owner-supplied service, title and scope of work. Newest first: the homepage shows the first three.
    Add a project by adding an entry at the top. `more` holds further photos of the same installation for the viewer.
    `brand` marks installations whose photos show the manufacturer's equipment (the Mitsubishi Diamond Contractor page lists them). */
-export type GalleryProject = { service: string; serviceId: ServiceIcon; title: string; scope: string; photo: Photo; more?: Photo[]; brand?: "mitsubishi" };
+export type GalleryProject = { service: string; serviceId: ServiceIcon; title: string; scope: string; photo: Photo; more?: Photo[]; brand?: "mitsubishi";
+  /** Shown as the large photo in its service page's projects section, ahead of newer projects. */
+  featured?: true };
 export const projectGallery: GalleryProject[] = [
   {
     service: "Heat Pump Water Heater Installation",
@@ -76,6 +78,7 @@ export const projectGallery: GalleryProject[] = [
     service: "Heat Pump Installation",
     serviceId: "heat-pump",
     title: "Mitsubishi Heat Pump Installation",
+    featured: true,
     scope: "Replaced an existing gas furnace with a Mitsubishi electric heat pump system.",
     photo: { src: "/images/heat-pump-installation-hero-960.webp", alt: "Completed Mitsubishi Electric outdoor heat pump installation beside a home", position: "45% 40%", sizes: [640, 960, 1280] },
     brand: "mitsubishi",

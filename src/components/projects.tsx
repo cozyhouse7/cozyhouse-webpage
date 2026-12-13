@@ -56,7 +56,9 @@ export function ProjectGallery({ limit, service, brand }: { limit?: number; serv
  * several real examples. One viewer steps through all of their photos.
  */
 export function ServiceProjects({ service, heading }: { service: ServiceIcon; heading: string }) {
-  const [featured, ...moreOwn] = projectsFor(service);
+  const own = projectsFor(service);
+  const featured = own.find(item => item.featured) ?? own[0];
+  const moreOwn = own.filter(item => item !== featured);
   // The newest project from each other service, so the tiles show a range of work.
   const otherServices = projectGallery.filter((item, index) => item.serviceId !== service && projectGallery.findIndex(other => other.serviceId === item.serviceId) === index);
   const tiles = [...moreOwn, ...otherServices].slice(0, Math.max(4, moreOwn.length));
