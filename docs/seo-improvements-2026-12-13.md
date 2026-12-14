@@ -37,6 +37,15 @@ Branch `seo-improvements`, started from `main` at `63d6588`. Source: the Cozy Ho
 | 12 | Technical reviewer | Admin | Technical claims on service pages are reviewed by the Cozy House office administrator. No "reviewed by" line is shown on pages until a review has actually taken place. |
 | 13 | AI crawlers | Owner left it to us | No change. Search engines and AI search tools stay allowed, and training opt-outs (GPTBot, Google-Extended) are not set. Blocking training would not stop an AI tool from reading a link a user gives it, and allowing them keeps the site eligible to be cited. Revisit if the company prefers to opt out of model training. |
 
+## Test log (owner approved, December 13, 2026)
+
+Both tests used labeled, non-personal details: name "TEST Website Check", phone (408) 555-0100 (reserved fictional number), email website-test@example.com (reserved test domain). SMS and marketing consent were left unchecked. Please delete both records after confirming them.
+
+| Test | Where | Result | Owner to confirm |
+| --- | --- | --- | --- |
+| Website inquiry | Staging contact form, Heat Pump Installation, ZIP 95136 | Form showed its success message; `POST /api/inquiries/` returned 201 (delivery accepted by the server) | The inquiry arrived exactly once in the configured inbox or CRM |
+| Online booking | Housecall Pro booking link used by the site: Heating & Air Conditioning > Free estimate for HVAC installation, Wednesday, December 16, 2026, 5:00 PM arrival window, office address | Housecall Pro showed "Your booking was successful" | The job appears in Housecall Pro with the TEST note; cancel it so no one is dispatched |
+
 ## Updated coverage matrix
 
 `docs/seo/coverage-matrix-2026-12-13.csv` keeps the handoff's 400 rows and columns:
