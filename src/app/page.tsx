@@ -14,7 +14,12 @@ import { ContactSection } from "@/components/contact-section";
 import { AreaLinks, BayAreaLink, ServiceAreaSection } from "@/components/area-links";
 import { MitsubishiLogos } from "@/components/mitsubishi-logos";
 
-export const metadata = pageMetadata("HVAC & Heat Pump Installation in San Jose, CA", "Cozy House provides HVAC installation, heat pumps, mini splits and electrical panel upgrades in Santa Clara and San Mateo counties.", "/");
+const homeTitle = "HVAC & Electrical Contractor in San Jose, CA";
+// The layout's "%s | Cozy House" template doesn't apply to the root page, so the brand is added here.
+export const metadata = {
+  ...pageMetadata(homeTitle, "Based in San Jose, serving the Bay Area. Cozy House installs and repairs heat pumps, mini splits, furnaces and AC, and upgrades electrical panels in Santa Clara and San Mateo counties.", "/"),
+  title: { absolute: `${homeTitle} | Cozy House` },
+};
 
 const reasons = [companyReasons.clear, companyReasons.equipment, companyReasons.licensed, companyReasons.permits, companyReasons.warranty];
 
@@ -34,8 +39,8 @@ export default function Home() {
     <section className="home-hero" aria-labelledby="home-hero-title">
       <PhotoFrame photo={technicianPhoto} className="hero-photo" priority layoutSizes="100vw" />
       <div className="container-page hero-inner"><div className="hero-copy">
-        <h1 id="home-hero-title">Heating, Cooling &amp; Electrical Services in San Jose</h1>
-        <p className="hero-description">Cozy House provides professional heating, cooling, heat pump, mini split, and electrical services throughout Santa Clara County and San Mateo County.</p>
+        <h1 id="home-hero-title">Heating, Cooling &amp; Electrical Services in San Jose, CA</h1>
+        <p className="hero-description">Based in San Jose, serving the Bay Area. Cozy House provides heating, cooling, heat pump, mini split and electrical services throughout Santa Clara County and San Mateo County.</p>
         <div className="action-row">
           <EstimateLink href={business.booking}>Book Online</EstimateLink>
           <PhoneLink label={`Call ${business.phone}`} />

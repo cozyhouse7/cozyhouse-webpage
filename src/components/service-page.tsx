@@ -9,7 +9,7 @@ import { business, routes, serviceRegion } from "@/content/site";
 import type { Detail, Service, ServicePromotion } from "@/content/types";
 import { breadcrumbs, metadata } from "@/lib/seo";
 import { AreaLinks, ServiceAreaSection } from "./area-links";
-import { ServiceProjects, projectsFor } from "./projects";
+import { ProjectStories, ServiceProjects, projectsFor } from "./projects";
 import { ServiceCards, ServiceOfferingCards } from "./service-cards";
 import { ContactBand, DetailsGrid, EstimateLink, JsonLd, PageHero, PhoneLink, Process, Questions, SectionHeading } from "./ui";
 import { ActionBar, CitySearch, FaqTools, FitChecklist, RebateZipCheck, SectionNav } from "./service-interactions";
@@ -89,6 +89,9 @@ function reasonsFor(service: Service): Detail[] {
 export function serviceMetadata(service: Service) {
   return metadata(service.seoTitle, service.seoDescription ?? service.introduction, service.path, service.photo);
 }
+
+/** Main hub areas listed on every service page; each service page also lists the areas whose pages recommend it. */
+const hubCities = ["san-jose", "santa-clara", "sunnyvale", "palo-alto", "redwood-city", "san-mateo"];
 
 export function ServicePage({ service }: { service: Service }) {
   const { href, label, className } = serviceAction(service);
@@ -182,9 +185,9 @@ export function ServicePage({ service }: { service: Service }) {
         <Link className="text-link mt-4" href={routes.serviceAreas}>View All Service Areas</Link>
         <CitySearch cities={cities.map(city => ({ name: city.name, href: cityPath(city), county: city.county, zipCodes: city.zipCodes }))} />
       </div>
-      <AreaLinks items={cities.filter(city => city.major && ["san-jose", "santa-clara", "sunnyvale", "palo-alto", "redwood-city", "san-mateo"].includes(city.slug))} />
+      <AreaLinks items={cities.filter(city => city.related.includes(service.id) || hubCities.includes(city.slug))} />
     </div></ServiceAreaSection>
-    <section id="related" className="section"><div className="container-page"><SectionHeading title="Related services" /><ServiceCards items={service.related.map(getService)} /></div></section>
+    <section id="related" className="section"><div className="container-page"><SectionHeading title="Related services" /><ServiceCards items={service.related.map(getService)} /><ProjectStories service={service.id} className="mt-16" /></div></section>
     <ContactBand title={service.cta.title} description={service.cta.description} href={finalAction.href} estimateLabel={finalAction.label} estimateClassName={finalAction.className} />
   </>;
 }

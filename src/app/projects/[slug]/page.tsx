@@ -28,6 +28,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function ProjectPage({ params }: Props) {
   const project = await resolve(params);
   const service = getService(project.category);
+  const related = project.services.map(getService);
   const path = `/projects/${project.slug}/`;
 
   return <>
@@ -36,7 +37,7 @@ export default async function ProjectPage({ params }: Props) {
     <section className="section"><div className="container-page">
       <SectionHeading title="Project details" />
       <dl className="project-facts">
-        <div><dt>Service</dt><dd><Link className="text-link" href={service.path}>{service.name}</Link></dd></div>
+        <div><dt>{related.length > 1 ? "Services" : "Service"}</dt><dd className="project-fact-links">{related.map(item => <Link key={item.id} className="text-link" href={item.path}>{item.name}</Link>)}</dd></div>
         <div><dt>Equipment</dt><dd>{project.equipment}</dd></div>
         <div><dt>Location</dt><dd>{project.location ?? "City undisclosed in the published review"}</dd></div>
       </dl>

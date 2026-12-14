@@ -2,11 +2,12 @@ import { SiteLink } from "@/components/site-link";
 import Image from "next/image";
 import { MessageSquareText, Star } from "lucide-react";
 import Link from "next/link";
-import { projectGallery, reviews, type GalleryProject } from "@/content/projects";
+import { projectGallery, projects, reviews, type GalleryProject } from "@/content/projects";
 import { getService } from "@/content/services";
 import { business } from "@/content/site";
 import { PhotoFrame, SectionHeading } from "./ui";
 import { ReviewRatings } from "./review-ratings";
+import { ServiceCard } from "./service-cards";
 import { ProjectLightboxGrid } from "./project-lightbox";
 import type { Photo, ServiceIcon } from "@/content/types";
 
@@ -101,6 +102,19 @@ export function ServiceProjects({ service, heading }: { service: ServiceIcon; he
  * Customer Reviews: one section, one review list (`reviews` in content/projects.ts), used on every page that shows
  * reviews (homepage, Our Work, All Services). Light-blue band, Google logo, date, excerpt, name and stars per card.
  */
+/** Links to the customer project stories (all of them, or those relevant to one service), as plain service-style cards. */
+export function ProjectStories({ service, className }: { service?: ServiceIcon; className?: string }) {
+  const items = service ? projects.filter(project => project.services.includes(service)) : projects;
+  if (!items.length) return null;
+  const headingId = service ? "project-stories-heading" : "all-project-stories-heading";
+  return <div className={className}>
+    <SectionHeading id={headingId} title="Customer Project Stories">Projects customers described in their Google reviews.</SectionHeading>
+    <ul className="services-grid">{items.map(project => <li key={project.slug}>
+      <ServiceCard href={`/projects/${project.slug}/`} title={project.title} description={project.equipment} />
+    </li>)}</ul>
+  </div>;
+}
+
 export function CustomerReviews() {
   const reviewUrl = directReviewUrl();
   return <section className="section reviews-section section-feature section-band" id="reviews"><div className="container-page">
