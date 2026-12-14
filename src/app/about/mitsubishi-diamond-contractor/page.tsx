@@ -99,7 +99,7 @@ export default function MitsubishiDiamondContractorPage() {
       <SectionHeading title="Warranty Coverage – Up to 12 Years">
         Eligible Mitsubishi Electric systems may qualify for up to 12 years of manufacturer parts warranty coverage, subject to equipment eligibility, registration, and current manufacturer requirements.
       </SectionHeading>
-      <p className="section-intro">Cozy House also offers extended labor warranty options on qualifying installations. Manufacturer parts warranties and labor warranties are separate, and coverage terms may vary.</p>
+      <p className="section-intro">Labor coverage depends on Mitsubishi Electric’s warranty program for the equipment installed. Parts and labor coverage are separate, and terms may vary.</p>
       <SiteLink className="text-link mt-4" href="https://www.mitsubishicomfort.com/register-your-product">Mitsubishi Electric warranty and registration information</SiteLink>
     </div></section>
 

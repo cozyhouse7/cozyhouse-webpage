@@ -23,6 +23,31 @@ export const business = {
 
 export const serviceRegion = "San Jose & the Bay Area";
 
+/** Where Cozy House works: two home counties, plus San Francisco as an additional city (owner, December 13, 2026). */
+export const coverage = {
+  counties: ["Santa Clara County", "San Mateo County"],
+  additionalCities: ["San Francisco"],
+  summary: "Santa Clara and San Mateo counties, plus San Francisco",
+} as const;
+
+/** The same coverage as schema.org areaServed, for the business and every service. */
+export const coverageAreaServed = [
+  ...coverage.counties.map(name => ({ "@type": "AdministrativeArea", name })),
+  ...coverage.additionalCities.map(name => ({ "@type": "City", name })),
+];
+
+/** Hours as shown on the Google Business Profile (checked December 13, 2026). Customers aren't received at the office. */
+export const hours = {
+  label: "Every day, 8 AM–8 PM",
+  schema: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "08:00", closes: "20:00" },
+} as const;
+
+/** Repair visits: booked by phone or the contact form; installation estimates are free and can be booked online. */
+export const diagnosticFee = { amount: "$75", note: "credited toward the repair" } as const;
+
+/** San José Clean Energy's EcoHome Network listing (checked December 13, 2026): heat pump HVAC and heat pump water heaters, EcoHome Payment Plan eligible. */
+export const ecoHomeDirectory = "https://sanjosecleanenergy.org/ecohome-network-directory/";
+
 export const brandLogo = {
   src: "/images/cozy-house-logo.png",
   width: 1920,

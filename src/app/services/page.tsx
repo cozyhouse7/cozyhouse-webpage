@@ -23,7 +23,7 @@ export default function ServicesPage() {
         { title: "Licensed & insured", description: "Cozy House Forever Corporation holds California contractor license #1119224. See our license page for verification and insurance contact details." },
         { title: "Permits & inspections", description: "For work that requires permits, such as an electrical service upgrade, we can discuss permit coordination and inspection steps with you." },
         { title: "Clear communication", description: "We explain what’s included in the estimate and discuss any decisions before work begins." },
-        { title: "Local Bay Area service", description: "Our San Jose team works with homeowners in Santa Clara County and San Mateo County." },
+        { title: "Local Bay Area service", description: "Our San Jose team works with homeowners in Santa Clara and San Mateo counties, plus San Francisco." },
       ]} />
       <Link className="text-link mt-4" href="/fully-insured-and-licensed/">License & insurance details</Link>
     </div></section>

@@ -30,8 +30,9 @@ const benefits = [
   { title: "Licensed & Insured", description: `California CSLB #${business.license}` },
   { title: "Permits & Inspections", description: "We coordinate permits and inspections for applicable installation projects." },
   { title: "Clear Communication", description: "Transparent estimates and updates throughout your project." },
-  { title: "Local Bay Area Service", description: "Serving Santa Clara County and San Mateo County." },
+  { title: "Local Bay Area Service", description: "Serving Santa Clara and San Mateo counties, plus San Francisco." },
   { title: "Home Electrification", description: "Plan heat pump, electric water heating, and panel upgrades together." },
+  { title: "EcoHome Network Contractor", description: "Listed by San José Clean Energy for heat pump HVAC and heat pump water heaters." },
 ];
 
 const featuredServices = [getService("heat-pump"), getService("ac"), getService("panel")];

@@ -1,8 +1,8 @@
 import { SiteLink } from "@/components/site-link";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { BadgeCheck, CalendarDays, Mail, Map, Phone, ShieldCheck } from "lucide-react";
-import { business, routes } from "@/content/site";
+import { BadgeCheck, CalendarDays, Clock, Mail, Map, Phone, ShieldCheck } from "lucide-react";
+import { business, hours, routes } from "@/content/site";
 import { BayAreaLink } from "./area-links";
 
 // Phone and email: shared by the home contact section and the Contact page.
@@ -10,6 +10,7 @@ export function ContactMethods() {
   return <ul className="contact-methods">
     <li><Phone size={21} aria-hidden="true" /><div><strong>Talk to our team</strong><a href={`tel:${business.telephone}`}>{business.phone}</a></div></li>
     <li><Mail size={21} aria-hidden="true" /><div><strong>Email us</strong><a href={`mailto:${business.email}`}>{business.email}</a></div></li>
+    <li><Clock size={21} aria-hidden="true" /><div><strong>Hours</strong><span>{hours.label}</span></div></li>
   </ul>;
 }
 
@@ -18,7 +19,7 @@ export function TrustList() {
   return <ul className="trust-list" aria-label="Credentials and service area">
     <li><ShieldCheck size={17} aria-hidden="true" /><Link href={routes.license}>Licensed &amp; Insured</Link></li>
     <li><BadgeCheck size={17} aria-hidden="true" /><SiteLink href={business.licenseUrl}>California CSLB #{business.license}</SiteLink></li>
-    <li><Map size={17} aria-hidden="true" /><span>Serving Santa Clara &amp; San Mateo Counties</span></li>
+    <li><Map size={17} aria-hidden="true" /><span>Serving Santa Clara &amp; San Mateo Counties, plus San Francisco</span></li>
   </ul>;
 }
 

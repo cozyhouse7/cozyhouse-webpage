@@ -5,7 +5,7 @@ import { assessments } from "@/content/assessments";
 import { cities, cityPath } from "@/content/cities";
 import { companyReasons } from "@/content/home";
 import { estimatePath, getService, repairServices } from "@/content/services";
-import { business, routes, serviceRegion } from "@/content/site";
+import { business, routes, serviceRegion, coverageAreaServed, diagnosticFee } from "@/content/site";
 import type { Detail, Service, ServicePromotion } from "@/content/types";
 import { breadcrumbs, metadata } from "@/lib/seo";
 import { AreaLinks, ServiceAreaSection } from "./area-links";
@@ -44,8 +44,8 @@ const onlineEstimateServices = new Set<Service["id"]>([
 const laborWarrantyServices = new Set<Service["id"]>(["heat-pump", "mini-split", "furnace", "ac"]);
 const bookingLabel = "Book for a Free Estimate";
 const laborWarranty: ServicePromotion = {
-  title: "Extended Labor Warranty Options Available",
-  description: "Cozy House offers extended labor warranty options for qualifying HVAC installations. Coverage depends on the equipment, selected warranty program, maintenance requirements, and applicable terms.",
+  title: "Labor Warranty Options",
+  description: "Labor coverage depends on the equipment manufacturer and its warranty program, including any registration and maintenance requirements. We explain the terms for your equipment with your estimate.",
   href: routes.contact,
   label: "Ask About Warranty Options",
 };
@@ -65,7 +65,7 @@ function ServiceCallout({ content, icon: Icon, id, children }: { content: Servic
 function serviceAction(service: Service) {
   if (repairServices.has(service.id)) {
     // Keep the original estimate button width with the shorter label.
-    return { href: routes.contact, label: "Contact Us", className: "min-w-[13.125rem]" };
+    return { href: estimatePath(service), label: "Contact Us", className: "min-w-[13.125rem]" };
   }
   if (onlineEstimateServices.has(service.id)) {
     return { href: business.booking, label: bookingLabel };
@@ -79,7 +79,7 @@ function reasonsFor(service: Service): Detail[] {
   if (repairServices.has(service.id)) return [
     licensed,
     clear,
-    { title: "Diagnosis Before Repairs", description: "We identify the cause and explain the findings before you approve any work." },
+    { title: "Diagnosis Before Repairs", description: `A ${diagnosticFee.amount} diagnostic visit, ${diagnosticFee.note}. We explain the cause and the repair price before you approve any work.` },
     { title: "Repair and Replacement Experience", description: "We also install heating and cooling systems, so we can price a replacement when a repair isn’t the practical choice." },
   ];
   if (laborWarrantyServices.has(service.id)) return [licensed, clear, equipment, permits, warranty];
@@ -119,7 +119,7 @@ export function ServicePage({ service }: { service: Service }) {
       "@context": "https://schema.org", "@type": "Service", name: service.title, serviceType: service.title,
       url: `${business.origin}${service.path}`, description: service.summary,
       provider: { "@id": `${business.origin}/#business` },
-      areaServed: ["Santa Clara County", "San Mateo County"].map(name => ({ "@type": "AdministrativeArea", name })),
+      areaServed: coverageAreaServed,
     }} />
     <PageHero reviews label="RESIDENTIAL SERVICES" title={title} description={service.introduction} photo={service.photo} items={[{ title: "Services", href: "/services/" }, { title: service.name }]}>
       <EstimateLink href={href} className={className}>{label}</EstimateLink><PhoneLink />
@@ -167,7 +167,7 @@ export function ServicePage({ service }: { service: Service }) {
     <section id="why-cozy-house" className="section section-tint service-tint"><div className="container-page">
       <div className="split service-fit">
         <div>
-          <SectionHeading title="Why Choose Cozy House?">A licensed San Jose contractor serving homeowners across Santa Clara County and San Mateo County.</SectionHeading>
+          <SectionHeading title="Why Choose Cozy House?">A licensed San Jose contractor serving homeowners across Santa Clara and San Mateo counties, plus San Francisco.</SectionHeading>
           <Link className="text-link mt-4" href={routes.license}>License & insurance details</Link>
         </div>
         <DetailsGrid items={reasonsFor(service)} className="benefit-grid" />
@@ -181,7 +181,7 @@ export function ServicePage({ service }: { service: Service }) {
     </div></section>
     <ServiceAreaSection id="service-areas"><div className="container-page split">
       <div>
-        <SectionHeading title="Service near you">Cozy House serves homeowners in San Jose, across Santa Clara County and on the Peninsula.</SectionHeading>
+        <SectionHeading title="Service near you">Cozy House serves homeowners in San Jose, across Santa Clara County, on the Peninsula and in San Francisco.</SectionHeading>
         <Link className="text-link mt-4" href={routes.serviceAreas}>View All Service Areas</Link>
         <CitySearch cities={cities.map(city => ({ name: city.name, href: cityPath(city), county: city.county, zipCodes: city.zipCodes }))} />
       </div>

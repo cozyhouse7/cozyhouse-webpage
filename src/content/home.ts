@@ -33,5 +33,5 @@ export const companyReasons = {
   equipment: { title: "Equipment That Fits Your Home", description: "Heating and cooling solutions selected for your home's specific needs." },
   licensed: { title: "Licensed & Insured", description: `California CSLB License #${business.license}.` },
   permits: { title: "Permits & Inspections", description: "We coordinate applicable permits and inspections for installation projects." },
-  warranty: { title: "Up to 12-Year Labor Warranty", description: "Available on qualifying installations. Terms and conditions apply." },
+  warranty: { title: "Labor Warranty Options", description: "Labor coverage depends on the equipment manufacturer and its warranty program. We explain the terms with your estimate." },
 } satisfies Record<string, Detail>;

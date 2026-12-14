@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ContactBand, DetailsGrid, JsonLd, PageHero, Process, Questions, SectionHeading } from "@/components/ui";
 import { ZipLookup } from "@/components/zip-lookup";
 import { applicationSteps, broaderPrograms, financingPrograms, rebateCategories, rebateFAQs, regionalPrograms } from "@/content/rebates";
+import { ecoHomeDirectory } from "@/content/site";
 import { breadcrumbs, metadata as pageMetadata } from "@/lib/seo";
 
 const path = "/financing-rebates/";
@@ -30,6 +31,7 @@ export default function RebatesPage() {
     <section id="financing" className="section" aria-label="Financing & Financial Assistance"><div className="container-page">
       <SectionHeading title="Financing & Financial Assistance">Explore available rebates and financing options that can help make your home energy upgrades more affordable.</SectionHeading>
       <p className="mt-2 max-w-3xl text-sm text-[var(--muted)]">For HVAC financing and heat pump rebates, check which home electrification incentives apply at your address in San José or elsewhere in Santa Clara and San Mateo counties.</p>
+      <p className="mt-3 max-w-3xl text-sm text-[var(--muted)]">Cozy House is listed in San José Clean Energy’s <SiteLink className="text-link" href={ecoHomeDirectory}>EcoHome Network directory</SiteLink> for heat pump HVAC and heat pump water heaters, and is eligible for the EcoHome Payment Plan.</p>
       <div className="program-grid financing-program-grid auto-rows-fr">
         {financingPrograms.map(program => <article key={program.name} className="program-card flex flex-col items-start">
           <div className="program-card-logo">

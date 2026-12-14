@@ -64,12 +64,12 @@ export function Footer() {
     <div className="footer-grid">
       <div>
         <Link href="/" className="footer-brand"><Image src="/images/logo-light.svg" width={258} height={32} alt={brandLogo.alt} /></Link>
-        <p>Your local experts in heating, cooling, and electrical installations. Proudly serving Santa Clara and San Mateo counties.</p>
+        <p>Your local experts in heating, cooling, and electrical installations. Proudly serving Santa Clara and San Mateo counties, plus San Francisco.</p>
         <SiteLink className="footer-license" href={business.licenseUrl}><ShieldCheck size={17} aria-hidden="true" /> CSLB #{business.license}</SiteLink>
       </div>
       <nav aria-label="Footer services"><h2>Explore</h2><ul>{navigation.map(item => <li key={item.href}><Link href={item.href}>{item.label}</Link></li>)}</ul></nav>
       <nav aria-label="Footer company"><h2>Company</h2><ul><li><Link href={routes.contact}>Contact</Link></li><li><Link href={routes.privacy}>Privacy Policy</Link></li><li><Link href={`${routes.privacy}#privacy-choices`}>Your Privacy Choices</Link></li><li><Link href={routes.terms}>Terms & Conditions</Link></li><li><Link href={routes.license}>License & Insurance</Link></li></ul></nav>
-      <div className="footer-contact"><h2>Get in touch</h2><PhoneLink className="footer-item" /><a className="footer-item" href={`mailto:${business.email}`}><Mail size={17} aria-hidden="true" />{business.email}</a><SiteLink className="footer-item" href={business.map}><MapPin size={17} aria-hidden="true" /><span>{business.address}<br />{business.locality}, {business.region} {business.postalCode}</span></SiteLink></div>
+      <div className="footer-contact"><h2>Get in touch</h2><PhoneLink className="footer-item" /><a className="footer-item" href={`mailto:${business.email}`}><Mail size={17} aria-hidden="true" />{business.email}</a><SiteLink className="footer-item" href={business.map}><MapPin size={17} aria-hidden="true" /><span>{business.address}<br />{business.locality}, {business.region} {business.postalCode}<br /><small>Office only, no walk-ins. We come to you.</small></span></SiteLink></div>
     </div>
     <div className="footer-bottom"><p>© {new Date().getUTCFullYear()} {business.legalName}</p><ul>{business.socials.map(item => <li key={item.label}><SiteLink href={item.href}>{item.label}</SiteLink></li>)}</ul></div>
   </div></footer>;
