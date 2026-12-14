@@ -1038,7 +1038,14 @@ async function seo(page, paths) {
   }
   assert((await (await fetch(target + "/robots.txt")).text()).includes("Sitemap: " + origin + "/sitemap.xml"));
   assert.equal((await fetch(target + "/unknown-cozy-house-route/")).status, 404);
-  console.log(`Unique metadata, canonical tags, sitemap, robots and internal destinations passed for ${paths.length} routes.`);
+  // Old WordPress sitemap addresses redirect once to the new sitemap; production pages carry no noindex header.
+  for (const legacy of ["/page-sitemap.xml", "/wp-sitemap.xml", "/sitemap_index.xml", "/sitemap.rss"]) {
+    const response = await fetch(target + legacy, { redirect: "manual" });
+    assert.equal(response.status, 308, legacy);
+    assert.equal(new URL(response.headers.get("location"), target).pathname, "/sitemap.xml", legacy);
+  }
+  assert.equal((await fetch(target + "/")).headers.get("x-robots-tag"), null);
+  console.log(`Unique metadata, canonical tags, sitemap, old sitemap redirects, robots and internal destinations passed for ${paths.length} routes.`);
 }
 
 async function accessibility(page) {
