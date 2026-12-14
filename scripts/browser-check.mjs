@@ -17,7 +17,7 @@ const useFixture = !process.env.TEST_BASE_URL;
 const widths = [360, 375, 390, 768, 1024, 1440];
 const serviceWidths = [320, 390, 768, 1280, 1440];
 const serviceRegion = "San Jose & the Bay Area";
-const homeHeading = "Heating, Cooling & Electrical Services in San Jose";
+const homeHeading = "Heating, Cooling & Electrical Services in San Jose, CA";
 const airQualityPath = "/services/indoor-air-quality/";
 const mitsubishiPath = "/about/mitsubishi-diamond-contractor/";
 const serviceHeadings = {
@@ -129,10 +129,12 @@ async function responsive(page, paths) {
       if (servicePaths.includes(path)) {
         const nearYou = page.locator("main section").filter({ has: page.getByRole("heading", { name: "Service near you", exact: true }) });
         const overview = nearYou.getByRole("link", { name: "View All Service Areas", exact: true });
-        assert.deepEqual(await nearYou.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("href"))), [
-          "/service-areas/", "/service-areas/palo-alto/", "/service-areas/san-jose/", "/service-areas/santa-clara/",
-          "/service-areas/sunnyvale/", "/service-areas/redwood-city/", "/service-areas/san-mateo/",
-        ], path);
+        // The directory link, then the six hub areas plus every area whose page recommends this service.
+        const [directory, ...areaLinks] = await nearYou.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("href")));
+        assert.equal(directory, "/service-areas/", path);
+        for (const hub of ["palo-alto", "san-jose", "santa-clara", "sunnyvale", "redwood-city", "san-mateo"]) assert(areaLinks.includes(`/service-areas/${hub}/`), `${path} links to ${hub}`);
+        assert(areaLinks.every(href => /^\/service-areas\/[a-z-]+\/$/.test(href)) && new Set(areaLinks).size === areaLinks.length, path);
+        if (path === "/heating-heat-pump-installation/") assert(areaLinks.length >= 30, `${path} lists the areas that recommend heat pumps`);
         assert(await overview.evaluate(link => {
           const linkBounds = link.getBoundingClientRect();
           const headingBounds = link.previousElementSibling.getBoundingClientRect();
@@ -288,7 +290,34 @@ async function navigation(page) {
   } finally {
     await page.context().unroute(destination);
   }
-  console.log("Service links, primary CTAs, contact prefill, FAQ, footer contacts, keyboard navigation and rebate lookup passed.");
+  // One program reads in the singular; a ZIP outside California says so and hides the California-only programs;
+  // a California ZIP off the service list says it isn't on the list.
+  const lookupStatus = page.locator(".zip-lookup [role=status]");
+  await zip.fill("95136");
+  await find.click();
+  await page.locator(".zip-results").getByRole("link", { name: "San José Clean Energy" }).waitFor();
+  assert.equal(await lookupStatus.textContent(), "1 local utility program for 95136. Regional and statewide resources follow.");
+  await zip.fill("10001");
+  await find.click();
+  await page.locator(".zip-location h3", { hasText: "Outside California" }).waitFor();
+  assert.equal(await lookupStatus.textContent(), "10001 is outside California.");
+  assert.equal(await page.locator(".zip-results .zip-resources").count(), 0);
+  assert.equal(await page.locator(".zip-results").getByRole("link", { name: "See where Cozy House works" }).getAttribute("href"), "/service-areas/");
+  await zip.fill("95999");
+  await find.click();
+  await page.getByText("This ZIP code isn’t on our service area list", { exact: false }).waitFor();
+  assert.equal(await page.locator(".zip-results .zip-resources").count(), 1);
+
+  // Customer project stories: linked from Our Work, from each relevant service page, and back to each service.
+  await page.goto(target + "/projects/");
+  for (const slug of ["gas-furnace-to-heat-pump", "multi-room-ductless-retrofit", "heat-pump-and-panel-work"]) {
+    assert.equal(await page.locator(`main a[href="/projects/${slug}/"]`).count(), 1, `/projects/ links to ${slug}`);
+  }
+  await page.goto(target + "/services/electrical-panels/");
+  assert.equal(await page.locator('#related a[href="/projects/heat-pump-and-panel-work/"]').count(), 1);
+  await page.goto(target + "/projects/heat-pump-and-panel-work/");
+  for (const href of ["/heating-heat-pump-installation/", "/services/electrical-panels/"]) assert.equal(await page.locator(`.project-facts a[href="${href}"]`).count(), 1);
+  console.log("Service links, primary CTAs, contact prefill, FAQ, footer contacts, keyboard navigation, rebate lookup cases and project story links passed.");
   await serviceActions(page, bookingHref);
   await serviceInteractions(page, bookingHref);
   await airQualityChecks(page, bookingHref);

@@ -6,6 +6,8 @@ type Project = {
   title: string;
   location?: string;
   category: ServiceIcon;
+  /** Every service page the story is relevant to. Each lists the story, and the story links back to each. */
+  services: ServiceIcon[];
   equipment: string;
   description: string;
   photos: Photo[];
@@ -105,6 +107,7 @@ export const projects: Project[] = [
     slug: "gas-furnace-to-heat-pump",
     title: "From gas furnace to Mitsubishi heat pump",
     category: "heat-pump",
+    services: ["heat-pump", "furnace", "ductwork"],
     equipment: "Mitsubishi heat pump system",
     description: "Wencheng Chai described replacing a gas furnace with a Mitsubishi heat pump. The project also involved removing the existing ductwork and designing a new duct system.",
     photos: [],
@@ -115,6 +118,7 @@ export const projects: Project[] = [
     slug: "multi-room-ductless-retrofit",
     title: "Multi-room ductless retrofit",
     category: "mini-split",
+    services: ["mini-split", "ductwork"],
     equipment: "Multi-room ductless mini split system",
     description: "Stephen Clark described a major HVAC retrofit that included removal of existing ducts and installation of a ductless mini split system serving multiple rooms.",
     photos: [],
@@ -125,6 +129,7 @@ export const projects: Project[] = [
     slug: "heat-pump-and-panel-work",
     title: "Heat pump and electrical panel work",
     category: "heat-pump",
+    services: ["heat-pump", "panel"],
     equipment: "Heat pump, new filters and panel expansion",
     description: "Li Qian reported replacing an old gas heater with a heat pump. The scope included new filtration and an electrical panel extension.",
     photos: [],

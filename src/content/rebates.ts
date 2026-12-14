@@ -115,11 +115,20 @@ export const rebateFAQs: FAQ[] = [
   { question: "How do I compare financing and rebates?", answer: "A rebate reduces eligible project cost, while financing changes how you pay. Ask about both, including when any rebate would be applied and the financing terms before signing." },
 ];
 
+/** California ZIP codes start with 90 to 96; statewide programs only apply there. */
+export const isCaliforniaZip = (zip: string) => /^9[0-6][0-9]{3}$/.test(zip) && Number(zip) <= 96199;
+
+/**
+ * Local utility programs for a ZIP code. `served` says whether the ZIP is on Cozy House's service area list;
+ * that is separate from incentive eligibility, which depends on the provider on the customer's bill.
+ */
 export function lookupZip(zip: string) {
   const matches = cities.filter(city => city.zipCodes.includes(zip));
   const providerIds = [...new Set(matches.flatMap(city => city.provider ? [city.provider] : []))];
   return {
     cities: matches.map(city => city.name),
     programs: providerIds.map(id => regionalPrograms[id]),
+    served: matches.length > 0,
+    inCalifornia: isCaliforniaZip(zip),
   };
 }

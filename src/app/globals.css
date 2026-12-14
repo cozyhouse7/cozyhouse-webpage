@@ -776,6 +776,7 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .project-facts div { display: grid; grid-template-columns: minmax(6.5rem, .25fr) 1fr; gap: .75rem; padding-block: .6rem; border-bottom: 1px solid var(--line); }
 .project-facts dt { font-weight: var(--w-medium); }
 .project-facts dd { color: var(--muted); }
+.project-fact-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
 
 @media (min-width: 1380px), (min-width: 651px) and (max-width: 1250px) {
   .header-phone span { display: inline; }
