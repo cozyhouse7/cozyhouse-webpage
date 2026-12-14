@@ -7,7 +7,7 @@ import { ContactForm, PrefilledContactForm } from "@/components/contact-form";
 import { ContactMethods, TrustList } from "@/components/contact-section";
 import { ReviewRatings } from "@/components/review-ratings";
 import { JsonLd, Trail } from "@/components/ui";
-import { business } from "@/content/site";
+import { business, diagnosticFee } from "@/content/site";
 import { inquiryServices } from "@/content/services";
 import { breadcrumbs, metadata as pageMetadata } from "@/lib/seo";
 
@@ -29,6 +29,7 @@ export default function ContactPage() {
             <SiteLink className="button button-primary" href={business.booking}><CalendarDays size={17} aria-hidden="true" /> Book Online</SiteLink>
             <Link className="button button-outline" href="#estimate-form">Send an Inquiry</Link>
           </div>
+          <p className="contact-page-note mt-4">Online booking is for free installation estimates. For repairs, call us or send the form: diagnostic visits are {diagnosticFee.amount}, {diagnosticFee.note}.</p>
           <ReviewRatings />
           <h2>Talk to the Cozy House Team</h2>
           <p className="contact-page-note">Tell us about the rooms you can’t get comfortable, the equipment that needs attention or the upgrade you’re considering.</p>

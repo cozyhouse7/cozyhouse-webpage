@@ -19,40 +19,42 @@ Branch `seo-improvements`, started from `main` at `63d6588`. Source: the Cozy Ho
 - The `/cooling-heat-pump-installation/` permanent redirect, `/duotwork-repair/` and `/service-areas/monte-vista/` are unchanged.
 - Lint, typecheck, unit tests, production build and the browser suite (with the mock receiver) pass.
 
-## Not done, and why
+## Second pass: owner answers (December 13, 2026)
 
-| Item | Reason |
+| # | Question | Answer | Result |
+| --- | --- | --- | --- |
+| 1 | San Francisco | Served as an additional city | One coverage source in `src/content/site.ts`: Santa Clara and San Mateo counties plus the City of San Francisco. Business and all ten Service schemas now use the same `areaServed`. Footer, homepage, About, Services, service pages and contact details say "plus San Francisco." |
+| 2 | Hours | As on Google | Google Business Profile shows every day, 8 AM–8 PM (checked December 13, 2026). Shown with the phone and email on Contact and the homepage, and added to the business schema as `openingHoursSpecification`. |
+| 3 | Office visits | No | Footer address now reads "Office only, no walk-ins. We come to you." The Business Profile still shows the street address; hiding it is an owner action in the profile (service-area business setting). |
+| 4 | Repairs | $75 diagnostic, credited toward the repair; book by phone or contact form | Furnace and AC repair pages state the fee in the cost FAQ, the reasons list and the closing call to action. Their buttons open the contact form with the repair service chosen. The repair guide and Contact page explain that online booking is for free installation estimates. |
+| 5 | Pricing | No public pricing | No cost sections added. |
+| 6 | Project details | Owner will supply | Waiting for job records and photo permission. |
+| 7 | Labor warranty | Depends on the manufacturer | "Up to 12-Year Labor Warranty" and "extended labor warranty options" claims replaced with "Labor coverage depends on the equipment manufacturer and its warranty program." The Mitsubishi page keeps the manufacturer's up-to-12-year parts coverage. |
+| 8 | (916) 505-9051 | EcoHome program | San José Clean Energy's EcoHome Network directory now lists Cozy House with (408) 888-4959, heat pump HVAC and heat pump water heaters, and EcoHome Payment Plan eligibility. The 916 number no longer appears there, so it is treated as outdated. The listing is linked from Financing and noted on About. The directory shows cozyhouseforever@gmail.com while the site uses operator@cozyhouseforever.com; align them if one address should be public. |
+| 9 | Team | Can be shown | Needs staff names, roles, photos and training details. |
+| 10 | Access and tests | Will give access; tests approved | Account access pending. Test inquiry and booking: see the test log below. |
+| 11 | Coverage exceptions | None | Every service is offered in every area. `docs/seo/coverage-matrix-2026-12-13.csv` marks all 400 pairs as offered and records current link status. |
+| 12 | Technical reviewer | Admin | Technical claims on service pages are reviewed by the Cozy House office administrator. No "reviewed by" line is shown on pages until a review has actually taken place. |
+| 13 | AI crawlers | Owner left it to us | No change. Search engines and AI search tools stay allowed, and training opt-outs (GPTBot, Google-Extended) are not set. Blocking training would not stop an AI tool from reading a link a user gives it, and allowing them keeps the site eligible to be cited. Revisit if the company prefers to opt out of model training. |
+
+## Updated coverage matrix
+
+`docs/seo/coverage-matrix-2026-12-13.csv` keeps the handoff's 400 rows and columns:
+
+- Service availability: offered in every row (owner answer 11).
+- Area and service link columns: recomputed from the local crawl (121 area-to-service, 162 service-to-area).
+- Landing page: the service page is proposed for each service query, pending Search Console data.
+- Google position: "Not in top 10" for the 40 baseline queries (none showed cozyhouseforever.com); "Unknown" elsewhere. Maps rank and leads: "Unknown" until account access.
+
+## Still open
+
+| Item | Needs |
 | --- | --- |
-| Pricing sections (§12) | Need the company's real price ranges or approved quotes. |
-| Case-study pages with city, model, cost and timeline (§11) | Need job records and photo consent. The three stories' locations stay undisclosed until checked against records. |
-| Area-specific local content for all 40 areas (§8) | Each assignment needs verified local work, permits or measurements. Writing it without records would be invented. |
-| Repair booking split, fees and credits (§20, P1 Repair) | Need the diagnostic fee, repair credit terms and the Housecall Pro repair route. |
-| Opening hours in schema and on the site (§17) | Need verified hours. |
-| Single coverage source (business: 3 counties, services: 2) | Needs a decision on San Francisco (question 1). |
-| Keyword volumes, competitor review, AI visibility tests, Maps rankings (§5, §6, §16) | Need research tools and owner-approved accounts. The handoff's Google 400 file is the saved baseline. |
-| Google Business Profile, listings, Search Console, GA4, Bing (§14, §15, §21) | External accounts; changes need owner access and approval. |
-| Lighthouse medians (§19) | Not run in this pass. |
-| Migration cutover (§22) | Requires explicit owner authorization. |
-
-## Owner questions
-
-1. **San Francisco:** does dispatch serve San Francisco? The site has a San Francisco page and the business schema lists San Francisco County, but the service schema and homepage copy name only Santa Clara and San Mateo counties.
-2. **Hours:** what are the regular and holiday hours?
-3. **Address:** are customers received at 3851 Charter Park Dr, Suite Q, or should the Business Profile hide the address as a service-area business?
-4. **Repairs:** what is the diagnostic fee, is it credited toward a repair, and what appointment windows are offered? Should repair requests use a separate Housecall Pro route?
-5. **Pricing:** can you share real price ranges or anonymized quotes for heat pumps, mini splits, furnaces, AC, panels, heat pump water heaters and ductwork?
-6. **Projects:** for the three customer stories and the gallery jobs, can you confirm the city, month, equipment model, capacity, permits, timeline and approved cost from job records, and confirm photo permission?
-7. **Warranty:** which installations qualify for the up-to-12-year labor coverage, and who provides it?
-8. **Phone numbers:** is (916) 505-9051 (in an older EcoHome document) a program-specific number or outdated?
-9. **Team:** can staff names, photos and training be shown on the About page?
-10. **Access:** please arrange access to Google Search Console, GA4, Bing Webmaster Tools, the Business Profile and the Hostinger staging settings, and say whether labeled test leads and a Housecall Pro test booking may be sent.
-11. **Coverage matrix:** every row in the 400-pair matrix is marked "Confirm coverage." Which services are not offered in which areas?
-12. **Technical reviewer:** who should approve technical claims on the service pages?
-13. **AI crawlers:** all crawlers are currently allowed. Do you want any training preference changes (for example GPTBot or Google-Extended)? Search crawlers would remain allowed.
-
-## Next code steps once answers arrive
-
-- One coverage list used by the header, pages, forms, ZIP lookup and `areaServed`.
-- Opening hours on Contact and in `openingHoursSpecification`.
-- A case-study template for project stories (city, month, property type, challenge, equipment, work, timeline, cost, photos, result).
-- Cost sections per service, and the separate repair route.
+| Case studies with city, model, cost and timeline; locations for the three stories | Job records and photo permission (answer 6) |
+| Team section on About | Staff names, roles, photos, training (answer 9) |
+| Area-specific local content for the 40 areas | Documented local jobs, permits or measurements |
+| Search Console, GA4, Bing, Business Profile, Hostinger | Account access (answer 10) |
+| Hide the street address on the Business Profile | Owner action in the profile (answer 3) |
+| Keyword volumes, competitor review, AI visibility and Maps rankings | Research tools and account access |
+| Lighthouse medians | Not run yet |
+| Migration cutover | Explicit owner authorization |

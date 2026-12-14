@@ -183,7 +183,11 @@ async function serviceActions(page, bookingHref) {
       assert.equal(await projectCards.count(), 0, `${path} has no project photos, so no gallery`);
     }
     const repairService = repairServices.has(path);
-    const href = repairService ? "/contact/" : bookingHref;
+    // Repair pages open the contact form with their repair service chosen; online booking is for installation estimates.
+    const href = repairService ? `/contact/?service=${path.includes("furnace") ? "furnace-repair" : "ac-repair"}` : bookingHref;
+    if (repairService) {
+      assert.match(await page.locator(".contact-band").textContent(), /\$75 diagnostic visit, credited toward the repair/, `${path} diagnostic fee`);
+    }
     for (const [section, label] of [[".page-hero", repairService ? "Contact Us" : "Book for a Free Estimate"], [".contact-band", repairService ? "Contact Us" : "Book Online"]]) {
       const actions = page.locator(`${section} .action-row`);
       const primary = actions.getByRole("link", { name: label, exact: true });
@@ -257,7 +261,9 @@ async function navigation(page) {
 
   await page.goto(target + "/services/furnace-repair/");
   await page.locator(".page-hero").getByRole("link", { name: "Contact Us", exact: true }).click();
-  await page.waitForURL(target + "/contact/");
+  await page.waitForURL("**/contact/?service=furnace-repair");
+  await page.waitForFunction(() => document.querySelector('select[name="service"]').value === "furnace-repair");
+  assert.match(await page.locator(".contact-page-info").textContent(), /Every day, 8 AM–8 PM/);
   const bookingHref = await page.getByRole("link", { name: "Book online" }).getAttribute("href");
   assert.equal(new URL(bookingHref).hostname, "book.housecallpro.com");
   assert.equal(await page.locator("footer").getByRole("link", { name: "Your Privacy Choices" }).getAttribute("href"), "/privacy-policy/#privacy-choices");

@@ -1,6 +1,6 @@
 import { SiteLink } from "@/components/site-link";
 import Link from "next/link";
-import { brandLogo, business, routes } from "@/content/site";
+import { brandLogo, business, routes, coverageAreaServed, hours } from "@/content/site";
 import { cities } from "@/content/cities";
 import { inquiryServices } from "@/content/services";
 import { approachPhoto, companyReasons, crewPhoto, installationProcess, technicianPhoto } from "@/content/home";
@@ -30,7 +30,8 @@ export default function Home() {
       name: business.name, legalName: business.legalName, url: business.origin, telephone: business.telephone,
       email: business.email, image: `${business.origin}${crewPhoto.src}`, logo: `${business.origin}${brandLogo.src}`,
       address: { "@type": "PostalAddress", streetAddress: business.address, addressLocality: business.locality, addressRegion: business.region, postalCode: business.postalCode, addressCountry: "US" },
-      areaServed: [...new Set(cities.map(city => city.county))].map(name => ({ "@type": "AdministrativeArea", name })),
+      areaServed: coverageAreaServed,
+      openingHoursSpecification: [hours.schema],
       sameAs: [business.map, ...business.socials.map(item => item.href)],
       hasMap: business.map,
     }} />
@@ -40,7 +41,7 @@ export default function Home() {
       <PhotoFrame photo={technicianPhoto} className="hero-photo" priority layoutSizes="100vw" />
       <div className="container-page hero-inner"><div className="hero-copy">
         <h1 id="home-hero-title">Heating, Cooling &amp; Electrical Services in San Jose, CA</h1>
-        <p className="hero-description">Based in San Jose, serving the Bay Area. Cozy House provides heating, cooling, heat pump, mini split and electrical services throughout Santa Clara County and San Mateo County.</p>
+        <p className="hero-description">Based in San Jose, serving the Bay Area. Cozy House provides heating, cooling, heat pump, mini split and electrical services throughout Santa Clara and San Mateo counties and in San Francisco.</p>
         <div className="action-row">
           <EstimateLink href={business.booking}>Book Online</EstimateLink>
           <PhoneLink label={`Call ${business.phone}`} />
@@ -62,7 +63,7 @@ export default function Home() {
     </div></section>
     {/* 3. Do you serve my city? Answered right after the service list. */}
     <ServiceAreaSection className="service-area-home"><div className="container-page split">
-      <div><SectionHeading title="Local to the South Bay and Peninsula.">Based in San Jose and serving communities across Santa Clara and San Mateo counties.</SectionHeading><BayAreaLink /><Link className="button button-outline area-all" href="/service-areas/">See all service areas</Link></div>
+      <div><SectionHeading title="Local to the South Bay and Peninsula.">Based in San Jose and serving communities across Santa Clara and San Mateo counties, plus San Francisco.</SectionHeading><BayAreaLink /><Link className="button button-outline area-all" href="/service-areas/">See all service areas</Link></div>
       <AreaLinks items={cities.filter(city => city.major)} />
     </div></ServiceAreaSection>
     {/* 4. Proof for visitors comparing providers: reviews, then company reasons and the partner credential. */}
