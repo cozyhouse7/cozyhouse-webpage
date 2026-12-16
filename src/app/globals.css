@@ -748,6 +748,8 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .project-service-link:focus-visible { color: #ffffff; outline: 2px solid var(--copper-soft); outline-offset: 3px; border-radius: 2px; }
 .project-card--photo .project-copy h3 { color: #ffffff; }
 .project-card--photo .project-copy > p:not(.eyebrow) { color: rgba(255, 255, 255, .92); }
+/* City of the work, under the project title (city pages and Our Work). */
+.project-card--photo .project-copy > p.project-location { display: inline-flex; align-items: center; gap: .35rem; margin-bottom: .35rem; color: #ffffff; font-size: .875rem; font-weight: 600; }
 @media (max-width: 650px) { .project-card--photo { min-height: 300px; } }
 /* Project photo lightbox (ProjectLightboxGrid): the whole photo area opens it; text and the service link sit above. */
 .project-card-open { position: absolute; inset: 0; z-index: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: zoom-in; }

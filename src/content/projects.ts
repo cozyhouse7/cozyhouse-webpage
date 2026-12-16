@@ -21,7 +21,9 @@ type Project = {
    `brand` marks installations whose photos show the manufacturer's equipment (the Mitsubishi Diamond Contractor page lists them). */
 export type GalleryProject = { service: string; serviceId: ServiceIcon; title: string; scope: string; photo: Photo; more?: Photo[]; brand?: "mitsubishi";
   /** Shown as the large photo in its service page's projects section, ahead of newer projects. */
-  featured?: true };
+  featured?: true;
+  /** Slug of the city where the work was done (content/cities.ts); the card shows the city name. */
+  city?: string };
 export const projectGallery: GalleryProject[] = [
   {
     service: "Heat Pump Water Heater Installation",

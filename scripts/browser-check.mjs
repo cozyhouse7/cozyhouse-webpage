@@ -1045,6 +1045,18 @@ async function seo(page, paths) {
     assert.equal(new URL(response.headers.get("location"), target).pathname, "/sitemap.xml", legacy);
   }
   assert.equal((await fetch(target + "/")).headers.get("x-robots-tag"), null);
+  // City pages list their own completed projects; a city without any shows the nearest ones, each card naming its city.
+  for (const [slug, heading, minimum] of [["saratoga", "Our Work in Saratoga", 11], ["san-jose", "Our Work in San Jose", 12], ["belmont", "Our Work in Belmont", 3], ["pacifica", "Recent Projects Near Pacifica", 3]]) {
+    const html = await (await fetch(`${target}/service-areas/${slug}/`)).text();
+    assert(html.includes(`id="city-projects-heading">${heading}<`), `${slug} project heading`);
+    const section = html.slice(html.indexOf('id="city-projects-heading"'));
+    const cards = section.slice(0, section.indexOf("</section>")).split('class="project-location"').length - 1;
+    assert(cards >= minimum, `${slug} shows ${cards} project cards`);
+    for (const src of [...section.matchAll(/src="(\/images\/projects\/[^"]+)"/g)].slice(0, 2).map(match => match[1])) {
+      assert.equal((await fetch(target + src)).status, 200, src);
+      assert.equal((await fetch(target + src.replace(/-[0-9]+\.webp$/, "-1280.webp"))).status, 200, src);
+    }
+  }
   console.log(`Unique metadata, canonical tags, sitemap, old sitemap redirects, robots and internal destinations passed for ${paths.length} routes.`);
 }
 

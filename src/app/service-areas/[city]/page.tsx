@@ -2,6 +2,7 @@ import { SiteLink } from "@/components/site-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AreaLinks, ServiceAreaSection } from "@/components/area-links";
+import { CityProjects } from "@/components/projects";
 import { ServiceCards } from "@/components/service-cards";
 import { ContactBand, EstimateLink, JsonLd, PageHero, PhoneLink, SectionHeading } from "@/components/ui";
 import { cities, cityPath } from "@/content/cities";
@@ -61,6 +62,7 @@ export default async function CityPage({ params }: Props) {
       </p>}
       <Link className="text-link mt-5" href="/services/">See all services</Link>
     </div></section>
+    <CityProjects city={city} />
     <ServiceAreaSection><div className="container-page split">
       <div>
         <SectionHeading title="Check local incentives">{program ? `If your electricity bill lists ${program.name}, ${rebateGuide?.nextStep ?? "check its current programs before choosing equipment."}` : "Check your electricity bill for the provider at your service address before researching upgrade incentives."}</SectionHeading>

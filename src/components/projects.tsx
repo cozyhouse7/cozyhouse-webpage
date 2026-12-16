@@ -1,7 +1,9 @@
 import { SiteLink } from "@/components/site-link";
 import Image from "next/image";
-import { MessageSquareText, Star } from "lucide-react";
+import { MapPin, MessageSquareText, Star } from "lucide-react";
 import Link from "next/link";
+import { cities, type City } from "@/content/cities";
+import { cityProjects } from "@/content/city-projects";
 import { projectGallery, projects, reviews, type GalleryProject } from "@/content/projects";
 import { getService } from "@/content/services";
 import { business } from "@/content/site";
@@ -36,8 +38,11 @@ function lightboxSet(items: GalleryProject[]) {
 }
 const openLabel = (item: GalleryProject) => `View larger photo: ${item.photo.alt}${item.more?.length ? ` (${item.more.length + 1} photos)` : ""}`;
 
-export function ProjectGallery({ limit, service, brand }: { limit?: number; service?: ServiceIcon; brand?: GalleryProject["brand"] }) {
-  const items = (service ? projectsFor(service) : projectGallery).filter(item => !brand || item.brand === brand).slice(0, limit);
+const cityName = (slug: string) => cities.find(city => city.slug === slug)?.name;
+
+/** Photo cards for the given projects (`items`), or the shared gallery filtered by service, brand and `limit`. */
+export function ProjectGallery({ limit, service, brand, items: given }: { limit?: number; service?: ServiceIcon; brand?: GalleryProject["brand"]; items?: GalleryProject[] }) {
+  const items = given ?? (service ? projectsFor(service) : projectGallery).filter(item => !brand || item.brand === brand).slice(0, limit);
   const { photos, first } = lightboxSet(items);
   return <ProjectLightboxGrid photos={photos}>{items.map((item, index) => <article key={item.photo.src} className="project-card project-card--photo">
     <PhotoFrame photo={item.photo} className="project-card-bg" layoutSizes="(min-width: 850px) 400px, (min-width: 651px) 50vw, 100vw" />
@@ -46,10 +51,39 @@ export function ProjectGallery({ limit, service, brand }: { limit?: number; serv
     <div className="project-copy">
       <p className="eyebrow"><Link className="project-service-link" href={getService(item.serviceId).path}>{item.service}</Link></p>
       <h3>{item.title}</h3>
+      {item.city && <p className="project-location"><MapPin size={15} aria-hidden="true" />{cityName(item.city)}, CA</p>}
       <p>{item.scope}</p>
     </div>
   </article>)}</ProjectLightboxGrid>;
 }
+
+/**
+ * Service area pages: every completed project in the city, from the owner's photos (content/city-projects.ts).
+ * A city with fewer than three adds the lead project from the nearest cities that have them, each card naming its city.
+ */
+export function CityProjects({ city }: { city: City }) {
+  const own = cityProjects.filter(item => item.city === city.slug);
+  const distance = (slug: string) => {
+    const other = cities.find(item => item.slug === slug);
+    return other ? Math.hypot(other.latitude - city.latitude, (other.longitude - city.longitude) * .8) : Infinity;
+  };
+  const nearby = own.length >= 3 ? [] : cityProjects
+    .filter((item, index) => item.city !== city.slug && cityProjects.findIndex(other => other.city === item.city) === index)
+    .sort((a, b) => distance(a.city) - distance(b.city))
+    .slice(0, 3 - own.length);
+  const title = own.length ? `Our Work in ${city.name}` : `Recent Projects Near ${city.name}`;
+  const intro = own.length ? `Completed Cozy House projects in ${city.name}${nearby.length ? " and nearby" : ""}.` : "Completed Cozy House projects in nearby cities.";
+  return <section className="section section-tint city-projects" aria-labelledby="city-projects-heading"><div className="container-page">
+    <div className="heading-row">
+      <SectionHeading id="city-projects-heading" title={title}>{intro} Select a photo to view it full size.</SectionHeading>
+      <Link className="text-link" href="/projects/">View all projects</Link>
+    </div>
+    <ProjectGallery items={[...own, ...nearby]} />
+  </div></section>;
+}
+
+/** Cities with completed projects, for links from Our Work to each city page. */
+export const projectCities = () => cities.filter(city => cityProjects.some(item => item.city === city.slug));
 
 /**
  * Service pages: this service's newest completed project as a large feature (photo beside its details), then its
