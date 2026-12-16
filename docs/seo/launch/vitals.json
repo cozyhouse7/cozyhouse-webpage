@@ -1,0 +1,202 @@
+[
+  {
+    "profile": "phone",
+    "path": "/",
+    "lcp": 2116,
+    "lcpElement": "img",
+    "cls": 0,
+    "inp": 80,
+    "loadMs": 2375,
+    "kb": 1001
+  },
+  {
+    "profile": "phone",
+    "path": "/heating-heat-pump-installation/",
+    "lcp": 1140,
+    "lcpElement": "p.hero-description",
+    "cls": 0.055,
+    "inp": 136,
+    "loadMs": 2389,
+    "kb": 892
+  },
+  {
+    "profile": "phone",
+    "path": "/services/",
+    "lcp": 1056,
+    "lcpElement": "p.hero-description",
+    "cls": 0.028,
+    "inp": 0,
+    "loadMs": 2097,
+    "kb": 529
+  },
+  {
+    "profile": "phone",
+    "path": "/contact/",
+    "lcp": 1060,
+    "lcpElement": "img",
+    "cls": 0,
+    "inp": 0,
+    "loadMs": 1708,
+    "kb": 347
+  },
+  {
+    "profile": "phone",
+    "path": "/projects/",
+    "lcp": 1144,
+    "lcpElement": "p.hero-description",
+    "cls": 0,
+    "inp": 0,
+    "loadMs": 3598,
+    "kb": 2604
+  },
+  {
+    "profile": "phone",
+    "path": "/service-areas/",
+    "lcp": 1652,
+    "lcpElement": "section.page-hero",
+    "cls": 0,
+    "inp": 0,
+    "loadMs": 1875,
+    "kb": 362
+  },
+  {
+    "profile": "phone",
+    "path": "/service-areas/san-jose/",
+    "lcp": 2104,
+    "lcpElement": "section.page-hero",
+    "cls": 0.017,
+    "inp": 72,
+    "loadMs": 2363,
+    "kb": 1335
+  },
+  {
+    "profile": "phone",
+    "path": "/service-areas/saratoga/",
+    "lcp": 2120,
+    "lcpElement": "section.page-hero",
+    "cls": 0.02,
+    "inp": 72,
+    "loadMs": 2302,
+    "kb": 1372
+  },
+  {
+    "profile": "phone",
+    "path": "/service-areas/pacifica/",
+    "lcp": 2096,
+    "lcpElement": "section.page-hero",
+    "cls": 0,
+    "inp": 56,
+    "loadMs": 2328,
+    "kb": 824
+  },
+  {
+    "profile": "phone",
+    "path": "/service-areas/palo-alto/",
+    "lcp": 2128,
+    "lcpElement": "section.page-hero",
+    "cls": 0,
+    "inp": 56,
+    "loadMs": 2348,
+    "kb": 852
+  },
+  {
+    "profile": "desktop",
+    "path": "/",
+    "lcp": 128,
+    "lcpElement": "img",
+    "cls": 0.002,
+    "inp": 32,
+    "loadMs": 191,
+    "kb": 1037
+  },
+  {
+    "profile": "desktop",
+    "path": "/heating-heat-pump-installation/",
+    "lcp": 112,
+    "lcpElement": "img",
+    "cls": 0.003,
+    "inp": 40,
+    "loadMs": 129,
+    "kb": 1094
+  },
+  {
+    "profile": "desktop",
+    "path": "/services/",
+    "lcp": 96,
+    "lcpElement": "h1",
+    "cls": 0.002,
+    "inp": 32,
+    "loadMs": 121,
+    "kb": 669
+  },
+  {
+    "profile": "desktop",
+    "path": "/contact/",
+    "lcp": 96,
+    "lcpElement": "p.contact-page-lead",
+    "cls": 0.011,
+    "inp": 32,
+    "loadMs": 119,
+    "kb": 511
+  },
+  {
+    "profile": "desktop",
+    "path": "/projects/",
+    "lcp": 112,
+    "lcpElement": "p.hero-description",
+    "cls": 0.003,
+    "inp": 32,
+    "loadMs": 137,
+    "kb": 2083
+  },
+  {
+    "profile": "desktop",
+    "path": "/service-areas/",
+    "lcp": 108,
+    "lcpElement": "section.page-hero",
+    "cls": 0.002,
+    "inp": 32,
+    "loadMs": 116,
+    "kb": 591
+  },
+  {
+    "profile": "desktop",
+    "path": "/service-areas/san-jose/",
+    "lcp": 156,
+    "lcpElement": "section.page-hero",
+    "cls": 0.002,
+    "inp": 32,
+    "loadMs": 126,
+    "kb": 1329
+  },
+  {
+    "profile": "desktop",
+    "path": "/service-areas/saratoga/",
+    "lcp": 140,
+    "lcpElement": "section.page-hero",
+    "cls": 0.002,
+    "inp": 32,
+    "loadMs": 121,
+    "kb": 1196
+  },
+  {
+    "profile": "desktop",
+    "path": "/service-areas/pacifica/",
+    "lcp": 128,
+    "lcpElement": "section.page-hero",
+    "cls": 0.002,
+    "inp": 32,
+    "loadMs": 148,
+    "kb": 877
+  },
+  {
+    "profile": "desktop",
+    "path": "/service-areas/palo-alto/",
+    "lcp": 128,
+    "lcpElement": "section.page-hero",
+    "cls": 0.002,
+    "inp": 32,
+    "loadMs": 145,
+    "kb": 1125
+  }
+]

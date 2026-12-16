@@ -2,6 +2,8 @@ import { MapPin } from "lucide-react";
 import { AreaLinks } from "@/components/area-links";
 import { ContactBand, JsonLd, PageHero, SectionHeading } from "@/components/ui";
 import { breadcrumbs, metadata as pageMetadata } from "@/lib/seo";
+import { cityUrl, graph, webPage } from "@/lib/schema";
+import { cities } from "@/content/cities";
 import styles from "./service-areas.module.css";
 
 const path = "/service-areas/";
@@ -10,6 +12,7 @@ export const metadata = pageMetadata("Bay Area HVAC Service Areas", "Find Cozy H
 export default function ServiceAreas() {
   return <>
     <JsonLd data={breadcrumbs([{ name: "Service Areas", path }])} />
+    <JsonLd data={graph(webPage("CollectionPage", path, "Bay Area HVAC Service Areas | Cozy House", "Find Cozy House residential heating, cooling and electrical services in Santa Clara County, San Mateo County and San Francisco.", { mainEntity: { "@type": "ItemList", itemListElement: cities.map((city, index) => ({ "@type": "ListItem", position: index + 1, url: cityUrl(city), name: city.name })) } }))} />
     <PageHero
       className="area-band"
       label="LOCAL HVAC & ELECTRICAL SERVICES"

@@ -14,5 +14,5 @@ export default defineConfig([
     extends: [next.configs["core-web-vitals"], reactHooks.configs.flat.recommended],
   },
   { files: ["**/*.mjs"], languageOptions: { globals: globals.node } },
-  { files: ["scripts/browser-check.mjs"], languageOptions: { globals: globals.browser } },
+  { files: ["scripts/browser-check.mjs", "scripts/vitals-check.mjs"], languageOptions: { globals: globals.browser } },
 ]);

@@ -775,9 +775,9 @@ async function fixedRegionChecks() {
       ["/", homeHeading],
       ["/services/", `Heating, Cooling & Electrical Services in ${serviceRegion}`],
       ...servicePaths.map(path => [path, `${serviceHeadings[path]} in ${serviceRegion}`]),
-      ["/service-areas/cupertino/", "Heating & cooling in Cupertino, CA"],
-      ["/service-areas/palo-alto/", "Heating & cooling in Palo Alto, CA"],
-      ["/service-areas/san-jose/", "Heating & cooling in San Jose, CA"],
+      ["/service-areas/cupertino/", "Heating & Cooling Services in Cupertino, CA"],
+      ["/service-areas/palo-alto/", "Heating & Cooling Services in Palo Alto, CA"],
+      ["/service-areas/san-jose/", "Heating & Cooling Services in San Jose, CA"],
     ];
     const choose = page.getByRole("button", { name: "Choose a Bay Area service city", exact: true });
     const dialog = page.getByRole("dialog", { name: "Choose your service city", exact: true });
@@ -820,7 +820,7 @@ async function fixedRegionChecks() {
     await select.selectOption("cupertino");
     await dialog.getByRole("button", { name: "View service area", exact: true }).click();
     await page.waitForURL(target + "/service-areas/cupertino/");
-    await page.getByRole("heading", { level: 1, name: "Heating & cooling in Cupertino, CA", exact: true }).waitFor();
+    await page.getByRole("heading", { level: 1, name: "Heating & Cooling Services in Cupertino, CA", exact: true }).waitFor();
     await choose.click();
     assert.equal(await select.inputValue(), "cupertino");
     await select.selectOption("");
@@ -1050,7 +1050,7 @@ async function seo(page, paths) {
   }
   assert.equal((await fetch(target + "/")).headers.get("x-robots-tag"), null);
   // City pages list their own completed projects; a city without any shows the nearest ones, each card naming its city.
-  for (const [slug, heading, minimum] of [["saratoga", "Our Work in Saratoga", 11], ["san-jose", "Our Work in San Jose", 12], ["belmont", "Our Work in Belmont", 3], ["pacifica", "Recent Projects Near Pacifica", 3]]) {
+  for (const [slug, heading, minimum] of [["saratoga", "Our Work in Saratoga", 11], ["san-jose", "Our Work in San Jose", 12], ["belmont", "Our Work in Belmont", 3], ["pacifica", "Projects Near Pacifica", 3]]) {
     const html = await (await fetch(`${target}/service-areas/${slug}/`)).text();
     assert(html.includes(`id="city-projects-heading">${heading}<`), `${slug} project heading`);
     const section = html.slice(html.indexOf('id="city-projects-heading"'));
@@ -1064,6 +1064,22 @@ async function seo(page, paths) {
       assert.match(avif.headers.get("cache-control") ?? "", /max-age=604800/, src);
     }
     assert(section.includes('type="image/avif"'), `${slug} serves AVIF first`);
+  }
+  // Another city's projects sit under "Projects Near …", never under "Our Work in …".
+  const belmont = await (await fetch(`${target}/service-areas/belmont/`)).text();
+  assert(belmont.includes('class="city-projects-nearby">Projects Near Belmont<'), "Belmont lists nearby projects separately");
+  const ownPart = belmont.slice(belmont.indexOf('id="city-projects-heading"'), belmont.indexOf("city-projects-nearby"));
+  assert(!/Foster City, CA|Redwood City, CA|San Mateo, CA/.test(ownPart.replace(/<[^>]+>/g, "")), "Belmont's own gallery has only Belmont work");
+  // City pages carry local facts, the Why Choose section and a visible FAQ that matches its FAQPage markup.
+  for (const slug of ["san-jose", "pacifica", "stanford"]) {
+    const html = await (await fetch(`${target}/service-areas/${slug}/`)).text();
+    assert(html.includes('id="city-local-heading"') && html.includes('id="city-why-heading"'), `${slug} local sections`);
+    const graphs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(match => JSON.parse(match[1]));
+    const faq = graphs.flatMap(data => data["@graph"] ?? [data]).find(node => node["@type"] === "FAQPage");
+    assert(faq && faq.mainEntity.length >= 5 && faq.mainEntity.length <= 8, `${slug} FAQPage`);
+    const visible = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
+    for (const item of faq.mainEntity) assert(visible.includes(item.name) && visible.includes(item.acceptedAnswer.text), `${slug} FAQ text: ${item.name}`);
+    assert(!/"(price|priceRange|aggregateRating|review)"/.test(html), `${slug} has no price or review markup`);
   }
   // Our Work groups every project by service with jump links; service pages link to their group.
   const work = await (await fetch(target + "/projects/")).text();

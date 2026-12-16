@@ -32,16 +32,19 @@ const spreadByCity = (items: GalleryProject[]) => {
  * Every photo of the given projects in order, for one viewer, plus the index of each project's first photo.
  * A project with several photos (`more`) opens on its card photo and the arrows continue through the rest.
  */
+/** A project photo whose alt text names the city where the work was done. */
+const located = (item: GalleryProject, photo: Photo): Photo => item.city ? { ...photo, alt: `${photo.alt} in ${cities.find(city => city.slug === item.city)?.name}, CA` } : photo;
+
 function lightboxSet(items: GalleryProject[]) {
   const photos: { src: string; alt: string; title: string }[] = [];
   const first = items.map(item => {
     const start = photos.length;
-    for (const photo of [item.photo, ...(item.more ?? [])]) photos.push({ src: largePhoto(photo), alt: photo.alt, title: item.title });
+    for (const photo of [item.photo, ...(item.more ?? [])]) photos.push({ src: largePhoto(photo), alt: located(item, photo).alt, title: item.title });
     return start;
   });
   return { photos, first };
 }
-const openLabel = (item: GalleryProject) => `View larger photo: ${item.photo.alt}${item.more?.length ? ` (${item.more.length + 1} photos)` : ""}`;
+const openLabel = (item: GalleryProject) => `View larger photo: ${located(item, item.photo).alt}${item.more?.length ? ` (${item.more.length + 1} photos)` : ""}`;
 
 const cityName = (slug: string) => cities.find(city => city.slug === slug)?.name;
 
@@ -50,7 +53,7 @@ export function ProjectGallery({ limit, service, brand, items: given }: { limit?
   const items = given ?? (service ? projectsFor(service) : allProjects).filter(item => !brand || item.brand === brand).slice(0, limit);
   const { photos, first } = lightboxSet(items);
   return <ProjectLightboxGrid photos={photos}>{items.map((item, index) => <article key={item.photo.src} className="project-card project-card--photo">
-    <PhotoFrame photo={item.photo} className="project-card-bg" layoutSizes="(min-width: 850px) 400px, (min-width: 651px) 50vw, 80vw" />
+    <PhotoFrame photo={located(item, item.photo)} className="project-card-bg" layoutSizes="(min-width: 850px) 400px, (min-width: 651px) 50vw, 80vw" />
     {/* The photo is the button: it covers the card under the text; the service link stays clickable above it. */}
     <button type="button" className="project-card-open" data-lightbox-index={first[index]} aria-haspopup="dialog" aria-label={openLabel(item)} />
     <div className="project-copy">
@@ -63,27 +66,22 @@ export function ProjectGallery({ limit, service, brand, items: given }: { limit?
 }
 
 /**
- * Service area pages: every completed project in the city, from the owner's photos (content/city-projects.ts).
- * A city with fewer than three adds the lead project from the nearest cities that have them, each card naming its city.
+ * Service area pages: every completed project in the city ("Our Work in …"). A city with fewer than three adds the
+ * nearest cities' lead projects under "Projects Near …", each card naming the city where the work was done, so work
+ * from another city is never presented as local. New photos appear here once their project has the city's slug.
  */
-export function CityProjects({ city }: { city: City }) {
-  const own = allProjects.filter(item => item.city === city.slug);
-  const distance = (slug: string) => {
-    const other = cities.find(item => item.slug === slug);
-    return other ? Math.hypot(other.latitude - city.latitude, (other.longitude - city.longitude) * .8) : Infinity;
-  };
-  const nearby = own.length >= 3 ? [] : allProjects
-    .filter((item, index) => item.city && item.city !== city.slug && allProjects.findIndex(other => other.city === item.city) === index)
-    .sort((a, b) => distance(a.city!) - distance(b.city!))
-    .slice(0, 3 - own.length);
-  const title = own.length ? `Our Work in ${city.name}` : `Recent Projects Near ${city.name}`;
-  const intro = own.length ? `Completed Cozy House projects in ${city.name}${nearby.length ? " and nearby" : ""}.` : "Completed Cozy House projects in nearby cities.";
-  return <section className="section section-tint city-projects" aria-labelledby="city-projects-heading"><div className="container-page">
+export function CityProjects({ city, own, nearby, className = "section" }: { city: City; own: GalleryProject[]; nearby: GalleryProject[]; className?: string }) {
+  const nearTitle = `Projects Near ${city.name}`;
+  return <section className={`${className} city-projects`} aria-labelledby="city-projects-heading"><div className="container-page">
     <div className="heading-row">
-      <SectionHeading id="city-projects-heading" title={title}>{intro} Select a photo to view it full size.</SectionHeading>
+      <SectionHeading id="city-projects-heading" title={own.length ? `Our Work in ${city.name}` : nearTitle}>
+        {own.length ? `Completed Cozy House projects in ${city.name}.` : "Completed Cozy House projects in nearby cities, each labeled with its city."} Select a photo to view it full size.
+      </SectionHeading>
       <Link className="text-link" href="/projects/">View all projects</Link>
     </div>
-    <ProjectGallery items={[...own, ...nearby]} />
+    {own.length > 0 && <ProjectGallery items={own} />}
+    {own.length > 0 && nearby.length > 0 && <h3 className="city-projects-nearby">{nearTitle}</h3>}
+    {nearby.length > 0 && <ProjectGallery items={nearby} />}
   </div></section>;
 }
 
@@ -142,7 +140,7 @@ export function ServiceProjects({ service, heading }: { service: ServiceIcon; he
     <ProjectLightboxGrid photos={photos}>
       <article className="project-card project-feature">
         <div className="project-feature-media">
-          <PhotoFrame photo={featured.photo} className="project-feature-photo" layoutSizes="(min-width: 1024px) 780px, 100vw" />
+          <PhotoFrame photo={located(featured, featured.photo)} className="project-feature-photo" layoutSizes="(min-width: 1024px) 780px, 100vw" />
           {opener(featured, 0)}
         </div>
         <div className="project-copy">
@@ -155,7 +153,7 @@ export function ServiceProjects({ service, heading }: { service: ServiceIcon; he
         <h3>Recent Projects</h3>
         <div className="more-projects-grid">{tiles.map((item, index) => <article key={item.photo.src} className="project-tile">
           <div className="project-tile-media">
-            <PhotoFrame photo={item.photo} className="project-tile-photo" layoutSizes="(min-width: 1024px) 300px, 50vw" />
+            <PhotoFrame photo={located(item, item.photo)} className="project-tile-photo" layoutSizes="(min-width: 1024px) 300px, 50vw" />
             {opener(item, index + 1)}
           </div>
           {serviceLink(item)}

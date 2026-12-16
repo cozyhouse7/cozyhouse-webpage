@@ -1,0 +1,20 @@
+{
+  "base": "http://127.0.0.1:3100",
+  "checked": "2026-12-16T05:40:15.861Z",
+  "pages": 65,
+  "cityPages": 40,
+  "internalLinkTargets": 65,
+  "schemaImages": 101,
+  "schemaTypes": {
+    "HVACBusiness": 65,
+    "WebSite": 65,
+    "WebPage": 51,
+    "BreadcrumbList": 64,
+    "CollectionPage": 3,
+    "AboutPage": 1,
+    "ContactPage": 1,
+    "Service": 50,
+    "FAQPage": 50
+  },
+  "problems": []
+}

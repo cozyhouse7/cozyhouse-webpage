@@ -6,6 +6,8 @@ import { CustomerReviews } from "@/components/projects";
 import { ServiceCards } from "@/components/service-cards";
 import { ContactBand, DetailsGrid, EstimateLink, JsonLd, PageHero, SectionHeading } from "@/components/ui";
 import { breadcrumbs, metadata as pageMetadata } from "@/lib/seo";
+import { absolute, graph, webPage } from "@/lib/schema";
+import { services } from "@/content/services";
 
 const description = "Cozy House provides professional HVAC installation, heat pump systems, mini splits, furnace and air conditioning services, and electrical panel upgrades throughout Santa Clara County and San Mateo County.";
 export const metadata = pageMetadata("Heating, Cooling & Electrical Services in San Jose, CA", description, "/services/");
@@ -13,6 +15,7 @@ export const metadata = pageMetadata("Heating, Cooling & Electrical Services in 
 export default function ServicesPage() {
   return <>
     <JsonLd data={breadcrumbs([{ name: "Services", path: "/services/" }])} />
+    <JsonLd data={graph(webPage("CollectionPage", "/services/", "Heating, Cooling & Electrical Services in San Jose, CA | Cozy House", description, { mainEntity: { "@type": "ItemList", itemListElement: services.map((service, index) => ({ "@type": "ListItem", position: index + 1, url: absolute(service.path), name: service.name })) } }))} />
     <PageHero label="COZY HOUSE SERVICES" title={`Heating, Cooling & Electrical Services in ${serviceRegion}`} description={description} items={[{ title: "Services" }]}><EstimateLink /></PageHero>
     <section className="section" id="services"><div className="container-page"><SectionHeading title="Find the service you need" /><ServiceCards />
       <Link className="text-link mt-4" href={routes.repairGuide}>Help me choose an HVAC repair service</Link>

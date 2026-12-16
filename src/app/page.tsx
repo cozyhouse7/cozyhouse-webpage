@@ -1,10 +1,11 @@
 import { SiteLink } from "@/components/site-link";
 import Link from "next/link";
-import { brandLogo, business, routes, coverageAreaServed, hours } from "@/content/site";
+import { business, routes } from "@/content/site";
 import { cities } from "@/content/cities";
 import { inquiryServices } from "@/content/services";
 import { approachPhoto, companyReasons, crewPhoto, installationProcess, technicianPhoto } from "@/content/home";
 import { metadata as pageMetadata } from "@/lib/seo";
+import { graph, webPage } from "@/lib/schema";
 import { DetailsGrid, EstimateLink, JsonLd, PhoneLink, PhotoFrame, Process, SectionHeading } from "@/components/ui";
 import { ServiceCards } from "@/components/service-cards";
 import { CustomerReviews, ProjectGallery } from "@/components/projects";
@@ -15,9 +16,10 @@ import { AreaLinks, BayAreaLink, ServiceAreaSection } from "@/components/area-li
 import { MitsubishiLogos } from "@/components/mitsubishi-logos";
 
 const homeTitle = "HVAC & Electrical Contractor in San Jose, CA";
+const homeDescription = "Based in San Jose, serving the Bay Area. Cozy House installs and repairs heat pumps, mini splits, furnaces and AC, and upgrades electrical panels in Santa Clara and San Mateo counties.";
 // The layout's "%s | Cozy House" template doesn't apply to the root page, so the brand is added here.
 export const metadata = {
-  ...pageMetadata(homeTitle, "Based in San Jose, serving the Bay Area. Cozy House installs and repairs heat pumps, mini splits, furnaces and AC, and upgrades electrical panels in Santa Clara and San Mateo counties.", "/"),
+  ...pageMetadata(homeTitle, homeDescription, "/"),
   title: { absolute: `${homeTitle} | Cozy House` },
 };
 
@@ -25,16 +27,8 @@ const reasons = [companyReasons.clear, companyReasons.equipment, companyReasons.
 
 export default function Home() {
   return <div className="home-page">
-    <JsonLd data={{
-      "@context": "https://schema.org", "@type": "HVACBusiness", "@id": `${business.origin}/#business`,
-      name: business.name, legalName: business.legalName, url: business.origin, telephone: business.telephone,
-      email: business.email, image: `${business.origin}${crewPhoto.src}`, logo: `${business.origin}${brandLogo.src}`,
-      address: { "@type": "PostalAddress", streetAddress: business.address, addressLocality: business.locality, addressRegion: business.region, postalCode: business.postalCode, addressCountry: "US" },
-      areaServed: coverageAreaServed,
-      openingHoursSpecification: [hours.schema],
-      sameAs: [business.map, ...business.socials.map(item => item.href)],
-      hasMap: business.map,
-    }} />
+    {/* The business entity itself is printed on every page by the root layout. */}
+    <JsonLd data={graph(webPage("WebPage", "/", `${homeTitle} | Cozy House`, homeDescription))} />
     {/* 1. What we do + the primary action (first mobile screen). */}
     {/* One full-screen photo with the heading and actions over a dark shade, so the text keeps its contrast. */}
     <section className="home-hero" aria-labelledby="home-hero-title">

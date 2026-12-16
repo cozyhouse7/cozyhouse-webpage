@@ -7,6 +7,7 @@ import { approachPhoto, crewPhoto } from "@/content/home";
 import { getService } from "@/content/services";
 import { business, routes } from "@/content/site";
 import { breadcrumbs, metadata as pageMetadata } from "@/lib/seo";
+import { graph, webPage } from "@/lib/schema";
 import styles from "./about.module.css";
 
 const path = "/about-us/";
@@ -45,6 +46,7 @@ const reviews = [
 export default function AboutPage() {
   return <div className={styles.page}>
     <JsonLd data={breadcrumbs([{ name: "About Cozy House", path }])} />
+    <JsonLd data={graph(webPage("AboutPage", path, seoTitle, seoDescription))} />
     <PageHero
       label={business.name.toUpperCase()}
       title="Your Local Heating, Cooling & Electrical Experts"

@@ -1,6 +1,6 @@
 # Launch checklist: moving cozyhouseforever.com to the new site
 
-Status on December 13, 2026. The code is ready. The remaining steps happen in GitHub, Hostinger, Housecall Pro, the inbox and Google, and need the owner's accounts.
+Status on December 15, 2026. The code is ready. The remaining steps happen in GitHub, Hostinger, Housecall Pro, the inbox and Google, and need the owner's accounts.
 
 ## Ready in the code (verified)
 
@@ -9,14 +9,20 @@ Status on December 13, 2026. The code is ready. The remaining steps happen in Gi
 - 65 pages return 200 with one H1, unique titles and descriptions, and canonical URLs on `https://cozyhouseforever.com`. Unknown pages return a real 404.
 - The site's own `robots.txt` allows all crawlers (except `/api/`) and lists the sitemap.
 - Lint, typecheck, unit tests, production build, browser suite and accessibility checks pass.
+- The final SEO pass (`docs/seo/launch/`) is complete:
+  - unique titles, descriptions, local facts, Why Choose sections and 7-question local FAQs on all 40 city pages;
+  - one business and website entity in the structured data, with 0 errors and 0 warnings on validator.schema.org;
+  - no broken links, redirect chains or orphan pages;
+  - lab Core Web Vitals within the targets on phone and desktop.
 - The staging contact form delivered a labeled test inquiry (server returned 201), and a labeled Housecall Pro test booking was confirmed.
 
 ## 1. Before the switch
 
-1. **Merge** the `seo-improvements` branch into `main` on GitHub (it merges cleanly). Staging should then show "Every day, 8 AM–8 PM" on `/contact/`.
-2. **Check the tests:** the test inquiry ("TEST Website Check") arrived once in the inbox; delete it. Cancel the Housecall Pro test booking for Wednesday, December 16, 5:00 PM.
-3. **Back up** the WordPress site (files and database) in Hostinger, and keep it until the new site has run well for a few weeks.
-4. **Search Console (optional but recommended):** export the top pages for the last 3 months and check that each one is among the 51 addresses above.
+1. **Merge** the `seo-city-photos` pull request into `main` on GitHub. Staging should then show the city project photos and the "Why Homeowners in [City] Choose Cozy House" section on `/service-areas/san-jose/`.
+2. **Confirm the facts** in `docs/seo/launch/owner-facts-to-confirm.md`, and correct anything that is wrong before the switch.
+3. **Check the tests:** the test inquiry ("TEST Website Check") arrived once in the inbox; delete it. Cancel the Housecall Pro test booking for Wednesday, December 16, 5:00 PM.
+4. **Back up** the WordPress site (files and database) in Hostinger, and keep it until the new site has run well for a few weeks.
+5. **Search Console (optional but recommended):** export the top pages for the last 3 months and check that each one is among the 51 addresses above.
 
 ## 2. Production settings in Hostinger
 
@@ -44,15 +50,17 @@ Use Node.js 22.13 or later (or 24+), and the same build and start commands as st
 
 - [ ] `https://cozyhouseforever.com/` loads the new site; spot-check Services, a city page, Projects and Contact on a phone.
 - [ ] `https://cozyhouseforever.com/robots.txt` has no Googlebot block; `/sitemap.xml` lists 65 pages.
+- [ ] No Hostinger or CDN bot-protection setting blocks Googlebot, Bingbot, OAI-SearchBot or PerplexityBot on the production domain. AI-training permissions stay as they are unless the owner decides otherwise.
+- [ ] Every page links to `https://cozyhouseforever.com`, not the staging host. From a computer with Node.js, run `node scripts/seo-audit.mjs https://cozyhouseforever.com docs/seo/launch`. It should end with "No problems found".
 - [ ] `/cooling-heat-pump-installation/` and `/page-sitemap.xml` redirect as expected.
 - [ ] Send one labeled test inquiry from the live contact form and confirm it arrives once; tap Book Online and confirm Housecall Pro opens.
-- [ ] Google Search Console: inspect the homepage, request indexing, and submit `https://cozyhouseforever.com/sitemap.xml`. Do the same in Bing Webmaster Tools.
+- [ ] Google Search Console and Bing Webmaster Tools: follow day 1 of `docs/seo/launch/search-console-bing-checklist.md` (sitemap, URL inspection, Rich Results Test).
 - [ ] Google Business Profile: website link `https://cozyhouseforever.com/?utm_source=google&utm_medium=organic&utm_campaign=gbp`; switch to a service-area business so the street address is hidden (customers don't visit).
 
 ## 5. If something goes wrong
 
-Point the domain back to the WordPress site from the backup in step 1.3. Typical reasons: pages return errors, Search Console shows the site blocked, or inquiries stop arriving.
+Point the domain back to the WordPress site from the backup in step 1.4. Typical reasons: pages return errors, Search Console shows the site blocked, or inquiries stop arriving.
 
 ## 6. Follow-up (days 7, 28 and 56)
 
-Check Search Console for indexed pages and crawl errors, compare clicks and impressions with the previous period, and confirm leads and bookings are still arriving. See `docs/seo-improvements-2026-12-13.md` for the open content items.
+Follow days 7, 28 and 56 of `docs/seo/launch/search-console-bing-checklist.md`: indexed pages, crawl errors, clicks and impressions, Core Web Vitals from real visitors, and leads and bookings. See `docs/seo-improvements-2026-12-13.md` for the open content items and `docs/seo/launch/README.md` for the remaining issues and recommendations that need outside access.

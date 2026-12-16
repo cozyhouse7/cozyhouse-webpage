@@ -10,6 +10,7 @@ import { JsonLd, Trail } from "@/components/ui";
 import { business, diagnosticFee } from "@/content/site";
 import { inquiryServices } from "@/content/services";
 import { breadcrumbs, metadata as pageMetadata } from "@/lib/seo";
+import { graph, webPage } from "@/lib/schema";
 
 const path = "/contact/";
 const description = "Have a question or planning an HVAC installation? Tell us about your project, and our team will get back to you.";
@@ -19,6 +20,7 @@ export const metadata = pageMetadata("Contact Cozy House for a Free Estimate", d
 export default function ContactPage() {
   return <>
     <JsonLd data={breadcrumbs([{ name: "Contact", path }])} />
+    <JsonLd data={graph(webPage("ContactPage", path, "Contact Cozy House for a Free Estimate | Cozy House", description))} />
     <section className="contact-page" aria-labelledby="contact-title"><div className="container-page contact-page-inner">
       <Trail items={[{ title: "Contact" }]} />
       <div className="contact-page-grid">

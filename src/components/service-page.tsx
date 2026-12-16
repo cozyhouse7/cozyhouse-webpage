@@ -5,9 +5,10 @@ import { assessments } from "@/content/assessments";
 import { cities, cityPath } from "@/content/cities";
 import { companyReasons } from "@/content/home";
 import { estimatePath, getService, repairServices } from "@/content/services";
-import { business, routes, serviceRegion, coverageAreaServed, diagnosticFee } from "@/content/site";
+import { business, routes, serviceRegion, diagnosticFee } from "@/content/site";
 import type { Detail, Service, ServicePromotion } from "@/content/types";
 import { breadcrumbs, metadata } from "@/lib/seo";
+import { absolute, businessId, faqPage, graph, servedPlaces, webPage } from "@/lib/schema";
 import { AreaLinks, ServiceAreaSection } from "./area-links";
 import { ProjectStories, ServiceProjects, projectsFor } from "./projects";
 import { ServiceCards, ServiceOfferingCards } from "./service-cards";
@@ -115,12 +116,16 @@ export function ServicePage({ service }: { service: Service }) {
   const actions = <><EstimateLink href={href} className={className}>{label}</EstimateLink><PhoneLink /></>;
   return <>
     <JsonLd data={breadcrumbs([{ name: "Services", path: "/services/" }, { name: service.name, path: service.path }])} />
-    <JsonLd data={{
-      "@context": "https://schema.org", "@type": "Service", name: service.title, serviceType: service.title,
-      url: `${business.origin}${service.path}`, description: service.summary,
-      provider: { "@id": `${business.origin}/#business` },
-      areaServed: coverageAreaServed,
-    }} />
+    <JsonLd data={graph(
+      webPage("WebPage", service.path, service.title, service.summary, { mainEntity: { "@id": `${absolute(service.path)}#service` } }),
+      {
+        "@type": "Service", "@id": `${absolute(service.path)}#service`, name: service.title, serviceType: service.name,
+        url: absolute(service.path), description: service.summary,
+        provider: { "@id": businessId }, areaServed: servedPlaces,
+        ...(service.photo ? { image: absolute(service.photo.src.replace(/-\d+\.webp$/, service.photo.sizes?.includes(1280) ? "-1280.webp" : "$&")) } : {}),
+      },
+      faqPage(service.path, service.faqs),
+    )} />
     <PageHero reviews label="RESIDENTIAL SERVICES" title={title} description={service.introduction} photo={service.photo} items={[{ title: "Services", href: "/services/" }, { title: service.name }]}>
       <EstimateLink href={href} className={className}>{label}</EstimateLink><PhoneLink />
     </PageHero>

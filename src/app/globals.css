@@ -800,6 +800,9 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 @media (prefers-reduced-motion: reduce) { .lightbox-figure { animation: none; } }
 .project-gallery { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); margin: 1.5rem 0; }
 .project-gallery .photo-frame { aspect-ratio: 4 / 3; }
+/* Service area pages: the nearby projects subheading and the 2 x 2 local facts. */
+.city-projects-nearby { margin: 2.75rem 0 1.25rem; font-size: clamp(1.25rem, 2vw, 1.5rem); }
+@media (min-width: 768px) { .details-grid.local-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .project-facts { display: grid; gap: 0; margin-block: 1.25rem; border-top: 1px solid var(--light-border); }
 .project-facts div { display: grid; grid-template-columns: minmax(6.5rem, .25fr) 1fr; gap: .75rem; padding-block: .6rem; border-bottom: 1px solid var(--line); }
 .project-facts dt { font-weight: var(--w-medium); }
