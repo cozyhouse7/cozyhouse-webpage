@@ -765,8 +765,8 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .project-group { scroll-margin-top: 7rem; }
 .project-group + .project-group { margin-top: clamp(3rem, 6vw, 4.5rem); }
 .project-group .heading-row { margin-bottom: 1.5rem; }
-.project-group h3 { font-size: clamp(1.375rem, 2.4vw, 1.75rem); font-weight: 800; letter-spacing: -.02em; }
-.project-group h3 span { margin-left: .4rem; color: var(--charcoal); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.project-group > .heading-row h3 { font-size: clamp(1.375rem, 2.4vw, 1.75rem); font-weight: 800; letter-spacing: -.02em; }
+.project-group > .heading-row h3 span { margin-left: .4rem; color: var(--charcoal); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
 .project-more { margin-top: 20px; }
 .project-more > summary { display: flex; list-style: none; width: fit-content; margin-inline: auto; cursor: pointer; }
 .project-more > summary::-webkit-details-marker { display: none; }
@@ -872,43 +872,7 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
 }
 
-/* Service page projects: a large feature (wide photo beside its details), then smaller cards for other recent work. */
-.service-projects .projects-grid { display: block; }
-.project-feature { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: stretch; gap: 0; padding: 0; overflow: hidden; border-radius: 24px; }
-@media (hover: hover) and (pointer: fine) { .project-card.project-feature:hover { transform: none; } .project-feature:hover .project-feature-photo img, .project-tile:hover .project-tile-photo img { transform: scale(1.04); } }
-.project-feature-media, .project-tile-media { position: relative; overflow: hidden; }
-.project-feature-photo { min-height: clamp(320px, 34vw, 480px); height: 100%; border-radius: 0; }
-.project-feature-photo img, .project-tile-photo img { transition: transform 600ms cubic-bezier(.2, .7, .2, 1); }
-.project-feature .project-card-open, .project-tile .project-card-open { border-radius: 0; }
-.project-feature .project-copy { justify-content: center; padding: clamp(1.75rem, 3.5vw, 3rem); }
-.project-feature .project-copy h3 { margin-block: .75rem 1rem; font-size: clamp(1.625rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1.12; }
-.project-feature .project-copy > p:not(.eyebrow) { color: var(--steel); font-size: 1.125rem; }
-.project-feature + .project-feature { margin-top: 20px; }
-.more-projects { margin-top: clamp(2.5rem, 4vw, 3.5rem); }
-.more-projects > h3 { margin-bottom: 1.25rem; font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; }
-.more-projects-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
-.project-tile { display: flex; flex-direction: column; padding-bottom: 1.25rem; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: #ffffff; box-shadow: var(--shadow-card); }
-.project-tile-media { aspect-ratio: 4 / 3; margin-bottom: 1rem; }
-.project-tile-photo { position: absolute; inset: 0; border-radius: 0; }
-.project-tile .eyebrow { padding-inline: 1.25rem; color: var(--copper); font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.project-tile-city { display: flex; align-items: center; gap: .3rem; margin-top: .3rem; padding-inline: 1.25rem; color: var(--charcoal); font-size: .875rem; }
-.project-tile h4 { margin-top: .4rem; padding-inline: 1.25rem; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
-/* On white cards the service label is plain copper text (5.28:1); the photo-card shadow and soft color are for dark overlays only. */
-.project-tile .project-service-link, .project-feature .project-service-link { position: relative; z-index: 1; color: var(--copper); font-size: inherit; text-shadow: none; text-decoration: none; }
-.project-tile .project-service-link:hover, .project-feature .project-service-link:hover { color: var(--copper-hover); text-decoration: underline; }
-.project-tile .project-service-link:focus-visible, .project-feature .project-service-link:focus-visible { color: var(--copper-hover); outline: 2px solid var(--onyx); }
-.project-feature .project-card-open:focus-visible, .project-tile .project-card-open:focus-visible { outline: 3px solid #ffffff; outline-offset: -6px; box-shadow: inset 0 0 0 6px var(--onyx); }
-@media (max-width: 1023px) { .more-projects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 767px) {
-  .project-feature { grid-template-columns: 1fr; }
-  .project-feature-photo { min-height: 0; aspect-ratio: 4 / 3; }
-  .project-feature .project-copy { padding: 1.5rem; }
-  .more-projects-grid { gap: 12px; }
-  .project-tile { padding-bottom: 1rem; }
-  .project-tile .eyebrow, .project-tile h4, .project-tile-city { padding-inline: .9rem; }
-  .project-tile .eyebrow { font-size: .6875rem; letter-spacing: .04em; }
-  .project-tile h4 { font-size: .9375rem; }
-}
+/* Service page projects use the same photo cards and grid as the homepage Recent Projects (ProjectGallery). */
 
 /* ===== Service page interactions ===== */
 /* "On this page" bar: sits under the banner, then sticks under the site header. */

@@ -181,7 +181,11 @@ async function serviceActions(page, bookingHref) {
     const projectCards = page.locator(".projects-grid .project-card");
     if (galleryService) {
       assert((await projectCards.count()) >= 1, `${path} project gallery`);
-      assert.deepEqual([...new Set(await projectCards.locator(".project-service-link").allTextContents())], [galleryService], `${path} gallery shows only its own projects`);
+      // Same cards as the homepage, in full rows of three: this service first; a service with fewer photos fills the last row from others.
+      const labels = await projectCards.locator(".project-service-link").allTextContents();
+      assert.equal(labels[0], galleryService, `${path} gallery starts with its own projects`);
+      assert.equal((await projectCards.count()) % 3, 0, `${path} gallery fills whole rows`);
+      assert.equal(await page.locator(".project-feature, .project-tile").count(), 0, `${path} uses the homepage project cards`);
       await lightbox(page, projectCards.first().locator(".project-card-open"));
     } else {
       assert.equal(await projectCards.count(), 0, `${path} has no project photos, so no gallery`);

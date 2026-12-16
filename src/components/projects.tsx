@@ -124,44 +124,18 @@ export function ServiceProjects({ service, heading }: { service: ServiceIcon; he
   const own = projectsFor(service);
   const featured = own.find(item => item.featured) ?? own[0];
   const moreOwn = spreadByCity(own.filter(item => item !== featured));
-  // The newest project from each other service, so the tiles show a range of work.
+  // The newest project from each other service, to fill the last row when this service has fewer photos.
   const otherServices = allProjects.filter((item, index) => item.serviceId !== service && allProjects.findIndex(other => other.serviceId === item.serviceId) === index);
-  // Full rows of four: eight of this service's projects when there are that many, otherwise four (filled from other services).
-  const tiles = moreOwn.length >= 8 ? moreOwn.slice(0, 8) : moreOwn.length >= 4 ? moreOwn.slice(0, 4) : [...moreOwn, ...otherServices].slice(0, 4);
-  const shown = 1 + tiles.filter(item => item.serviceId === service).length;
-  const { photos, first } = lightboxSet([featured, ...tiles]);
-  const opener = (item: GalleryProject, index: number) => <button type="button" className="project-card-open" data-lightbox-index={first[index]} aria-haspopup="dialog" aria-label={openLabel(item)} />;
-  const serviceLink = (item: GalleryProject) => <p className="eyebrow"><Link className="project-service-link" href={getService(item.serviceId).path}>{item.service}</Link></p>;
+  // Full rows of three, in the same cards as the homepage's Recent Projects: nine of this service's projects when
+  // there are that many, otherwise six (filled from other services).
+  const items = [featured, ...moreOwn, ...otherServices].slice(0, own.length >= 9 ? 9 : 6);
+  const shown = items.filter(item => item.serviceId === service).length;
   return <section className="section section-tint service-projects" aria-labelledby="service-projects-heading"><div className="container-page">
     <div className="heading-row">
       <SectionHeading id="service-projects-heading" title={heading}>Completed Cozy House projects. Select a photo to view it full size.</SectionHeading>
       <Link className="text-link" href={`/projects/#${service}`}>{own.length > shown ? `View all ${own.length} projects` : "View all projects"}</Link>
     </div>
-    <ProjectLightboxGrid photos={photos}>
-      <article className="project-card project-feature">
-        <div className="project-feature-media">
-          <PhotoFrame photo={located(featured, featured.photo)} className="project-feature-photo" layoutSizes="(min-width: 1024px) 780px, 100vw" />
-          {opener(featured, 0)}
-        </div>
-        <div className="project-copy">
-          {serviceLink(featured)}
-          <h3>{featured.title}</h3>
-          <p>{featured.scope}</p>
-        </div>
-      </article>
-      {tiles.length > 0 && <div className="more-projects">
-        <h3>Recent Projects</h3>
-        <div className="more-projects-grid">{tiles.map((item, index) => <article key={item.photo.src} className="project-tile">
-          <div className="project-tile-media">
-            <PhotoFrame photo={located(item, item.photo)} className="project-tile-photo" layoutSizes="(min-width: 1024px) 300px, 50vw" />
-            {opener(item, index + 1)}
-          </div>
-          {serviceLink(item)}
-          <h4>{item.title}</h4>
-          {item.city && <p className="project-tile-city"><MapPin size={13} aria-hidden="true" />{cityName(item.city)}, CA</p>}
-        </article>)}</div>
-      </div>}
-    </ProjectLightboxGrid>
+    <ProjectGallery items={items} />
   </div></section>;
 }
 
