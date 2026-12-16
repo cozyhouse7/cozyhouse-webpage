@@ -55,7 +55,7 @@ export function ServiceCard({ href, title, description, media, thumb, titleId }:
   return <Link href={href} className={className}>
     {media && <div className="service-card-media">{media}</div>}
     {/* Decorative: the card title already names the service, and the link's name must match its visible text. */}
-    {thumb && <div className="service-card-thumb"><Image src={thumb.src} alt="" width={355} height={444} sizes="88px" loading="lazy" /></div>}
+    {thumb && <div className="service-card-thumb"><picture><source srcSet={thumb.src.replace(/\.webp$/, ".avif")} type="image/avif" /><Image src={thumb.src} alt="" width={355} height={444} sizes="88px" loading="lazy" /></picture></div>}
     <div className="service-card-body"><h3 id={titleId}>{title}</h3>{description && <p>{description}</p>}</div>
     <ServiceCardArrow />
   </Link>;

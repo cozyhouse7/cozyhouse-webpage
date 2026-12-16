@@ -3,8 +3,7 @@ import Image from "next/image";
 import { MapPin, MessageSquareText, Star } from "lucide-react";
 import Link from "next/link";
 import { cities, type City } from "@/content/cities";
-import { cityProjects } from "@/content/city-projects";
-import { projectGallery, projects, reviews, type GalleryProject } from "@/content/projects";
+import { allProjects, projects, reviews, type GalleryProject } from "@/content/projects";
 import { getService } from "@/content/services";
 import { business } from "@/content/site";
 import { PhotoFrame, SectionHeading } from "./ui";
@@ -20,8 +19,14 @@ const reviewDateFormatter = new Intl.DateTimeFormat("en-US", { dateStyle: "long"
 // Largest prepared version of a project photo for the lightbox (the 1280px WebP when one exists).
 const largePhoto = (photo: Photo) => photo.sizes?.includes(1280) ? photo.src.replace(/-\d+\.webp$/, "-1280.webp") : photo.src;
 
-/** Completed projects for one service, from the same shared gallery data. */
-export const projectsFor = (service: ServiceIcon) => projectGallery.filter(item => item.serviceId === service);
+/** Completed projects for one service: the shared gallery first, then the projects by city. */
+export const projectsFor = (service: ServiceIcon) => allProjects.filter(item => item.serviceId === service);
+
+/** One project per city first, then the rest, so a short selection shows work from different cities. */
+const spreadByCity = (items: GalleryProject[]) => {
+  const first = items.filter((item, index) => !item.city || items.findIndex(other => other.city === item.city) === index);
+  return [...first, ...items.filter(item => !first.includes(item))];
+};
 
 /**
  * Every photo of the given projects in order, for one viewer, plus the index of each project's first photo.
@@ -42,10 +47,10 @@ const cityName = (slug: string) => cities.find(city => city.slug === slug)?.name
 
 /** Photo cards for the given projects (`items`), or the shared gallery filtered by service, brand and `limit`. */
 export function ProjectGallery({ limit, service, brand, items: given }: { limit?: number; service?: ServiceIcon; brand?: GalleryProject["brand"]; items?: GalleryProject[] }) {
-  const items = given ?? (service ? projectsFor(service) : projectGallery).filter(item => !brand || item.brand === brand).slice(0, limit);
+  const items = given ?? (service ? projectsFor(service) : allProjects).filter(item => !brand || item.brand === brand).slice(0, limit);
   const { photos, first } = lightboxSet(items);
   return <ProjectLightboxGrid photos={photos}>{items.map((item, index) => <article key={item.photo.src} className="project-card project-card--photo">
-    <PhotoFrame photo={item.photo} className="project-card-bg" layoutSizes="(min-width: 850px) 400px, (min-width: 651px) 50vw, 100vw" />
+    <PhotoFrame photo={item.photo} className="project-card-bg" layoutSizes="(min-width: 850px) 400px, (min-width: 651px) 50vw, 80vw" />
     {/* The photo is the button: it covers the card under the text; the service link stays clickable above it. */}
     <button type="button" className="project-card-open" data-lightbox-index={first[index]} aria-haspopup="dialog" aria-label={openLabel(item)} />
     <div className="project-copy">
@@ -62,14 +67,14 @@ export function ProjectGallery({ limit, service, brand, items: given }: { limit?
  * A city with fewer than three adds the lead project from the nearest cities that have them, each card naming its city.
  */
 export function CityProjects({ city }: { city: City }) {
-  const own = cityProjects.filter(item => item.city === city.slug);
+  const own = allProjects.filter(item => item.city === city.slug);
   const distance = (slug: string) => {
     const other = cities.find(item => item.slug === slug);
     return other ? Math.hypot(other.latitude - city.latitude, (other.longitude - city.longitude) * .8) : Infinity;
   };
-  const nearby = own.length >= 3 ? [] : cityProjects
-    .filter((item, index) => item.city !== city.slug && cityProjects.findIndex(other => other.city === item.city) === index)
-    .sort((a, b) => distance(a.city) - distance(b.city))
+  const nearby = own.length >= 3 ? [] : allProjects
+    .filter((item, index) => item.city && item.city !== city.slug && allProjects.findIndex(other => other.city === item.city) === index)
+    .sort((a, b) => distance(a.city!) - distance(b.city!))
     .slice(0, 3 - own.length);
   const title = own.length ? `Our Work in ${city.name}` : `Recent Projects Near ${city.name}`;
   const intro = own.length ? `Completed Cozy House projects in ${city.name}${nearby.length ? " and nearby" : ""}.` : "Completed Cozy House projects in nearby cities.";
@@ -83,7 +88,34 @@ export function CityProjects({ city }: { city: City }) {
 }
 
 /** Cities with completed projects, for links from Our Work to each city page. */
-export const projectCities = () => cities.filter(city => cityProjects.some(item => item.city === city.slug));
+export const projectCities = () => cities.filter(city => allProjects.some(item => item.city === city.slug));
+
+/** Our Work groups, in this order, with the short names used for the jump links. */
+const serviceGroups: [ServiceIcon, string][] = [["heat-pump", "Heat Pumps"], ["mini-split", "Mini Splits"], ["water-heater", "Water Heaters"], ["furnace", "Furnaces"], ["furnace-repair", "Furnace Repair"], ["ac", "Air Conditioners"], ["ac-repair", "AC Repair"], ["ductwork", "Ductwork"], ["panel", "Electrical Panels"], ["indoor-air-quality", "Air Quality"]];
+
+/**
+ * Our Work: every completed project, grouped by service, with links to jump to each group. Each group shows six
+ * projects; the rest open under "Show all" (their photos load only when opened).
+ */
+export function ProjectsByService() {
+  const groups = serviceGroups.map(([id, short]) => ({ service: getService(id), short, items: spreadByCity(projectsFor(id)) })).filter(group => group.items.length);
+  return <>
+    <nav className="project-filter" aria-label="Projects by service"><ul>{groups.map(({ service, short, items }) => <li key={service.id}>
+      <a href={`#${service.id}`}>{short} <span>{items.length}</span></a>
+    </li>)}</ul></nav>
+    {groups.map(({ service, items }) => <section key={service.id} id={service.id} className="project-group" aria-labelledby={`${service.id}-projects-heading`}>
+      <div className="heading-row">
+        <h3 id={`${service.id}-projects-heading`}>{service.name} <span>{items.length} {items.length === 1 ? "project" : "projects"}</span></h3>
+        <Link className="text-link" href={service.path}>About this service</Link>
+      </div>
+      <ProjectGallery items={items.slice(0, 6)} />
+      {items.length > 6 && <details className="project-more">
+        <summary className="button button-outline"><span className="when-closed">Show all {items.length} projects</span><span className="when-open">Show fewer</span></summary>
+        <ProjectGallery items={items.slice(6)} />
+      </details>}
+    </section>)}
+  </>;
+}
 
 /**
  * Service pages: this service's newest completed project as a large feature (photo beside its details), then its
@@ -93,17 +125,19 @@ export const projectCities = () => cities.filter(city => cityProjects.some(item 
 export function ServiceProjects({ service, heading }: { service: ServiceIcon; heading: string }) {
   const own = projectsFor(service);
   const featured = own.find(item => item.featured) ?? own[0];
-  const moreOwn = own.filter(item => item !== featured);
+  const moreOwn = spreadByCity(own.filter(item => item !== featured));
   // The newest project from each other service, so the tiles show a range of work.
-  const otherServices = projectGallery.filter((item, index) => item.serviceId !== service && projectGallery.findIndex(other => other.serviceId === item.serviceId) === index);
-  const tiles = [...moreOwn, ...otherServices].slice(0, Math.max(4, moreOwn.length));
+  const otherServices = allProjects.filter((item, index) => item.serviceId !== service && allProjects.findIndex(other => other.serviceId === item.serviceId) === index);
+  // Full rows of four: eight of this service's projects when there are that many, otherwise four (filled from other services).
+  const tiles = moreOwn.length >= 8 ? moreOwn.slice(0, 8) : moreOwn.length >= 4 ? moreOwn.slice(0, 4) : [...moreOwn, ...otherServices].slice(0, 4);
+  const shown = 1 + tiles.filter(item => item.serviceId === service).length;
   const { photos, first } = lightboxSet([featured, ...tiles]);
   const opener = (item: GalleryProject, index: number) => <button type="button" className="project-card-open" data-lightbox-index={first[index]} aria-haspopup="dialog" aria-label={openLabel(item)} />;
   const serviceLink = (item: GalleryProject) => <p className="eyebrow"><Link className="project-service-link" href={getService(item.serviceId).path}>{item.service}</Link></p>;
   return <section className="section section-tint service-projects" aria-labelledby="service-projects-heading"><div className="container-page">
     <div className="heading-row">
       <SectionHeading id="service-projects-heading" title={heading}>Completed Cozy House projects. Select a photo to view it full size.</SectionHeading>
-      <Link className="text-link" href="/projects/">View all projects</Link>
+      <Link className="text-link" href={`/projects/#${service}`}>{own.length > shown ? `View all ${own.length} projects` : "View all projects"}</Link>
     </div>
     <ProjectLightboxGrid photos={photos}>
       <article className="project-card project-feature">
@@ -126,6 +160,7 @@ export function ServiceProjects({ service, heading }: { service: ServiceIcon; he
           </div>
           {serviceLink(item)}
           <h4>{item.title}</h4>
+          {item.city && <p className="project-tile-city"><MapPin size={13} aria-hidden="true" />{cityName(item.city)}, CA</p>}
         </article>)}</div>
       </div>}
     </ProjectLightboxGrid>

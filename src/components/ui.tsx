@@ -19,12 +19,20 @@ export function PhoneLink({ className = "button button-outline", ariaLabel, labe
   return <a className={className} href={`tel:${business.telephone}`} aria-label={ariaLabel}><Phone size={17} aria-hidden="true" /><span>{label}</span></a>;
 }
 
+/** Every WebP photo in public/images has an AVIF copy (scripts/make-avif.mjs): browsers that support AVIF get it, the rest the WebP. */
+const variants = (photo: Photo, format: "avif" | "webp") => photo.sizes
+  ? photo.sizes.map(size => `${photo.src.replace(/-\d+\.webp$/, `-${size}.${format}`)} ${size}w`).join(", ")
+  : photo.src.replace(/\.webp$/, `.${format}`);
+
 export function PhotoFrame({ photo, className = "", priority = false, layoutSizes = "(min-width: 1024px) 50vw, 100vw" }: { photo: Photo; className?: string; priority?: boolean; layoutSizes?: string }) {
+  const webp = photo.src.endsWith(".webp");
+  const image = <Image src={photo.src} alt={photo.alt} fill unoptimized loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} sizes={layoutSizes} style={{ objectPosition: photo.position }} />;
   return <div className={`photo-frame ${className}`}>
-    {photo.sizes ? <picture>
-      <source srcSet={photo.sizes.map(size => `${photo.src.replace(/-\d+\.webp$/, `-${size}.webp`)} ${size}w`).join(", ")} sizes={layoutSizes} type="image/webp" />
-      <Image src={photo.src} alt={photo.alt} fill unoptimized loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} style={{ objectPosition: photo.position }} />
-    </picture> : <Image src={photo.src} alt={photo.alt} fill sizes={layoutSizes} priority={priority} style={{ objectPosition: photo.position }} />}
+    {webp ? <picture>
+      <source srcSet={variants(photo, "avif")} sizes={photo.sizes ? layoutSizes : undefined} type="image/avif" />
+      <source srcSet={variants(photo, "webp")} sizes={photo.sizes ? layoutSizes : undefined} type="image/webp" />
+      {image}
+    </picture> : image}
   </div>;
 }
 

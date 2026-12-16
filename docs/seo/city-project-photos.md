@@ -2,11 +2,17 @@
 
 Added December 15, 2026 from the owner's folder of installation photos. Each file name gave the work done, the equipment and the city.
 
-- **Where they appear:** every service area page has a projects section (`CityProjects` in `src/components/projects.tsx`). Cities with fewer than three projects add the nearest cities' projects, each card naming its city. Our Work links to the 22 cities that have projects.
+- **Where they appear:** all photos are in one list (`allProjects` in `src/content/projects.ts`: the original gallery, then the projects by city).
+  - Service area pages: every project in the city (`CityProjects`). Cities with fewer than three add the nearest cities' projects, each card naming its city.
+  - Our Work: every project grouped by service, with jump links; six per service, the rest under "Show all" (`ProjectsByService`). Projects by City links to the 22 city pages.
+  - Service pages: a featured project and four or eight more of the same service, spread across cities, with a link to that service's group on Our Work. Furnace Repair, Ductwork, Electrical Panels and Indoor Air Quality now have project sections too.
+  - Mitsubishi Diamond Contractor page: Mitsubishi installations from both lists.
+- **Duplicates:** five photos were already in the original gallery (San Jose AC and water heater, Menlo Park and Morgan Hill heat pumps, the Los Gatos patio heat pump). Those gallery projects now carry their city and equipment, and the city list leaves them out.
 - **Data:** `src/content/city-projects.ts`, one entry per installation. Photos of the same equipment at the same home are grouped (`more`). Spelling in the file names was corrected; equipment and ratings are as the owner wrote them.
-- **Images:** WebP at 640, 960 and 1280 px wide. Converting removed all photo metadata, including GPS location. The photos were checked for house numbers, license plates and people: none show a customer or an address.
+- **Images:** AVIF and WebP at 640, 960 and 1280 px wide. Browsers that support AVIF (almost all current ones) get it; the rest get the WebP. Converting removed all photo metadata, including GPS location. `node scripts/make-avif.mjs` makes the AVIF copy of any new WebP photo. Phone cards use the 960 px file instead of the 1280 px one, and photos are cached by the browser for a week.
+- **Weight (full scroll, phone):** Saratoga 2.24 MB → 1.10 MB, San Jose 2.34 MB → 1.15 MB, homepage 1.27 MB → 0.64 MB. Our Work first screen 1.31 MB → 0.35 MB. The photos were checked for house numbers, license plates and people: none show a customer or an address.
 - **Not used:** `821dae6e-741e-421e-aa00-3f9f1aae5a5a.jpg` (no description) and `Solar Attia Fan Installation in Saratoga (2).heic` (the JPEG of the same fan is used).
-- **Adding more:** add an entry to `city-projects.ts` with the city slug from `src/content/cities.ts`, and save the photo at the three widths in `public/images/projects/`.
+- **Adding more:** add an entry to `city-projects.ts` with the city slug from `src/content/cities.ts`, and save the photo at the three widths in `public/images/projects/`, then run `node scripts/make-avif.mjs`.
 
 | Original photo | Site image |
 | --- | --- |

@@ -1,5 +1,6 @@
 import type { Photo, ServiceIcon } from "./types";
 import { business } from "./site";
+import { cityProjects } from "./city-projects";
 
 type Project = {
   slug: string;
@@ -17,7 +18,7 @@ type Project = {
 
 /* Completed Projects on /projects/: the owner's own installation photos as card backgrounds, with the
    owner-supplied service, title and scope of work. Newest first: the homepage shows the first three.
-   Add a project by adding an entry at the top. `more` holds further photos of the same installation for the viewer.
+   Add a project by adding an entry at the top. `allProjects` adds the projects by city (content/city-projects.ts). `more` holds further photos of the same installation for the viewer.
    `brand` marks installations whose photos show the manufacturer's equipment (the Mitsubishi Diamond Contractor page lists them). */
 export type GalleryProject = { service: string; serviceId: ServiceIcon; title: string; scope: string; photo: Photo; more?: Photo[]; brand?: "mitsubishi";
   /** Shown as the large photo in its service page's projects section, ahead of newer projects. */
@@ -43,17 +44,20 @@ export const projectGallery: GalleryProject[] = [
   {
     service: "Heat Pump Installation",
     serviceId: "heat-pump",
-    title: "Heat Pump Installation",
-    scope: "Professional installation of a residential electric heat pump heating and cooling system.",
+    title: "Mitsubishi Heat Pump Installation",
+    scope: "Mitsubishi SUZ-AA36NL heat pump, 36,000 BTU, 15.8 SEER2, R-454B refrigerant.",
+    city: "morgan-hill",
     photo: { src: "/images/project-heat-pump-sided-wall-960.webp", alt: "Completed heat pump outdoor unit on a stone pad beside a sided wall, with the electrical disconnect and covered line set", position: "30% 100%", sizes: [640, 960, 1280] },
     brand: "mitsubishi",
   },
   {
     service: "Heat Pump Installation",
     serviceId: "heat-pump",
-    title: "Heat Pump Installation",
-    scope: "Professional installation of a residential electric heat pump heating and cooling system.",
+    title: "Mitsubishi Heat Pump Installation",
+    scope: "Mitsubishi SUZ-AA36NL heat pump, 36,000 BTU, 15.8 SEER2, R-454B refrigerant.",
+    city: "los-gatos",
     photo: { src: "/images/project-heat-pump-patio-960.webp", alt: "Completed heat pump outdoor unit on a concrete pad on a tiled side patio", position: "45% 100%", sizes: [640, 960, 1280] },
+    more: [{ src: "/images/projects/los-gatos-mitsubishi-heat-pump-installation-960.webp", alt: "The same heat pump on the patio, with a pool in the background", position: "50% 60%", sizes: [640, 960, 1280] }],
     brand: "mitsubishi",
   },
   {
@@ -68,14 +72,16 @@ export const projectGallery: GalleryProject[] = [
     service: "Heat Pump Water Heater Installation",
     serviceId: "water-heater",
     title: "Gas to Heat Pump Water Heater Conversion",
-    scope: "Replaced an existing gas water heater with a new electric heat pump water heater for energy-efficient hot water.",
+    scope: "Replaced an existing gas water heater with a Rheem Performance Platinum 65-gallon smart hybrid heat pump water heater.",
+    city: "san-jose",
     photo: { src: "/images/heat-pump-water-heater-project-960.webp", alt: "Completed Rheem heat pump water heater installation in a utility room", position: "30% 30%", sizes: [640, 960, 1280] },
   },
   {
     service: "AC Installation & Replacement",
     serviceId: "ac",
     title: "Central AC Installation",
-    scope: "Installed a new central air conditioning system for reliable and efficient home cooling.",
+    scope: "Installed a new Bryant GA5SAN53600W central air conditioner, 3-ton, 14.3 SEER2, R-454B refrigerant.",
+    city: "san-jose",
     photo: { src: "/images/ac-installation-project-960.webp", alt: "Completed Bryant central air conditioner condenser installed on a pad beside a home", position: "45% 100%", sizes: [640, 960, 1280] },
   },
   {
@@ -83,7 +89,8 @@ export const projectGallery: GalleryProject[] = [
     serviceId: "heat-pump",
     title: "Mitsubishi Heat Pump Installation",
     featured: true,
-    scope: "Replaced an existing gas furnace with a Mitsubishi electric heat pump system.",
+    scope: "Replaced an existing gas furnace with a Mitsubishi heat pump system. Mitsubishi SUZ-AK48NL heat pump, 48,000 BTU, 17.1 SEER2, R-454B refrigerant.",
+    city: "menlo-park",
     photo: { src: "/images/heat-pump-installation-hero-960.webp", alt: "Completed Mitsubishi Electric outdoor heat pump installation beside a home", position: "45% 40%", sizes: [640, 960, 1280] },
     brand: "mitsubishi",
   },
@@ -103,6 +110,9 @@ export const projectGallery: GalleryProject[] = [
     photo: { src: "/images/furnace-installation-hero-960.webp", alt: "Completed Bryant gas furnace installation in a hallway utility closet", position: "48% 40%", sizes: [640, 960, 1280] },
   },
 ];
+
+/** Every completed project with photos: this gallery first, then the projects by city. */
+export const allProjects: GalleryProject[] = [...projectGallery, ...cityProjects];
 
 export const projects: Project[] = [
   {

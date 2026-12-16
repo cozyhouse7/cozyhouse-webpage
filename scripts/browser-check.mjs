@@ -52,6 +52,10 @@ const serviceGalleries = {
   "/furnace-replacement/": "Furnace Installation & Replacement",
   "/air-conditioner-installations/": "AC Installation & Replacement",
   "/water-heater/": "Heat Pump Water Heater Installation",
+  "/services/furnace-repair/": "Furnace Repair",
+  "/duotwork-repair/": "Ductwork",
+  "/services/electrical-panels/": "Electrical Panel Upgrades",
+  "/services/indoor-air-quality/": "Indoor Air Quality",
 };
 const samples = ["/", "/services/", ...servicePaths, "/service-areas/", "/service-areas/portola-valley/",
   "/financing-rebates/", "/projects/", "/projects/multi-room-ductless-retrofit/", "/contact/", "/about-us/", mitsubishiPath,
@@ -452,7 +456,7 @@ async function lightbox(page, opener, { steps = false } = {}) {
   await opener.click({ position: { x: 24, y: 24 } }); // the photo area, away from the service link in the caption
   await dialog.waitFor();
   assert(await page.evaluate(() => document.documentElement.classList.contains("modal-open")), "Page scroll locked behind the lightbox");
-  assert(await dialog.locator("img").evaluate(async image => { await image.decode(); return image.naturalWidth > 0 && /-1280\.webp$/.test(new URL(image.currentSrc).pathname); }), "Lightbox loads the large photo");
+  assert(await dialog.locator("img").evaluate(async image => { await image.decode(); return image.naturalWidth > 0 && /-1280\.(avif|webp)$/.test(new URL(image.currentSrc).pathname); }), "Lightbox loads the large photo (AVIF where supported)");
   if (steps) {
     const first = await caption.textContent();
     await page.keyboard.press("ArrowRight");
@@ -1055,8 +1059,19 @@ async function seo(page, paths) {
     for (const src of [...section.matchAll(/src="(\/images\/projects\/[^"]+)"/g)].slice(0, 2).map(match => match[1])) {
       assert.equal((await fetch(target + src)).status, 200, src);
       assert.equal((await fetch(target + src.replace(/-[0-9]+\.webp$/, "-1280.webp"))).status, 200, src);
+      const avif = await fetch(target + src.replace(/\.webp$/, ".avif"));
+      assert.equal(avif.headers.get("content-type"), "image/avif", src);
+      assert.match(avif.headers.get("cache-control") ?? "", /max-age=604800/, src);
     }
+    assert(section.includes('type="image/avif"'), `${slug} serves AVIF first`);
   }
+  // Our Work groups every project by service with jump links; service pages link to their group.
+  const work = await (await fetch(target + "/projects/")).text();
+  for (const id of ["heat-pump", "mini-split", "water-heater", "furnace", "ductwork", "panel"]) {
+    assert(work.includes(`href="#${id}"`) && work.includes(`id="${id}"`), `Our Work group ${id}`);
+  }
+  assert(work.includes('class="project-more"'), "Our Work hides the extra projects under Show all");
+  assert((await (await fetch(target + "/heating-heat-pump-installation/")).text()).match(/href="\/projects\/#heat-pump">View all [0-9]+ projects</), "Heat pump page links to all its projects");
   console.log(`Unique metadata, canonical tags, sitemap, old sitemap redirects, robots and internal destinations passed for ${paths.length} routes.`);
 }
 

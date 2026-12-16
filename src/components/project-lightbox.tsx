@@ -80,7 +80,10 @@ export function ProjectLightboxGrid({ photos, children }: { photos: LightboxPhot
       <button type="button" className="lightbox-button lightbox-close" aria-label="Close photo viewer" onClick={close}><X size={24} aria-hidden="true" /></button>
       {count > 1 && <button type="button" className="lightbox-button lightbox-prev" aria-label="Previous photo" onClick={() => step(-1)}><ChevronLeft size={28} aria-hidden="true" /></button>}
       {photo && <figure className="lightbox-figure" key={photo.src}>
-        <Image className="lightbox-image" src={photo.src} alt={photo.alt} width={0} height={0} sizes="90vw" unoptimized />
+        <picture>
+          {photo.src.endsWith(".webp") && <source srcSet={photo.src.replace(/\.webp$/, ".avif")} type="image/avif" />}
+          <Image className="lightbox-image" src={photo.src} alt={photo.alt} width={0} height={0} sizes="90vw" unoptimized />
+        </picture>
         <figcaption>{photo.title}{count > 1 && <span aria-hidden="true"> · {(index ?? 0) + 1} / {count}</span>}</figcaption>
       </figure>}
       {count > 1 && <button type="button" className="lightbox-button lightbox-next" aria-label="Next photo" onClick={() => step(1)}><ChevronRight size={28} aria-hidden="true" /></button>}

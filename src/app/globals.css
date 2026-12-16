@@ -300,6 +300,7 @@ a.tag:hover { text-decoration: underline; }
 .service-card--thumb { flex-direction: row; align-items: center; gap: 22px; padding: 16px 24px 16px 16px; }
 /* The equipment cut-outs have white backgrounds; multiply sets them on a warm cream tile. */
 .service-card-thumb { flex: none; width: 116px; height: 116px; padding: 10px; border-radius: 12px; background: var(--cream-band); transition: background-color 220ms ease-out; }
+.service-card-thumb picture { display: contents; }
 .service-card-thumb img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; transition: transform 300ms cubic-bezier(.2, .7, .2, 1); }
 .service-card--thumb .service-card-body { flex: 1; min-width: 0; padding-right: 44px; }
 .service-card--thumb h3 { padding-right: 0; }
@@ -467,6 +468,12 @@ a.tag:hover { text-decoration: underline; }
 @media (max-width: 767px) {
   .section.area-band, .page-hero.area-band { --area-photo: url("/images/san-jose-skyline-960.webp"); --area-focus: 60% 55%; }
   .section.area-band { padding-block: 52px; }
+}
+/* Browsers that support AVIF get the smaller AVIF copies of the background photos. */
+@supports (background-image: image-set(url("/images/san-jose-skyline-960.avif") type("image/avif"))) {
+  .section.area-band, .page-hero.area-band { --area-photo: url("/images/san-jose-skyline-1672.avif"); }
+  @media (max-width: 1280px) { .section.area-band, .page-hero.area-band { --area-photo: url("/images/san-jose-skyline-1280.avif"); } }
+  @media (max-width: 767px) { .section.area-band, .page-hero.area-band { --area-photo: url("/images/san-jose-skyline-960.avif"); } }
 }
 /* County cards with the city list; each city row is one link with a blue hover. */
 .area-groups { display: grid; gap: 1rem; min-width: 0; }
@@ -748,6 +755,24 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .project-service-link:focus-visible { color: #ffffff; outline: 2px solid var(--copper-soft); outline-offset: 3px; border-radius: 2px; }
 .project-card--photo .project-copy h3 { color: #ffffff; }
 .project-card--photo .project-copy > p:not(.eyebrow) { color: rgba(255, 255, 255, .92); }
+/* Our Work: jump links to each service group, then the groups; extra projects open under "Show all". */
+.project-filter { margin-block: 1.5rem 3rem; }
+.project-filter ul { display: flex; flex-wrap: wrap; gap: .5rem; }
+.project-filter a { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .5rem 1rem; border: 1px solid var(--border); border-radius: 999px; background: #ffffff; color: var(--onyx); font-size: .9375rem; font-weight: 600; text-decoration: none; transition: border-color 200ms ease-out, color 200ms ease-out; }
+.project-filter a span { color: var(--copper); font-weight: 700; }
+.project-filter a:hover { border-color: var(--copper); color: var(--copper-hover); }
+.project-filter a:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+.project-group { scroll-margin-top: 7rem; }
+.project-group + .project-group { margin-top: clamp(3rem, 6vw, 4.5rem); }
+.project-group .heading-row { margin-bottom: 1.5rem; }
+.project-group h3 { font-size: clamp(1.375rem, 2.4vw, 1.75rem); font-weight: 800; letter-spacing: -.02em; }
+.project-group h3 span { margin-left: .4rem; color: var(--charcoal); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.project-more { margin-top: 20px; }
+.project-more > summary { display: flex; list-style: none; width: fit-content; margin-inline: auto; cursor: pointer; }
+.project-more > summary::-webkit-details-marker { display: none; }
+.project-more[open] > summary { margin-bottom: 20px; }
+.project-more .when-open, .project-more[open] .when-closed { display: none; }
+.project-more[open] .when-open { display: inline; }
 /* City of the work, under the project title (city pages and Our Work). */
 .project-card--photo .project-copy > p.project-location { display: inline-flex; align-items: center; gap: .35rem; margin-bottom: .35rem; color: #ffffff; font-size: .875rem; font-weight: 600; }
 @media (max-width: 650px) { .project-card--photo { min-height: 300px; } }
@@ -759,6 +784,7 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .lightbox { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: #ffffff; overflow: hidden; overscroll-behavior: contain; }
 .lightbox[open] { display: grid; place-items: center; }
 .lightbox::backdrop { background: rgba(0, 0, 0, .88); }
+.lightbox-figure picture { display: contents; }
 .lightbox-figure { display: grid; justify-items: center; gap: .75rem; margin: 0; animation: lightbox-in 180ms ease-out; }
 .lightbox-image { width: auto; height: auto; max-width: 90vw; max-height: min(90vh, 100vh - 5rem); border-radius: 4px; object-fit: contain; }
 .lightbox-figure figcaption { color: rgba(255, 255, 255, .85); font-size: .9375rem; text-align: center; }
@@ -862,6 +888,7 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .project-tile-media { aspect-ratio: 4 / 3; margin-bottom: 1rem; }
 .project-tile-photo { position: absolute; inset: 0; border-radius: 0; }
 .project-tile .eyebrow { padding-inline: 1.25rem; color: var(--copper); font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.project-tile-city { display: flex; align-items: center; gap: .3rem; margin-top: .3rem; padding-inline: 1.25rem; color: var(--charcoal); font-size: .875rem; }
 .project-tile h4 { margin-top: .4rem; padding-inline: 1.25rem; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
 /* On white cards the service label is plain copper text (5.28:1); the photo-card shadow and soft color are for dark overlays only. */
 .project-tile .project-service-link, .project-feature .project-service-link { position: relative; z-index: 1; color: var(--copper); font-size: inherit; text-shadow: none; text-decoration: none; }
@@ -875,7 +902,7 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
   .project-feature .project-copy { padding: 1.5rem; }
   .more-projects-grid { gap: 12px; }
   .project-tile { padding-bottom: 1rem; }
-  .project-tile .eyebrow, .project-tile h4 { padding-inline: .9rem; }
+  .project-tile .eyebrow, .project-tile h4, .project-tile-city { padding-inline: .9rem; }
   .project-tile .eyebrow { font-size: .6875rem; letter-spacing: .04em; }
   .project-tile h4 { font-size: .9375rem; }
 }
@@ -1020,3 +1047,9 @@ html:has(.section-nav) { scroll-padding-top: calc(var(--utility-height) + var(--
 .city-search [role="option"] small { margin-left: auto; color: var(--steel); font-size: .8125rem; font-weight: 500; }
 .city-search [role="option"][aria-selected="true"] { background: var(--cream-band); outline: 2px solid var(--onyx); outline-offset: -2px; }
 .city-search-status { min-height: 1.5rem; margin-top: .5rem; color: var(--charcoal); font-size: .9375rem; }
+
+/* City hero photo: the AVIF copies where supported. Last in the file so it follows the city hero rules above. */
+@supports (background-image: image-set(url("/images/city-hero-heat-pump-1024.avif") type("image/avif"))) {
+  .page-hero.city-hero { --city-photo: url("/images/city-hero-heat-pump-1600.avif"); }
+  @media (max-width: 1023px) { .page-hero.city-hero { --city-photo: url("/images/city-hero-heat-pump-1024.avif"); } }
+}
