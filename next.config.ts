@@ -15,6 +15,10 @@ const config: NextConfig = {
       source: "/images/:path*",
       headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
     }, {
+      // Points AI tools at the plain-text guide to the site (src/app/llms.txt/route.ts).
+      source: "/",
+      headers: [{ key: "Link", value: '</llms.txt>; rel="describedby"; type="text/plain"' }],
+    }, {
       source: "/:path*",
       headers: [
         { key: "Referrer-Policy", value: "no-referrer" },
@@ -27,9 +31,16 @@ const config: NextConfig = {
       ],
     }];
   },
-  // WordPress sitemap addresses that search engines and directories may still request after the move.
   async redirects() {
-    return ["/page-sitemap.xml", "/wp-sitemap.xml", "/sitemap_index.xml", "/sitemap.rss"].map(source => ({ source, destination: "/sitemap.xml", permanent: true }));
+    return [{
+      // One address for the site: www goes to the bare domain, where the contact form accepts requests.
+      source: "/:path(.*)",
+      has: [{ type: "host", value: "www.cozyhouseforever.com" }],
+      destination: "https://cozyhouseforever.com/:path",
+      permanent: true,
+    },
+    // WordPress sitemap addresses that search engines and directories may still request after the move.
+    ...["/page-sitemap.xml", "/wp-sitemap.xml", "/sitemap_index.xml", "/sitemap.rss"].map(source => ({ source, destination: "/sitemap.xml", permanent: true }))];
   },
   experimental: { cpus: 2 },
 };
