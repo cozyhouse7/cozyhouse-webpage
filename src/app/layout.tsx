@@ -15,7 +15,8 @@ const bodyFont = localFont({ src: "./fonts/manrope.woff2", weight: "200 800", st
 export const metadata: Metadata = {
   metadataBase: new URL(business.origin),
   title: { default: "Bay Area Heating & Cooling | Cozy House", template: "%s | Cozy House" },
-  icons: { icon: "/images/icon.svg" },
+  // The ?v number changes with the artwork, so browsers drop the copy they keep for a week.
+  icons: { icon: "/images/icon.svg?v=2" },
 };
 
 export const viewport: Viewport = { themeColor: "#241811" };
