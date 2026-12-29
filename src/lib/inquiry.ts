@@ -1,8 +1,11 @@
-export const SMS_VERSION = "2026-11-informational-v1";
-export const SMS_LABEL = "I agree to receive informational SMS messages from Cozy House regarding estimate requests, appointment confirmations, scheduling, installation updates, and customer support.";
-export const SMS_DISCLOSURE = "Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for assistance.";
+// Phone.com's approved consent script, word for word, with our message types filled in. Its campaign review rejects
+// paraphrases, so change the text only with them, and change the version whenever the wording changes.
+export const SMS_VERSION = "2026-12-phone-com-v2";
+export const SMS_USE_CASES = "estimate, appointment, scheduling, installation update, and customer support";
+export const SMS_CONSENT = `By checking this box I consent to receive SMS to my cell number provided above for ${SMS_USE_CASES} messages from Cozy House. I understand that I can opt-out of receiving text messages at any time by responding with STOP. I can reply with HELP to get help. Message frequency may vary. I understand that message and data rates may apply. See Cozy House's `;
+export const SMS_POLICY = "Privacy Policy";
 export const SMS_OPTIONAL = "SMS consent is optional and is not a condition of purchase.";
-export const SMS_WORDING = [SMS_LABEL, SMS_DISCLOSURE, SMS_OPTIONAL].join("\n\n");
+export const SMS_WORDING = [`${SMS_CONSENT}${SMS_POLICY}.`, SMS_OPTIONAL].join("\n\n");
 
 export const inquirySources = { home: "/", contact: "/contact/" } as const;
 export type InquirySource = keyof typeof inquirySources;

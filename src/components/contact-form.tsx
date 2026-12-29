@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CircleCheck } from "lucide-react";
 import { business, routes } from "@/content/site";
-import { SMS_DISCLOSURE, SMS_LABEL, SMS_OPTIONAL, validateInquiry, type Inquiry, type InquiryErrors, type InquirySource } from "@/lib/inquiry";
+import { SMS_CONSENT, SMS_OPTIONAL, SMS_POLICY, validateInquiry, type Inquiry, type InquiryErrors, type InquirySource } from "@/lib/inquiry";
 
 const doNotSubscribe = () => () => {};
 const acceptedMessage = "Thank you! We've received your request and will contact you shortly.";
@@ -103,9 +103,8 @@ export function ContactForm({ source, services, defaultService = "" }: { source:
     <div><label htmlFor={`${id}-message`}>Project Details (optional)</label><textarea {...fieldProps("message")} rows={4} maxLength={2000} placeholder="Tell us what you need help with." />{errorText("message")}</div>
     <div hidden><label htmlFor={`${id}-website`}>Leave this field blank</label><input id={`${id}-website`} name="website" autoComplete="off" tabIndex={-1} /></div>
     <div className="sms-box">
-      <label className="consent-label"><input type="checkbox" name="sms" aria-describedby={`${id}-sms-details`} onChange={() => { setSuccess(false); setFailure(""); }} /> <span>{SMS_LABEL}</span></label>
-      <div id={`${id}-sms-details`}><p>{SMS_DISCLOSURE}</p><p>{SMS_OPTIONAL}</p></div>
-      <p><Link href={routes.privacy}>Privacy Policy</Link> · <Link href={routes.terms}>Terms & Conditions</Link></p>
+      <label className="consent-label"><input type="checkbox" name="sms" aria-describedby={`${id}-sms-details`} onChange={() => { setSuccess(false); setFailure(""); }} /> <span>{SMS_CONSENT}<Link href={routes.privacy}>{SMS_POLICY}</Link>.</span></label>
+      <p><span id={`${id}-sms-details`}>{SMS_OPTIONAL}</span> <Link href={routes.terms}>Terms & Conditions</Link></p>
     </div>
     <button className="button button-primary" type="submit" disabled={!active || pending || success}>{pending ? "Sending…" : "Send Request"}</button>
     <noscript><p className="form-note">Enable JavaScript to use the form, or call <a href={`tel:${business.telephone}`}>{business.phone}</a>.</p></noscript>

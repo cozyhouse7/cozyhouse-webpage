@@ -911,6 +911,8 @@ async function forms(page, database) {
   await form.getByRole("button", { name: "Send Request" }).click();
   assert.equal(await form.getByLabel("Full Name").getAttribute("aria-invalid"), "true");
   assert.equal(await form.getByRole("checkbox").isChecked(), false);
+  assert.equal((await form.locator(".consent-label").innerText()).trim(), smsConsent);
+  assert.equal(await form.locator(".consent-label a").getAttribute("href"), "/privacy-policy/");
   await fillContact(form, "home-declined@example.test", "4085550141");
   await form.getByRole("button", { name: "Send Request" }).click();
   await form.getByText(success).waitFor();
@@ -959,7 +961,7 @@ async function forms(page, database) {
   assert(rows.some(row => row.source === "/" && row.sms_consent === 0 && row.state === "accepted"));
   assert(rows.some(row => row.source === "/contact/" && row.sms_consent === 0 && row.state === "accepted"));
   assert(rows.some(row => row.state === "failed" && row.accepted_at === null));
-  assert(rows.every(row => row.received_at > 0 && /^2026-11-informational-v1$/.test(row.sms_version) && row.sms_wording.includes("Reply STOP")));
+  assert(rows.every(row => row.received_at > 0 && row.sms_version === "2026-12-phone-com-v2" && row.sms_wording.startsWith(smsConsent)));
   assert(!JSON.stringify(rows).includes("@example.test"));
   assert(webhookEvents.every(event => event.key === event.body.id && event.body.notificationTo === "operator@cozyhouseforever.com" && !("sms" in event.body.inquiry)));
   consent.close();
@@ -1051,6 +1053,9 @@ async function checkLinkTargets(page) {
   }).map(link => link.href));
   assert.deepEqual(wrong, [], `Link targets on ${page.url()}`);
 }
+
+// Phone.com's approved script. The live form is reviewed against it, so this is spelled out rather than imported.
+const smsConsent = "By checking this box I consent to receive SMS to my cell number provided above for estimate, appointment, scheduling, installation update, and customer support messages from Cozy House. I understand that I can opt-out of receiving text messages at any time by responding with STOP. I can reply with HELP to get help. Message frequency may vary. I understand that message and data rates may apply. See Cozy House's Privacy Policy.";
 
 async function seo(page, paths) {
   const known = new Set(paths);

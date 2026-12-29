@@ -518,7 +518,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); }
 input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #b3261e; }
 .field-error { margin-top: .3rem; font-size: .875rem; color: #a3261d; font-weight: var(--w-medium); }
 .sms-box { padding: 16px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--cream); }
-.sms-box > div { margin-top: .5rem; }
+.sms-box > p { margin-top: .5rem; }
 .consent-label { display: flex; align-items: flex-start; gap: .55rem; cursor: pointer; }
 .consent-label { margin-bottom: 0; font-weight: 400; }
 .consent-label input { width: 1.15rem; height: 1.15rem; accent-color: var(--blue); margin-top: .15rem; flex: none; }
@@ -528,7 +528,6 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .form-privacy-note { color: var(--muted); font-size: .9375rem; }
 .form-privacy-note a, .contact-form .field-error a { text-decoration: underline; }
 .fields-grid .full-field { grid-column: 1 / -1; }
-.sms-box p + p, .sms-box div + p { margin-top: .35rem; }
 .contact-form [aria-live]:empty { margin-top: -18px; }
 .form-success { display: flex; align-items: center; gap: .55rem; color: var(--espresso); font-weight: var(--w-medium); }
 /* Form card: the white bordered panel around a form (inquiry form on home and Contact, ZIP lookup, privacy choices). */
