@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
+import { request as httpRequest } from "node:http";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
@@ -1052,7 +1053,29 @@ async function seo(page, paths) {
     assert.equal(response.status, 308, legacy);
     assert.equal(new URL(response.headers.get("location"), target).pathname, "/sitemap.xml", legacy);
   }
-  assert.equal((await fetch(target + "/")).headers.get("x-robots-tag"), null);
+  const home = await fetch(target + "/");
+  assert.equal(home.headers.get("x-robots-tag"), null);
+  // www goes to the bare domain in one step with the same page and query; the bare domain itself never redirects.
+  const visit = (host, path) => new Promise((resolve, reject) => {
+    httpRequest(target + path, { headers: { host } }, response => { response.resume(); resolve([response.statusCode, response.headers.location]); }).on("error", reject).end();
+  });
+  for (const path of ["/", "/contact/?service=ac-repair", "/service-areas/san-jose/", "/sitemap.xml"]) {
+    assert.deepEqual(await visit("www.cozyhouseforever.com", path), [308, origin + path], `www redirect for ${path}`);
+    assert.equal((await visit("cozyhouseforever.com", path))[0], 200, `bare domain serves ${path}`);
+  }
+  // Every sitemap entry carries a real change date, never one in the future.
+  const map = await (await fetch(target + "/sitemap.xml")).text();
+  const dates = [...map.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(match => match[1]);
+  assert.equal(dates.length, paths.length, "Every sitemap page has a date");
+  for (const date of dates) assert(/^\d{4}-\d{2}-\d{2}$/.test(date) && Date.parse(date) <= Date.now(), `Sitemap date ${date}`);
+  // llms.txt lists only pages that exist, and the homepage points to it.
+  assert.equal(home.headers.get("link"), '</llms.txt>; rel="describedby"; type="text/plain"');
+  const guide = await fetch(target + "/llms.txt");
+  assert.match(guide.headers.get("content-type"), /^text\/plain/);
+  const guideText = await guide.text();
+  const guideLinks = [...guideText.matchAll(/\]\(([^)]+)\)/g)].map(match => new URL(match[1]));
+  assert(guideText.startsWith("# Cozy House\n") && guideLinks.length >= 50, "llms.txt lists the services and areas");
+  for (const url of guideLinks) assert(url.origin === origin && known.has(url.pathname), `llms.txt link ${url}`);
   // City pages list their own completed projects; a city without any shows the nearest ones, each card naming its city.
   for (const [slug, heading, minimum] of [["saratoga", "Our Work in Saratoga", 11], ["san-jose", "Our Work in San Jose", 12], ["belmont", "Our Work in Belmont", 3], ["pacifica", "Projects Near Pacifica", 3]]) {
     const html = await (await fetch(`${target}/service-areas/${slug}/`)).text();
@@ -1096,6 +1119,8 @@ async function seo(page, paths) {
 }
 
 async function accessibility(page) {
+  // Reduced motion turns color fades off, so axe measures each control's settled colors and not a frame mid-fade.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 375, height: 812 });
   const failures = [];
   for (const path of samples) {

@@ -42,9 +42,15 @@ Use Node.js 22.13 or later (or 24+), and the same build and start commands as st
 
 ## 3. Switch the domain
 
-1. Point `cozyhouseforever.com` to the new Node.js app in Hostinger.
-2. Make sure HTTPS works for `cozyhouseforever.com` and `www.cozyhouseforever.com`, and that `www`, `http://` and `http://www` each redirect in one step to `https://cozyhouseforever.com` with the same path.
-3. On staging, set `COZY_NOINDEX=1` and redeploy, so the staging copy stays out of search results.
+Do these in one sitting: the site is down between steps 2 and 3. WordPress is moved, not deleted, so it stays available as the way back.
+
+1. In hPanel, check the WordPress site's **Subdomains** page. Changing its domain deletes subdomains created inside it.
+2. **Websites → ⋮ next to the WordPress site → Change domain → Use temporary domain.** Hostinger's older backups for that domain stop being available, so download one first if you want it.
+3. **Websites → ⋮ next to the new site → Connect domain → `cozyhouseforever.com`.** SSL installs automatically. Leave the DNS records for Google email (MX) and `forms.cozyhouseforever.com` (Resend) as they are.
+4. In the new site's **Environment variables**, set `COZY_SITE_ORIGIN` to `https://cozyhouseforever.com`, save and wait for the redeploy. With the staging address still in place, the contact form rejects every inquiry.
+5. Check that HTTPS works on both addresses and that `www` goes to `https://cozyhouseforever.com` with the same path (the site does this itself).
+
+The staging app becomes the live site, so there is no staging copy left. If you create a new one later, set `COZY_NOINDEX=1` there.
 
 ## 4. Right after the switch (same day)
 
@@ -59,7 +65,7 @@ Use Node.js 22.13 or later (or 24+), and the same build and start commands as st
 
 ## 5. If something goes wrong
 
-Point the domain back to the WordPress site from the backup in step 1.4. Typical reasons: pages return errors, Search Console shows the site blocked, or inquiries stop arriving.
+Move the new site to a temporary domain, then connect `cozyhouseforever.com` to the WordPress site again (the same menus as section 3). Typical reasons: pages return errors, Search Console shows the site blocked, or inquiries stop arriving.
 
 ## 6. Follow-up (days 7, 28 and 56)
 
