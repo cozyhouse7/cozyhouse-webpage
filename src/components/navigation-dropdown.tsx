@@ -11,6 +11,10 @@ export type HeaderNavigationItem = NavigationLink | DropdownItem;
 type Expansion = "hover" | "expanded" | null;
 const dropdownOpened = "cozy-house:navigation-dropdown-opened";
 
+// In the phone menu the sections are stacked. Collapsing one as the next is pressed would move that button from under the
+// finger before the tap lands, so there a section only closes once another one opens.
+const inMobileMenu = (target: EventTarget | null) => target instanceof Element && target.closest(".mobile-menu") !== null;
+
 export function NavigationLinks({ items, mobile, onNavigate }: {
   items: readonly HeaderNavigationItem[];
   mobile?: boolean;
@@ -62,7 +66,7 @@ function NavigationDropdown({ label, overview, groups, mobile = false, onNavigat
   useEffect(() => {
     if (!open) return;
     function onPointerDown(event: PointerEvent) {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) close();
+      if (event.target instanceof Node && !root.current?.contains(event.target) && !(mobile && inMobileMenu(event.target))) close();
     }
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape" && !root.current?.contains(document.activeElement)) close();
@@ -79,7 +83,12 @@ function NavigationDropdown({ label, overview, groups, mobile = false, onNavigat
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener(dropdownOpened, onDropdownOpened);
     };
-  }, [open, panelId, close, cancelHover]);
+  }, [open, mobile, panelId, close, cancelHover]);
+
+  // Closing a long section above can push the one just opened out of view.
+  useEffect(() => {
+    if (mobile && open) toggle.current?.scrollIntoView({ block: "nearest" });
+  }, [mobile, open]);
 
   function navigate() {
     close();
@@ -101,7 +110,8 @@ function NavigationDropdown({ label, overview, groups, mobile = false, onNavigat
       }
     }}
     onBlur={event => {
-      if (!event.currentTarget.contains(event.relatedTarget)) close();
+      // No relatedTarget means Safari handled a tap or click without moving focus; outside presses close it above.
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && !(mobile && inMobileMenu(event.relatedTarget))) close();
     }}
     onKeyDown={event => {
       if (event.key !== "Escape" || !open) return;

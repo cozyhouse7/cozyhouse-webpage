@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { routes } from "@/content/site";
 import { NavigationLinks, type HeaderNavigationItem } from "./navigation-dropdown";
 import { openContactModalFrom } from "./header-contact-modal";
@@ -12,8 +12,17 @@ export function MobileMenu({ items }: { items: readonly HeaderNavigationItem[] }
   const toggle = useRef<HTMLElement>(null);
   const close = () => { if (menu.current) menu.current.open = false; };
 
+  useEffect(() => {
+    const onPointerDown = (event: PointerEvent) => {
+      if (menu.current?.open && event.target instanceof Node && !menu.current.contains(event.target)) menu.current.open = false;
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, []);
+
+  // Safari doesn't focus a tapped button or link, so a tap inside the menu blurs with no relatedTarget: that isn't leaving it.
   return <details ref={menu} className="mobile-menu" onBlur={event => {
-    if (!event.currentTarget.contains(event.relatedTarget)) close();
+    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) close();
   }} onKeyDown={event => {
     if (event.key === "Escape" && menu.current?.open) { close(); toggle.current?.focus(); }
   }}>

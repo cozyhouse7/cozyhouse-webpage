@@ -222,6 +222,30 @@ async function serviceActions(page, bookingHref) {
   console.log(`Service headings, FAQs, warranty scope, rebates, booking and phone links passed. Button labels fit at ${serviceWidths.join(", ")}px.`);
 }
 
+// iPhones: Safari drops focus instead of moving it to a tapped button or link. The menu must stay open until the tap lands.
+async function tapWithoutFocus(page) {
+  await page.goto(target);
+  await page.evaluate(() => document.addEventListener("mousedown", event => {
+    event.preventDefault();
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  }, true));
+  const summary = page.locator(".mobile-menu > summary");
+  const nav = page.getByRole("navigation", { name: "Mobile navigation" });
+  await summary.focus();
+  await summary.click();
+  await summary.focus();
+  for (const name of ["Services", "Rebates & Financing", "About Us"]) {
+    const toggle = nav.getByRole("button", { name, exact: true });
+    await toggle.click();
+    assert.equal(await toggle.getAttribute("aria-expanded"), "true", `${name} opens when a tap doesn't move focus`);
+  }
+  await page.locator(".site-header .brand, .site-header a").first().dispatchEvent("pointerdown");
+  assert(!await nav.isVisible(), "A press outside the mobile menu closes it");
+  await summary.click();
+  await nav.getByRole("link", { name: "Service Areas", exact: true }).click();
+  await page.waitForURL("**/service-areas/");
+}
+
 async function navigation(page) {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(target);
@@ -241,6 +265,7 @@ async function navigation(page) {
   await mobileToggle.press("Enter");
   await page.keyboard.press("Escape");
   assert(!await nav.isVisible());
+  await tapWithoutFocus(page);
 
   for (const path of ["/", "/services/"]) {
     await page.goto(target + path);
@@ -544,7 +569,12 @@ async function airQualityChecks(page, bookingHref) {
     assert(!(await panel.isVisible()));
     assert(await toggle.evaluate(element => element === document.activeElement));
     await toggle.press("Enter");
-    await page.mouse.click(4, 260);
+    if (mobile) {
+      await page.mouse.click(4, 260);
+      assert(await panel.isVisible(), "A press on the phone menu's own margin keeps it open");
+    }
+    // Outside the menu: the bar above the header on phones, the page itself on desktop.
+    await page.mouse.click(4, mobile ? 10 : 260);
     assert(!(await panel.isVisible()));
     if (mobile) {
       assert(!(await nav.isVisible()), "Clicking outside dismisses the mobile navigation");
