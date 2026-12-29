@@ -1082,6 +1082,14 @@ async function seo(page, paths) {
   }
   assert((await (await fetch(target + "/robots.txt")).text()).includes("Sitemap: " + origin + "/sitemap.xml"));
   assert.equal((await fetch(target + "/unknown-cozy-house-route/")).status, 404);
+  // Phone.com requires these statements on the pages its SMS registration links to.
+  const smsTerms = ["Cozy House", "Message frequency may vary", "Message and data rates may apply", "opt out at any time by replying STOP", "HELP"];
+  for (const [path, phrases] of [["/terms-and-conditions/", smsTerms], ["/privacy-policy/", [...smsTerms, "you consent to receive text messages from Cozy House",
+    "No mobile information will be shared with third parties/affiliates for marketing/promotional purposes. All the above categories exclude text messaging originator opt-in data and consent; this information will not be shared with third parties."]]]) {
+    await page.goto(target + path);
+    const text = (await page.locator("main").innerText()).replace(/\s+/g, " ");
+    for (const phrase of phrases) assert(text.includes(phrase), `${path} is missing "${phrase}"`);
+  }
   // Old WordPress sitemap addresses redirect once to the new sitemap; production pages carry no noindex header.
   for (const legacy of ["/page-sitemap.xml", "/wp-sitemap.xml", "/sitemap_index.xml", "/sitemap.rss"]) {
     const response = await fetch(target + legacy, { redirect: "manual" });

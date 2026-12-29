@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LegalPage } from "@/components/legal-page";
 import { business, routes } from "@/content/site";
+import { SMS_USE_CASES } from "@/lib/inquiry";
 import { metadata as pageMetadata } from "@/lib/seo";
 
 const title = "Terms & Conditions";
@@ -19,8 +20,8 @@ export default function TermsPage() {
     <p>Third-party booking, review, social, and program pages have their own terms and privacy policies. Website content, logos, and trademarks belong to their respective owners. Obtain any necessary permission before reusing protected material.</p>
     <h2 id="sms-terms">SMS Messaging Terms & Conditions</h2>
     <p><strong>Program.</strong> Cozy House Customer Communications.</p>
-    <p>With your optional consent, messages may include estimates, scheduling, appointment confirmations or reminders, installation updates, service notifications, and customer support. Message frequency varies. Message and data rates may apply.</p>
-    <p>Reply <strong>STOP</strong> to opt out or <strong>HELP</strong> for assistance. You can also request help by calling <a href={`tel:${business.telephone}`}>{business.phone}</a> or emailing <a href={`mailto:${business.email}`}>{business.email}</a>. SMS consent is optional and is not a condition of purchase. See our <Link href={routes.privacy}>Privacy Policy</Link>.</p>
+    <p>By checking the SMS box on our contact form, you agree to receive {SMS_USE_CASES} messages from Cozy House. Message frequency may vary. Message and data rates may apply.</p>
+    <p>You can opt out at any time by replying <strong>STOP</strong>. For help, reply <strong>HELP</strong>, call <a href={`tel:${business.telephone}`}>{business.phone}</a> or email <a href={`mailto:${business.email}`}>{business.email}</a>. SMS consent is optional and is not a condition of purchase. See our <Link href={`${routes.privacy}#sms`}>Privacy Policy</Link>.</p>
     <h2>Contact Cozy House</h2>
     <p>{business.legalName}, {business.locality}, {business.region}. Call <a href={`tel:${business.telephone}`}>{business.phone}</a> or email <a href={`mailto:${business.email}`}>{business.email}</a>.</p>
   </LegalPage>;

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LegalPage } from "@/components/legal-page";
 import { PrivacyChoices } from "@/components/privacy";
 import { business, routes } from "@/content/site";
+import { SMS_USE_CASES } from "@/lib/inquiry";
 import { metadata as pageMetadata } from "@/lib/seo";
 
 const title = "Privacy Policy";
@@ -21,9 +22,10 @@ export default function PrivacyPage() {
     </ul>
     <h2>How we use and store information</h2>
     <p>We use contact, customer, and project information to answer inquiries, provide or schedule services, maintain records, and address security, disputes, or legal obligations. Where configured, our CRM and email providers process request and service details on our behalf. The form’s server record keeps the SMS choice and submission metadata in restricted storage. SMS opt-in evidence is kept out of marketing, analytics, and form-delivery payloads.</p>
-    <h2>Phone.com and informational SMS</h2>
-    <p>Cozy House uses Phone.com to handle business messaging. With your optional consent, we may send informational texts about estimates, scheduling, appointments, installation, or customer support. Phone.com processes message traffic and supports opt-out handling. Reply STOP to opt out or HELP for assistance. See our <Link href={routes.terms}>Terms & Conditions</Link> for program details.</p>
-    <p>No mobile information will be shared with third parties or affiliates for marketing or promotional purposes. All the above categories exclude text messaging originator opt-in data and consent; this information will not be shared with any third parties.</p>
+    <h2 id="sms">Mobile communication and SMS</h2>
+    <p>By checking the SMS box on our contact form, you consent to receive text messages from Cozy House at the number you provide. We send {SMS_USE_CASES} messages. Consent is optional and is not a condition of purchase. Cozy House uses Phone.com to handle business messaging, and Phone.com processes message traffic and supports opt-out handling.</p>
+    <p>No mobile information will be shared with third parties/affiliates for marketing/promotional purposes. All the above categories exclude text messaging originator opt-in data and consent; this information will not be shared with third parties.</p>
+    <p>Message frequency may vary. Message and data rates may apply. You can opt out at any time by replying <strong>STOP</strong>. Reply <strong>HELP</strong> for more information. See our <Link href={`${routes.terms}#sms-terms`}>SMS Messaging Terms & Conditions</Link>.</p>
     <h2>Cookies, analytics, and advertising</h2>
     <p>First-party browser storage remembers your privacy preferences. Where configured and enabled by your choices, Google Analytics 4 measures website activity, Google Ads Conversion Tracking measures advertising outcomes, and Meta Pixel measures advertising and website activity. Optional measurement is off by default. This site’s conversion events report a successful request without passing the inquiry fields or SMS choice. Vendors may process identifiers and technical information for their services.</p>
     <p>Google and Meta have their own privacy information. <SiteLink href="https://policies.google.com/privacy">Google Privacy Policy</SiteLink> · <SiteLink href="https://www.facebook.com/privacy/policy/">Meta Privacy Policy</SiteLink></p>

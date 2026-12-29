@@ -14,8 +14,8 @@ const updated = { main: "2026-12-15", services: "2026-12-15", cities: "2026-12-1
 const updatedPages: Record<string, string> = {
   "/financing-rebates/": "2026-12-13",
   [routes.repairGuide]: "2026-12-13",
-  [routes.privacy]: "2026-12-06",
-  [routes.terms]: "2026-11-30",
+  [routes.privacy]: "2026-12-29",
+  [routes.terms]: "2026-12-29",
   [routes.license]: "2026-11-27",
 };
 
